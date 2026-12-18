@@ -35,4 +35,8 @@ public class ProjectDAO {
     public void deleteProject(Project project) {
         projectRepository.delete(project);
     }
+    
+    public Optional<Project> getProjectByIdAndWorkspaceId(int projectId, int workspaceId) {
+        return projectRepository.findByProjectIdAndWorkspaceWorkspaceId(projectId, workspaceId);
+    }
 }
