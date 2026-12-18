@@ -5,7 +5,7 @@ import {
     Link,
     useParams
 } from "react-router-dom";
-
+import ProjectTasks from "../components/ProjectTasks";
 import {
     ArrowLeft,
     Clock3,
@@ -280,6 +280,12 @@ function ProjectDetails() {
 
             </div>
 
+			{/* Project Tasks */}
+			<ProjectTasks
+			    workspaceId={workspaceId}
+			    projectId={projectId}
+			/>
+			
         </div>
     );
 }

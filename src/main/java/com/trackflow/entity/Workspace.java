@@ -6,15 +6,13 @@ import java.util.List;
 
 import jakarta.persistence.*;
 
-
-
 @Entity
 @Table(name = "workspaces")
 public class Workspace {
-	
-	public Workspace() {
-		
-	}
+
+    public Workspace() {
+
+    }
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -40,9 +38,6 @@ public class Workspace {
     private List<Project> projects = new ArrayList<>();
 
     @OneToMany(mappedBy = "workspace", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Task> tasks = new ArrayList<>();
-
-    @OneToMany(mappedBy = "workspace", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Activity> activities = new ArrayList<>();
 
     @PrePersist
@@ -56,73 +51,63 @@ public class Workspace {
         updatedAt = LocalDateTime.now();
     }
 
-	public String getWorkspaceName() {
-		return workspaceName;
-	}
+    public int getWorkspaceId() {
+        return workspaceId;
+    }
 
-	public void setWorkspaceName(String workspaceName) {
-		this.workspaceName = workspaceName;
-	}
+    public String getWorkspaceName() {
+        return workspaceName;
+    }
 
-	public String getDescription() {
-		return description;
-	}
+    public void setWorkspaceName(String workspaceName) {
+        this.workspaceName = workspaceName;
+    }
 
-	public void setDescription(String description) {
-		this.description = description;
-	}
+    public String getDescription() {
+        return description;
+    }
 
-	public String getWorkspaceType() {
-		return workspaceType;
-	}
+    public void setDescription(String description) {
+        this.description = description;
+    }
 
-	public void setWorkspaceType(String workspaceType) {
-		this.workspaceType = workspaceType;
-	}
+    public String getWorkspaceType() {
+        return workspaceType;
+    }
 
-	public User getUser() {
-		return user;
-	}
+    public void setWorkspaceType(String workspaceType) {
+        this.workspaceType = workspaceType;
+    }
 
-	public void setUser(User user) {
-		this.user = user;
-	}
+    public User getUser() {
+        return user;
+    }
 
-	public List<Project> getProjects() {
-		return projects;
-	}
+    public void setUser(User user) {
+        this.user = user;
+    }
 
-	public void setProjects(List<Project> projects) {
-		this.projects = projects;
-	}
+    public List<Project> getProjects() {
+        return projects;
+    }
 
-	public List<Task> getTasks() {
-		return tasks;
-	}
+    public void setProjects(List<Project> projects) {
+        this.projects = projects;
+    }
 
-	public void setTasks(List<Task> tasks) {
-		this.tasks = tasks;
-	}
+    public List<Activity> getActivities() {
+        return activities;
+    }
 
-	public List<Activity> getActivities() {
-		return activities;
-	}
+    public void setActivities(List<Activity> activities) {
+        this.activities = activities;
+    }
 
-	public void setActivities(List<Activity> activities) {
-		this.activities = activities;
-	}
-	
-	public int getWorkspaceId() {
-	    return workspaceId;
-	}
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
 
-	public LocalDateTime getCreatedAt() {
-	    return createdAt;
-	}
-
-	public LocalDateTime getUpdatedAt() {
-	    return updatedAt;
-	}
-    
-    
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
 }
