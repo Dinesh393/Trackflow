@@ -9,7 +9,7 @@ public class WorkspaceRequest {
     @Size(max = 255, message = "Workspace name cannot exceed 255 characters")
     private String workspaceName;
 
-    @Size(max = 255, message = "Description cannot exceed 255 characters")
+    @Size(max = 500, message = "Description cannot exceed 255 characters")
     private String description;
 
     @NotBlank(message = "Workspace type is required")

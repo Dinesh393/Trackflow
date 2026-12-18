@@ -3,7 +3,6 @@ import React, {
   useEffect,
   useRef
 } from "react";
-
 import {
   ArrowRight,
   CheckCircle2,
@@ -12,9 +11,29 @@ import {
   Layers3,
   X
 } from "lucide-react";
-
+import WorkspaceDetails from "./pages/WorkspaceDetails";
 import LandingPage from "./pages/LandingPage";
 import Dashboard from "./pages/Dashboard";
+import ProjectDetails from "./pages/ProjectDetails";
+import WorkspaceOverview from "./pages/WorkspaceOverview";
+import {
+    Routes,
+    Route,
+    Navigate
+} from "react-router-dom";
+
+import DashboardLayout from "./components/DashboardLayout";
+
+import Workspaces from "./pages/Workspaces";
+import Projects from "./pages/Projects";
+import Tasks from "./pages/Tasks";
+import DailyLogs from "./pages/DailyLogs";
+import Calendar from "./pages/Calendar";
+import Analytics from "./pages/Analytics";
+import Reports from "./pages/Reports";
+import Settings from "./pages/Settings";
+
+import "./pages/dashboard.css";
 function App() {
 
   const [currentUser, setCurrentUser] = useState(() => {
@@ -229,19 +248,73 @@ function App() {
 
       {/* Landing page */}
 	  {signedIn ? (
-	    <Dashboard
-	      user={currentUser}
-	      logout={logout}
-	      showToast={showToast}
-	    />
+	      <Routes>
+	          <Route
+	              path="/dashboard"
+	              element={
+	                  <DashboardLayout
+	                      user={currentUser}
+	                      logout={logout}
+	                  />
+	              }
+	          >
+			  <Route index element={<Dashboard />} />
+
+			  {/* Workspaces listing page */}
+			  <Route path="workspaces" element={<Workspaces />} />
+
+			  <Route
+			      path="workspaces/:workspaceId"
+			      element={<WorkspaceDetails />}
+			  >
+			      <Route
+			          index
+			          element={<WorkspaceOverview />}
+			      />
+
+			      <Route
+			          path="projects"
+			          element={<Projects />}
+			      />
+				  <Route
+				      path="projects/:projectId"
+				      element={<ProjectDetails />}
+				  />
+				  
+				  <Route
+				      path="projects/:projectId"
+				      element={<ProjectDetails />}
+				  />
+			  </Route>
+
+	              <Route path="projects" element={<Projects />} />
+
+	              <Route path="tasks" element={<Tasks />} />
+
+	              <Route path="daily-logs" element={<DailyLogs />} />
+
+	              <Route path="calendar" element={<Calendar />} />
+
+	              <Route path="analytics" element={<Analytics />} />
+
+	              <Route path="reports" element={<Reports />} />
+
+	              <Route path="settings" element={<Settings />} />
+	          </Route>
+
+	          <Route
+	              path="*"
+	              element={<Navigate to="/dashboard" replace />}
+	          />
+	      </Routes>
 	  ) : (
-	    <LandingPage
-	      openAuth={openAuth}
-	      showToast={showToast}
-	      signedIn={signedIn}
-	      logout={logout}
-	      ready={ready}
-	    />
+	      <LandingPage
+	          openAuth={openAuth}
+	          showToast={showToast}
+	          signedIn={signedIn}
+	          logout={logout}
+	          ready={ready}
+	      />
 	  )}
 
       {/* Authentication modal */}

@@ -236,3 +236,8 @@ html.tf-loading{overflow:hidden}
 .auth-modal{max-height:calc(100dvh - 40px);overflow-y:auto}.auth-modal-wide{width:min(100%,500px)}
 .field-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}.field-row>label{min-width:0}
 @media(max-width:520px){.field-row{grid-template-columns:1fr;gap:16px}}
+
+/* Dashboard should not inherit landing-page header spacing */
+.app-shell:has(.dashboard-layout) {
+    padding-top: 0;
+}
