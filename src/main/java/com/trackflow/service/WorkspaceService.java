@@ -32,15 +32,14 @@ public class WorkspaceService {
         Authentication authentication =
                 SecurityContextHolder.getContext().getAuthentication();
 
-        if (authentication == null || !authentication.isAuthenticated()
-                || "anonymousUser".equals(authentication.getPrincipal())) {
+        if (authentication == null ||
+                !authentication.isAuthenticated() ||
+                !(authentication.getPrincipal() instanceof User)) {
+
             throw new IllegalStateException("User is not authenticated");
         }
 
-        String email = authentication.getName();
-
-        return userDAO.findByEmail(email)
-                .orElseThrow(() -> new IllegalStateException("User not found"));
+        return (User) authentication.getPrincipal();
     }
 
     // Convert Entity to Response DTO
