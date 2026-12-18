@@ -1,0 +1,602 @@
+import React, {
+  useState,
+  useEffect,
+  useRef
+} from "react";
+
+import {
+  ArrowRight,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  Layers3,
+  X
+} from "lucide-react";
+
+import LandingPage from "./pages/LandingPage";
+import Dashboard from "./pages/Dashboard";
+function App() {
+
+  const [currentUser, setCurrentUser] = useState(() => {
+    try {
+      return JSON.parse(sessionStorage.getItem("user")) || null;
+    } catch {
+      return null;
+    }
+  });
+
+  const [signedIn, setSignedIn] = useState(
+    () => Boolean(sessionStorage.getItem("token"))
+  );
+
+  const [authOpen, setAuthOpen] = useState(false);
+  const [authMode, setAuthMode] = useState("login");
+  const [toast, setToast] = useState("");
+
+  // Preloader
+  const reduce =
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const [phase, setPhase] = useState(
+    reduce ? "done" : "loading"
+  );
+
+  const ready = phase !== "loading";
+
+  useEffect(() => {
+    document.documentElement.classList.toggle(
+      "tf-loading",
+      phase === "loading"
+    );
+  }, [phase]);
+
+  useEffect(() => {
+    if (phase !== "loading") return;
+
+    const t0 = performance.now();
+    let t1;
+
+    const fonts =
+      document.fonts && document.fonts.ready
+        ? document.fonts.ready
+        : Promise.resolve();
+
+    const cap = new Promise((r) => setTimeout(r, 2000));
+
+    Promise.race([fonts, cap]).then(() => {
+      t1 = setTimeout(
+        () => setPhase("ready"),
+        Math.max(0, 1100 - (performance.now() - t0))
+      );
+    });
+
+    return () => clearTimeout(t1);
+  }, []);
+
+  useEffect(() => {
+    if (phase !== "ready") return;
+
+    const t = setTimeout(() => setPhase("done"), 700);
+
+    return () => clearTimeout(t);
+  }, [phase]);
+
+  // Toast
+  const toastTimer = useRef(null);
+
+  const showToast = (message) => {
+    window.clearTimeout(toastTimer.current);
+
+    setToast(message);
+
+    toastTimer.current = window.setTimeout(
+      () => setToast(""),
+      3200
+    );
+  };
+
+  // Authentication modal
+  const openAuth = (mode) => {
+    setAuthMode(mode);
+    setAuthOpen(true);
+  };
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === "Escape") {
+        setAuthOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", onKey);
+
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.clearTimeout(toastTimer.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    document.body.style.overflow = authOpen ? "hidden" : "";
+
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [authOpen]);
+
+  // Login and registration
+  const handleAuth = async (user) => {
+    try {
+      const isLogin = authMode === "login";
+
+      const endpoint = isLogin
+        ? "http://localhost:8080/api/auth/login"
+        : "http://localhost:8080/api/auth/register";
+
+      const requestBody = isLogin
+        ? {
+            email: user.email,
+            password: user.password
+          }
+        : {
+            firstName: user.first_name,
+            lastName: user.last_name,
+            email: user.email,
+            phone: user.phone,
+            userType: user.user_type.toUpperCase(),
+            jobTitle: user.job_title,
+            organization: user.organization,
+            password: user.password
+          };
+
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(requestBody)
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.error ||
+          data.message ||
+          "Authentication failed"
+        );
+      }
+
+      // Store JWT and user details
+      sessionStorage.setItem("token", data.token);
+      sessionStorage.setItem("user", JSON.stringify(data.user));
+
+      setCurrentUser(data.user);
+      setSignedIn(true);
+      setAuthOpen(false);
+
+      showToast(
+        isLogin
+          ? `Welcome back, ${data.user.firstName}!`
+          : `Welcome to TrackFlow, ${data.user.firstName}!`
+      );
+
+    } catch (error) {
+      showToast(error.message || "Something went wrong.");
+    }
+  };
+
+  // Logout
+  const logout = () => {
+    sessionStorage.removeItem("token");
+    sessionStorage.removeItem("user");
+
+    setCurrentUser(null);
+    setSignedIn(false);
+
+    showToast("You have been logged out.");
+  };
+
+  return (
+    <div className={`app-shell ${ready ? "is-ready" : "is-loading"}`}>
+
+      {/* Preloader */}
+      {phase !== "done" && (
+        <div
+          className={`preloader ${phase === "ready" ? "leaving" : ""}`}
+          aria-hidden="true"
+        >
+          <div className="preloader-inner">
+
+            <div className="brand">
+              <span className="brand-mark">
+                <Layers3 size={24} strokeWidth={2.5} />
+              </span>
+
+              <span>
+                track<span>flow</span>
+              </span>
+            </div>
+
+            <div className="preloader-line">
+              <i></i>
+            </div>
+
+          </div>
+        </div>
+      )}
+
+      {/* Landing page */}
+	  {signedIn ? (
+	    <Dashboard
+	      user={currentUser}
+	      logout={logout}
+	      showToast={showToast}
+	    />
+	  ) : (
+	    <LandingPage
+	      openAuth={openAuth}
+	      showToast={showToast}
+	      signedIn={signedIn}
+	      logout={logout}
+	      ready={ready}
+	    />
+	  )}
+
+      {/* Authentication modal */}
+      {authOpen && (
+        <div
+          className="modal-backdrop"
+          role="presentation"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) {
+              setAuthOpen(false);
+            }
+          }}
+        >
+
+          <div
+            className={`auth-modal ${
+              authMode === "signup" ? "auth-modal-wide" : ""
+            }`}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="auth-title"
+          >
+
+            <button
+              className="modal-close"
+              aria-label="Close"
+              onClick={() => setAuthOpen(false)}
+            >
+              <X size={19} />
+            </button>
+
+            <div className="modal-logo">
+              <span className="brand-mark">
+                <Layers3 size={19} />
+              </span>
+            </div>
+
+            <div className="eyebrow">
+              WELCOME TO TRACKFLOW
+            </div>
+
+            <h2 id="auth-title">
+              {authMode === "login"
+                ? "Welcome back"
+                : "Start your journey"}
+            </h2>
+
+            <p>
+              {authMode === "login"
+                ? "Log in to pick up where you left off."
+                : "Create an account and give your progress a home."}
+            </p>
+
+            <AuthForm
+              key={authMode}
+              mode={authMode}
+              onSubmit={handleAuth}
+            />
+
+            <div className="auth-switch">
+              {authMode === "login"
+                ? "New to TrackFlow?"
+                : "Already have an account?"}
+
+              {" "}
+
+              <button
+                onClick={() =>
+                  setAuthMode(
+                    authMode === "login" ? "signup" : "login"
+                  )
+                }
+              >
+                {authMode === "login"
+                  ? "Create an account"
+                  : "Log in"}
+              </button>
+            </div>
+
+            <small className="demo-note">
+              Secure authentication powered by TrackFlow.
+            </small>
+
+          </div>
+
+        </div>
+      )}
+
+      {/* Toast */}
+      {toast && (
+        <div className="toast" role="status">
+          <CheckCircle2 size={17} />
+          {toast}
+        </div>
+      )}
+
+    </div>
+  );
+}
+
+
+// Registration user types
+const USER_TYPES = [
+  ["student", "Student"],
+  ["freelancer", "Freelancer"],
+  ["employee", "Employee"],
+  ["software engineer", "Software engineer"],
+  ["dentist", "Dentist"]
+];
+
+
+// Authentication form
+function AuthForm({ mode, onSubmit }) {
+
+  const signup = mode === "signup";
+
+  const [v, setV] = useState({
+    first_name: "",
+    last_name: "",
+    email: "",
+    phone: "",
+    user_type: "",
+    job_title: "",
+    organization: "",
+    password: ""
+  });
+
+  const [err, setErr] = useState({});
+  const [show, setShow] = useState(false);
+
+  const first = useRef(null);
+
+  useEffect(() => {
+    first.current?.focus();
+  }, []);
+
+  const set = (k) => (e) => {
+    setV({ ...v, [k]: e.target.value });
+  };
+
+  const submit = (e) => {
+    e.preventDefault();
+
+    const x = {};
+
+    if (signup && !v.first_name.trim()) {
+      x.first_name = "Enter your first name.";
+    }
+
+    if (signup && !v.last_name.trim()) {
+      x.last_name = "Enter your last name.";
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.email.trim())) {
+      x.email = "Enter a valid email, like you@example.com.";
+    }
+
+    const digits = v.phone.replace(/\D/g, "").length;
+
+    if (
+      signup &&
+      v.phone.trim() &&
+      (digits < 7 || digits > 15)
+    ) {
+      x.phone = "Enter a valid phone number, like +91 98765 43210.";
+    }
+
+    if (signup && !v.user_type) {
+      x.user_type = "Choose the option that describes you best.";
+    }
+
+    if (v.password.length < 8) {
+      x.password = "Use at least 8 characters.";
+    }
+
+    setErr(x);
+
+    if (Object.keys(x).length) return;
+
+    onSubmit(
+      signup
+        ? {
+            first_name: v.first_name.trim(),
+            last_name: v.last_name.trim(),
+            email: v.email.trim(),
+            phone: v.phone.trim() || null,
+            user_type: v.user_type,
+            job_title: v.job_title.trim() || null,
+            organization: v.organization.trim() || null,
+            password: v.password
+          }
+        : {
+            email: v.email.trim(),
+            password: v.password
+          }
+    );
+  };
+
+  const field = (k, label, input) => (
+    <label>
+      {label}
+      {input}
+
+      {err[k] && (
+        <span
+          className="field-error"
+          id={`err-${k}`}
+          role="alert"
+        >
+          {err[k]}
+        </span>
+      )}
+    </label>
+  );
+
+  const common = (k) => ({
+    value: v[k],
+    onChange: set(k),
+    "aria-invalid": !!err[k],
+    "aria-describedby": err[k] ? `err-${k}` : undefined
+  });
+
+  return (
+    <form onSubmit={submit} noValidate>
+
+      {signup && (
+        <div className="field-row">
+
+          {field(
+            "first_name",
+            "First name",
+            <input
+              ref={first}
+              autoComplete="given-name"
+              placeholder="Alex"
+              {...common("first_name")}
+            />
+          )}
+
+          {field(
+            "last_name",
+            "Last name",
+            <input
+              autoComplete="family-name"
+              placeholder="Morgan"
+              {...common("last_name")}
+            />
+          )}
+
+        </div>
+      )}
+
+      {field(
+        "email",
+        "Email address",
+        <input
+          ref={signup ? null : first}
+          type="email"
+          autoComplete="email"
+          placeholder="you@example.com"
+          {...common("email")}
+        />
+      )}
+
+      {signup && field(
+        "phone",
+        "Phone (optional)",
+        <input
+          type="tel"
+          autoComplete="tel"
+          placeholder="+91 98765 43210"
+          {...common("phone")}
+        />
+      )}
+
+      {signup && (
+        <div className="field-row">
+
+          {field(
+            "user_type",
+            "I am a",
+            <select {...common("user_type")}>
+              <option value="" disabled>
+                Select one
+              </option>
+
+              {USER_TYPES.map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          )}
+
+          {field(
+            "job_title",
+            "Job title (optional)",
+            <input
+              autoComplete="organization-title"
+              placeholder="e.g. Project coordinator"
+              {...common("job_title")}
+            />
+          )}
+
+        </div>
+      )}
+
+      {signup && field(
+        "organization",
+        "Organization (optional)",
+        <input
+          autoComplete="organization"
+          placeholder="Company or college"
+          {...common("organization")}
+        />
+      )}
+
+      {field(
+        "password",
+        "Password",
+        <span className="password-wrap">
+
+          <input
+            type={show ? "text" : "password"}
+            autoComplete={
+              signup ? "new-password" : "current-password"
+            }
+            placeholder="At least 8 characters"
+            {...common("password")}
+          />
+
+          <button
+            type="button"
+            className="show-pass"
+            aria-label={show ? "Hide password" : "Show password"}
+            onClick={() => setShow(!show)}
+          >
+            {show
+              ? <EyeOff size={17} />
+              : <Eye size={17} />}
+          </button>
+
+        </span>
+      )}
+
+      <button
+        className="button button-primary auth-submit"
+        type="submit"
+      >
+        {signup ? "Create account" : "Log in"}
+        <ArrowRight size={16} />
+      </button>
+
+    </form>
+  );
+}
+
+export default App;

@@ -1,0 +1,4 @@
+/* Purpose: Entry-point stylesheet for global application styling. */
+
+@import "./styles/variables.css";
+@import "./styles/global.css";
