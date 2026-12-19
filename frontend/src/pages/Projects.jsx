@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
-import { useNavigate} from "react-router-dom";
-import { Link, useParams } from "react-router-dom";
+import { useNavigate, Link, useParams } from "react-router-dom";
+
+import { useToast } from "../components/notifications/ToastContext";
+import ConfirmDialog from "../components/notifications/ConfirmDialog";
+
 import {
     ArrowLeft,
     Plus,
@@ -62,6 +65,8 @@ function Projects() {
     const { workspaceId } = useParams();
     const navigate = useNavigate();
 
+    const { showToast } = useToast();
+
     const [projects, setProjects] = useState([]);
 
     const [loading, setLoading] = useState(true);
@@ -80,8 +85,12 @@ function Projects() {
 
     const [formError, setFormError] = useState("");
 
+    // PROJECT DELETE CONFIRMATION
+    const [projectToDelete, setProjectToDelete] = useState(null);
 
-    // Fetch projects belonging to this workspace
+
+    // FETCH PROJECTS
+
     const fetchProjects = async () => {
 
         try {
@@ -115,7 +124,8 @@ function Projects() {
     }, [workspaceId]);
 
 
-    // Open create modal
+    // OPEN CREATE MODAL
+
     const openCreateModal = () => {
 
         setEditingProject(null);
@@ -127,7 +137,8 @@ function Projects() {
     };
 
 
-    // Open edit modal
+    // OPEN EDIT MODAL
+
     const openEditModal = (project) => {
 
         setEditingProject(project);
@@ -146,7 +157,8 @@ function Projects() {
     };
 
 
-    // Close modal
+    // CLOSE MODAL
+
     const closeModal = () => {
 
         if (saving) return;
@@ -159,7 +171,8 @@ function Projects() {
     };
 
 
-    // Handle input changes
+    // HANDLE INPUT CHANGES
+
     const handleChange = (event) => {
 
         const { name, value } = event.target;
@@ -172,7 +185,8 @@ function Projects() {
     };
 
 
-    // Create or update project
+    // CREATE / UPDATE PROJECT
+
     const handleSubmit = async (event) => {
 
         event.preventDefault();
@@ -193,6 +207,8 @@ function Projects() {
             return;
         }
 
+        const isEditing = Boolean(editingProject);
+
         const payload = {
             ...form,
             projectName: form.projectName.trim(),
@@ -203,7 +219,7 @@ function Projects() {
 
             setSaving(true);
 
-            if (editingProject) {
+            if (isEditing) {
 
                 await apiRequest(
                     `/api/workspaces/${workspaceId}/projects/${editingProject.projectId}`,
@@ -225,14 +241,29 @@ function Projects() {
 
             }
 
-            closeModal();
+            setShowModal(false);
+            setEditingProject(null);
+            setForm(INITIAL_FORM);
+            setFormError("");
 
             await fetchProjects();
+
+            showToast(
+                isEditing
+                    ? "Project updated successfully!"
+                    : "Project created successfully!",
+                "success"
+            );
 
         } catch (err) {
 
             setFormError(
                 err.message || "Unable to save project."
+            );
+
+            showToast(
+                err.message || "Unable to save project.",
+                "error"
             );
 
         } finally {
@@ -244,14 +275,13 @@ function Projects() {
     };
 
 
-    // Delete project
-    const handleDelete = async (project) => {
+    // DELETE PROJECT
 
-        const confirmed = window.confirm(
-            `Are you sure you want to delete "${project.projectName}"?`
-        );
+    const handleDelete = async () => {
 
-        if (!confirmed) return;
+        if (!projectToDelete) return;
+
+        const project = projectToDelete;
 
         try {
 
@@ -271,9 +301,21 @@ function Projects() {
                 )
             );
 
+            setProjectToDelete(null);
+
+            showToast(
+                "Project deleted successfully!",
+                "success"
+            );
+
         } catch (err) {
 
             setError(err.message || "Unable to delete project.");
+
+            showToast(
+                err.message || "Unable to delete project.",
+                "error"
+            );
 
         } finally {
 
@@ -284,7 +326,8 @@ function Projects() {
     };
 
 
-    // Search and filter
+    // SEARCH AND FILTER
+
     const filteredProjects = projects.filter((project) => {
 
         const matchesSearch =
@@ -304,7 +347,8 @@ function Projects() {
     });
 
 
-    // Project statistics
+    // PROJECT STATISTICS
+
     const totalProjects = projects.length;
 
     const inProgressCount = projects.filter(
@@ -320,7 +364,7 @@ function Projects() {
 
         <div className="projects-page">
 
-            {/* Header */}
+            {/* HEADER */}
 
             <div className="projects-header">
 
@@ -362,7 +406,7 @@ function Projects() {
             </div>
 
 
-            {/* Statistics */}
+            {/* STATISTICS */}
 
             <div className="projects-stats">
 
@@ -410,7 +454,7 @@ function Projects() {
             </div>
 
 
-            {/* Project List */}
+            {/* PROJECT LIST */}
 
             <section className="projects-section">
 
@@ -427,7 +471,7 @@ function Projects() {
                 </div>
 
 
-                {/* Search and Filters */}
+                {/* SEARCH AND FILTERS */}
 
                 <div className="projects-toolbar">
 
@@ -475,7 +519,7 @@ function Projects() {
                 </div>
 
 
-                {/* Error */}
+                {/* ERROR */}
 
                 {error && (
 
@@ -494,7 +538,7 @@ function Projects() {
                 )}
 
 
-                {/* Loading */}
+                {/* LOADING */}
 
                 {loading ? (
 
@@ -508,7 +552,7 @@ function Projects() {
 
                 ) : filteredProjects.length === 0 ? (
 
-                    /* Empty State */
+                    /* EMPTY STATE */
 
                     <div className="projects-empty">
 
@@ -551,7 +595,7 @@ function Projects() {
 
                 ) : (
 
-                    /* Project Cards */
+                    /* PROJECT CARDS */
 
                     <div className="projects-grid">
 
@@ -581,7 +625,9 @@ function Projects() {
 
                                         <button
                                             className="project-delete-btn"
-                                            onClick={() => handleDelete(project)}
+                                            onClick={() =>
+                                                setProjectToDelete(project)
+                                            }
                                             disabled={
                                                 deletingId === project.projectId
                                             }
@@ -589,14 +635,7 @@ function Projects() {
                                             title="Delete project"
                                         >
 
-                                            {deletingId === project.projectId ? (
-                                                <LoaderCircle
-                                                    size={16}
-                                                    className="projects-spinner"
-                                                />
-                                            ) : (
-                                                <Trash2 size={16} />
-                                            )}
+                                            <Trash2 size={16} />
 
                                         </button>
 
@@ -605,12 +644,12 @@ function Projects() {
                                 </div>
 
 
-								<Link
-								    to={`/dashboard/workspaces/${workspaceId}/projects/${project.projectId}`}
-								    className="project-name-link"
-								>
-								    {project.projectName}
-								</Link>
+                                <Link
+                                    to={`/dashboard/workspaces/${workspaceId}/projects/${project.projectId}`}
+                                    className="project-name-link"
+                                >
+                                    {project.projectName}
+                                </Link>
 
                                 <p className="project-description">
                                     {project.description ||
@@ -658,7 +697,7 @@ function Projects() {
             </section>
 
 
-            {/* Create / Edit Modal */}
+            {/* CREATE / EDIT MODAL */}
 
             {showModal && (
 
@@ -876,6 +915,23 @@ function Projects() {
                 </div>
 
             )}
+
+
+            {/* DELETE PROJECT CONFIRMATION */}
+
+            <ConfirmDialog
+                isOpen={Boolean(projectToDelete)}
+                title="Delete Project?"
+                message={
+                    projectToDelete
+                        ? `Are you sure you want to delete "${projectToDelete.projectName}"? This action cannot be undone.`
+                        : ""
+                }
+                confirmText="Delete Project"
+                onCancel={() => setProjectToDelete(null)}
+                onConfirm={handleDelete}
+                loading={deletingId !== null}
+            />
 
         </div>
 

@@ -1,5 +1,11 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, {
+    useEffect,
+    useMemo,
+    useState
+} from "react";
+import ConfirmDialog from "../components/notifications/ConfirmDialog";
 import { useNavigate } from "react-router-dom";
+
 import {
     BriefcaseBusiness,
     Plus,
@@ -15,7 +21,10 @@ import {
 } from "lucide-react";
 
 import { apiRequest } from "../api/api";
+import { useToast } from "../components/notifications/ToastContext";
+
 import "./Workspaces.css";
+
 
 const INITIAL_FORM = {
     workspaceName: "",
@@ -23,13 +32,18 @@ const INITIAL_FORM = {
     workspaceType: "PERSONAL"
 };
 
+
 function Workspaces() {
 
     const [workspaces, setWorkspaces] = useState([]);
-
+		const [workspaceToDelete, setWorkspaceToDelete] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
-	const navigate = useNavigate();
+
+    const navigate = useNavigate();
+
+    const { showToast } = useToast();
+
     const [search, setSearch] = useState("");
     const [filter, setFilter] = useState("ALL");
 
@@ -42,6 +56,7 @@ function Workspaces() {
     const [saving, setSaving] = useState(false);
 
     const [deletingId, setDeletingId] = useState(null);
+
 
     // --------------------------------
     // FETCH WORKSPACES
@@ -69,9 +84,11 @@ function Workspaces() {
         }
     };
 
+
     useEffect(() => {
         fetchWorkspaces();
     }, []);
+
 
     // --------------------------------
     // STATISTICS
@@ -96,6 +113,7 @@ function Workspaces() {
         };
 
     }, [workspaces]);
+
 
     // --------------------------------
     // SEARCH AND FILTER
@@ -123,6 +141,7 @@ function Workspaces() {
 
     }, [workspaces, search, filter]);
 
+
     // --------------------------------
     // OPEN CREATE MODAL
     // --------------------------------
@@ -135,6 +154,7 @@ function Workspaces() {
         setShowModal(true);
 
     };
+
 
     // --------------------------------
     // OPEN EDIT MODAL
@@ -155,6 +175,7 @@ function Workspaces() {
 
     };
 
+
     // --------------------------------
     // CLOSE MODAL
     // --------------------------------
@@ -170,6 +191,7 @@ function Workspaces() {
 
     };
 
+
     // --------------------------------
     // HANDLE INPUT
     // --------------------------------
@@ -184,6 +206,7 @@ function Workspaces() {
         }));
 
     };
+
 
     // --------------------------------
     // CREATE / UPDATE WORKSPACE
@@ -222,7 +245,9 @@ function Workspaces() {
 
             setSaving(true);
 
-            if (editingWorkspace) {
+            const isEditing = Boolean(editingWorkspace);
+
+            if (isEditing) {
 
                 await apiRequest(
                     `/api/workspaces/${editingWorkspace.workspaceId}`,
@@ -250,10 +275,22 @@ function Workspaces() {
 
             await fetchWorkspaces();
 
+            showToast(
+                isEditing
+                    ? "Workspace updated successfully!"
+                    : "Workspace created successfully!",
+                "success"
+            );
+
         } catch (err) {
 
             setFormError(
                 err.message || "Unable to save workspace."
+            );
+
+            showToast(
+                err.message || "Unable to save workspace.",
+                "error"
             );
 
         } finally {
@@ -263,45 +300,55 @@ function Workspaces() {
         }
     };
 
+
     // --------------------------------
     // DELETE WORKSPACE
     // --------------------------------
 
-    const handleDelete = async (workspace) => {
+	const handleDelete = async () => {
 
-        const confirmed = window.confirm(
-            `Are you sure you want to delete "${workspace.workspaceName}"? This action cannot be undone.`
-        );
+	    if (!workspaceToDelete) return;
 
-        if (!confirmed) return;
+	    const workspace = workspaceToDelete;
 
-        try {
+	    try {
 
-            setDeletingId(workspace.workspaceId);
+	        setDeletingId(workspace.workspaceId);
 
-            await apiRequest(
-                `/api/workspaces/${workspace.workspaceId}`,
-                {
-                    method: "DELETE"
-                }
-            );
+	        await apiRequest(
+	            `/api/workspaces/${workspace.workspaceId}`,
+	            {
+	                method: "DELETE"
+	            }
+	        );
 
-            setWorkspaces(prev =>
-                prev.filter(
-                    w => w.workspaceId !== workspace.workspaceId
-                )
-            );
+	        setWorkspaces(prev =>
+	            prev.filter(
+	                w => w.workspaceId !== workspace.workspaceId
+	            )
+	        );
 
-        } catch (err) {
+	        setWorkspaceToDelete(null);
 
-            alert(err.message || "Unable to delete workspace.");
+	        showToast(
+	            "Workspace deleted successfully!",
+	            "success"
+	        );
 
-        } finally {
+	    } catch (err) {
 
-            setDeletingId(null);
+	        showToast(
+	            err.message || "Unable to delete workspace.",
+	            "error"
+	        );
 
-        }
-    };
+	    } finally {
+
+	        setDeletingId(null);
+
+	    }
+	};
+
 
     // --------------------------------
     // FORMAT DATE
@@ -318,6 +365,7 @@ function Workspaces() {
         });
 
     };
+
 
     // --------------------------------
     // WORKSPACE ICON
@@ -338,6 +386,7 @@ function Workspaces() {
 
         }
     };
+
 
     // --------------------------------
     // RENDER
@@ -585,23 +634,23 @@ function Workspaces() {
 
                         return (
 
-							<article
-							    className="workspace-card"
-							    key={workspace.workspaceId}
-							    onClick={() =>
-							        navigate(`/dashboard/workspaces/${workspace.workspaceId}`)
-							    }
-							    role="link"
-							    tabIndex={0}
-							    onKeyDown={(e) => {
-							        if (e.target !== e.currentTarget) return;
+                            <article
+                                className="workspace-card"
+                                key={workspace.workspaceId}
+                                onClick={() =>
+                                    navigate(`/dashboard/workspaces/${workspace.workspaceId}`)
+                                }
+                                role="link"
+                                tabIndex={0}
+                                onKeyDown={(e) => {
+                                    if (e.target !== e.currentTarget) return;
 
-							        if (e.key === "Enter" || e.key === " ") {
-							            e.preventDefault();
-							            navigate(`/dashboard/workspaces/${workspace.workspaceId}`);
-							        }
-							    }}
-							>
+                                    if (e.key === "Enter" || e.key === " ") {
+                                        e.preventDefault();
+                                        navigate(`/dashboard/workspaces/${workspace.workspaceId}`);
+                                    }
+                                }}
+                            >
 
                                 <div className="workspace-card-top">
 
@@ -637,23 +686,26 @@ function Workspaces() {
 
                                     <div className="workspace-actions">
 
-									<button
-									    onClick={(e) => {
-									        e.stopPropagation();
-									        openEditModal(workspace);
-									    }}
-									>
+                                        <button
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                openEditModal(workspace);
+                                            }}
+                                            aria-label="Edit workspace"
+                                        >
                                             <Pencil size={16} />
                                         </button>
 
 										<button
 										    onClick={(e) => {
 										        e.stopPropagation();
-										        handleDelete(workspace);
+										        setWorkspaceToDelete(workspace);
 										    }}
+										    disabled={deletingId === workspace.workspaceId}
+										    aria-label="Delete workspace"
 										>
-                                            <Trash2 size={16} />
-                                        </button>
+										    <Trash2 size={16} />
+										</button>
 
                                     </div>
 
@@ -829,6 +881,19 @@ function Workspaces() {
                 </div>
 
             )}
+			<ConfirmDialog
+			    isOpen={Boolean(workspaceToDelete)}
+			    title="Delete Workspace?"
+			    message={
+			        workspaceToDelete
+			            ? `Are you sure you want to delete "${workspaceToDelete.workspaceName}"? This action cannot be undone.`
+			            : ""
+			    }
+			    confirmText="Delete Workspace"
+			    onCancel={() => setWorkspaceToDelete(null)}
+			    onConfirm={handleDelete}
+			    loading={deletingId !== null}
+			/>
 
         </section>
 

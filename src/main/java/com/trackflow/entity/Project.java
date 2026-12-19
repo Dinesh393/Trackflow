@@ -42,8 +42,12 @@ public class Project {
     @JoinColumn(name = "workspace_id", nullable = false)
     private Workspace workspace;
 
-    @OneToMany(mappedBy = "project")
-    private List<Task> tasks = new ArrayList<>();
+    @OneToMany(
+    	    mappedBy = "project",
+    	    cascade = CascadeType.ALL,
+    	    orphanRemoval = true
+    	)
+    	private List<Task> tasks = new ArrayList<>();
 
     @OneToMany(mappedBy = "project")
     private List<Activity> activities = new ArrayList<>();

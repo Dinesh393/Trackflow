@@ -1,0 +1,190 @@
+.tf-confirm-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 11000;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    background: rgba(15, 35, 25, 0.42);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+
+    animation: tf-confirm-fade 180ms ease;
+}
+
+.tf-confirm-dialog {
+    position: relative;
+
+    width: min(420px, 100%);
+    padding: 30px;
+
+    background: var(--surface, #ffffff);
+    color: var(--ink, #173b2d);
+
+    border: 1px solid var(--line, #dce5dc);
+    border-radius: 20px;
+
+    box-shadow: 0 24px 70px rgba(20, 50, 35, 0.2);
+
+    text-align: center;
+
+    animation: tf-confirm-enter 220ms ease;
+}
+
+.tf-confirm-close {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 34px;
+    height: 34px;
+
+    border: none;
+    border-radius: 9px;
+
+    background: transparent;
+    color: var(--muted, #78857d);
+
+    cursor: pointer;
+}
+
+.tf-confirm-close:hover {
+    background: rgba(0, 0, 0, 0.05);
+}
+
+.tf-confirm-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 58px;
+    height: 58px;
+
+    margin: 0 auto 19px;
+
+    border-radius: 17px;
+
+    background: rgba(220, 83, 83, 0.1);
+    color: #dc5353;
+}
+
+.tf-confirm-dialog h2 {
+    margin: 0 0 10px;
+
+    font-family: var(--font-display, "Fraunces", serif);
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.tf-confirm-dialog p {
+    margin: 0 auto;
+
+    max-width: 330px;
+
+    color: var(--muted, #78857d);
+
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.tf-confirm-actions {
+    display: flex;
+    gap: 12px;
+
+    margin-top: 27px;
+}
+
+.tf-confirm-actions button {
+    flex: 1;
+
+    min-height: 44px;
+    padding: 10px 16px;
+
+    border-radius: 10px;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: 180ms ease;
+}
+
+.tf-confirm-actions button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.tf-confirm-cancel {
+    border: 1px solid var(--line, #dce5dc);
+    background: var(--surface, #ffffff);
+    color: var(--ink, #173b2d);
+}
+
+.tf-confirm-cancel:hover:not(:disabled) {
+    background: rgba(0, 0, 0, 0.04);
+}
+
+.tf-confirm-delete {
+    border: 1px solid #dc5353;
+    background: #dc5353;
+    color: #ffffff;
+}
+
+.tf-confirm-delete:hover:not(:disabled) {
+    background: #c94343;
+    border-color: #c94343;
+}
+
+.tf-confirm-actions button:focus-visible,
+.tf-confirm-close:focus-visible {
+    outline: 3px solid var(--accent, #399b68);
+    outline-offset: 3px;
+}
+
+@keyframes tf-confirm-fade {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes tf-confirm-enter {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.97);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media (max-width: 480px) {
+    .tf-confirm-dialog {
+        padding: 26px 20px;
+    }
+
+    .tf-confirm-actions {
+        flex-direction: column-reverse;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tf-confirm-overlay,
+    .tf-confirm-dialog {
+        animation: none;
+    }
+}

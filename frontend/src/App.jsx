@@ -3,23 +3,25 @@ import React, {
   useEffect,
   useRef
 } from "react";
+
 import {
   ArrowRight,
-  CheckCircle2,
   Eye,
   EyeOff,
   Layers3,
   X
 } from "lucide-react";
+
 import WorkspaceDetails from "./pages/WorkspaceDetails";
 import LandingPage from "./pages/LandingPage";
 import Dashboard from "./pages/Dashboard";
 import ProjectDetails from "./pages/ProjectDetails";
 import WorkspaceOverview from "./pages/WorkspaceOverview";
+
 import {
-    Routes,
-    Route,
-    Navigate
+  Routes,
+  Route,
+  Navigate
 } from "react-router-dom";
 
 import DashboardLayout from "./components/DashboardLayout";
@@ -33,8 +35,15 @@ import Analytics from "./pages/Analytics";
 import Reports from "./pages/Reports";
 import Settings from "./pages/Settings";
 
+import {
+  ToastProvider,
+  useToast
+} from "./components/notifications/ToastContext";
+
 import "./pages/dashboard.css";
-function App() {
+
+
+function AppContent() {
 
   const [currentUser, setCurrentUser] = useState(() => {
     try {
@@ -50,7 +59,8 @@ function App() {
 
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState("login");
-  const [toast, setToast] = useState("");
+
+  const { showToast } = useToast();
 
   // Preloader
   const reduce =
@@ -101,20 +111,6 @@ function App() {
     return () => clearTimeout(t);
   }, [phase]);
 
-  // Toast
-  const toastTimer = useRef(null);
-
-  const showToast = (message) => {
-    window.clearTimeout(toastTimer.current);
-
-    setToast(message);
-
-    toastTimer.current = window.setTimeout(
-      () => setToast(""),
-      3200
-    );
-  };
-
   // Authentication modal
   const openAuth = (mode) => {
     setAuthMode(mode);
@@ -132,7 +128,6 @@ function App() {
 
     return () => {
       window.removeEventListener("keydown", onKey);
-      window.clearTimeout(toastTimer.current);
     };
   }, []);
 
@@ -198,11 +193,15 @@ function App() {
       showToast(
         isLogin
           ? `Welcome back, ${data.user.firstName}!`
-          : `Welcome to TrackFlow, ${data.user.firstName}!`
+          : `Welcome to TrackFlow, ${data.user.firstName}!`,
+        "success"
       );
 
     } catch (error) {
-      showToast(error.message || "Something went wrong.");
+      showToast(
+        error.message || "Something went wrong.",
+        "error"
+      );
     }
   };
 
@@ -214,7 +213,7 @@ function App() {
     setCurrentUser(null);
     setSignedIn(false);
 
-    showToast("You have been logged out.");
+    showToast("You have been logged out.", "success");
   };
 
   return (
@@ -246,76 +245,101 @@ function App() {
         </div>
       )}
 
-      {/* Landing page */}
-	  {signedIn ? (
-	      <Routes>
-	          <Route
-	              path="/dashboard"
-	              element={
-	                  <DashboardLayout
-	                      user={currentUser}
-	                      logout={logout}
-	                  />
-	              }
-	          >
-			  <Route index element={<Dashboard />} />
+      {/* Landing page and dashboard */}
+      {signedIn ? (
+        <Routes>
 
-			  {/* Workspaces listing page */}
-			  <Route path="workspaces" element={<Workspaces />} />
+          <Route
+            path="/dashboard"
+            element={
+              <DashboardLayout
+                user={currentUser}
+                logout={logout}
+              />
+            }
+          >
 
-			  <Route
-			      path="workspaces/:workspaceId"
-			      element={<WorkspaceDetails />}
-			  >
-			      <Route
-			          index
-			          element={<WorkspaceOverview />}
-			      />
+            <Route index element={<Dashboard />} />
 
-			      <Route
-			          path="projects"
-			          element={<Projects />}
-			      />
-				  <Route
-				      path="projects/:projectId"
-				      element={<ProjectDetails />}
-				  />
-				  
-				  <Route
-				      path="projects/:projectId"
-				      element={<ProjectDetails />}
-				  />
-			  </Route>
+            {/* Workspaces */}
+            <Route
+              path="workspaces"
+              element={<Workspaces />}
+            />
 
-	              <Route path="projects" element={<Projects />} />
+            <Route
+              path="workspaces/:workspaceId"
+              element={<WorkspaceDetails />}
+            >
+              <Route
+                index
+                element={<WorkspaceOverview />}
+              />
 
-	              <Route path="tasks" element={<Tasks />} />
+              <Route
+                path="projects"
+                element={<Projects />}
+              />
 
-	              <Route path="daily-logs" element={<DailyLogs />} />
+              <Route
+                path="projects/:projectId"
+                element={<ProjectDetails />}
+              />
+            </Route>
 
-	              <Route path="calendar" element={<Calendar />} />
+            {/* Main navigation */}
+            <Route
+              path="projects"
+              element={<Projects />}
+            />
 
-	              <Route path="analytics" element={<Analytics />} />
+            <Route
+              path="tasks"
+              element={<Tasks />}
+            />
 
-	              <Route path="reports" element={<Reports />} />
+            <Route
+              path="daily-logs"
+              element={<DailyLogs />}
+            />
 
-	              <Route path="settings" element={<Settings />} />
-	          </Route>
+            <Route
+              path="calendar"
+              element={<Calendar />}
+            />
 
-	          <Route
-	              path="*"
-	              element={<Navigate to="/dashboard" replace />}
-	          />
-	      </Routes>
-	  ) : (
-	      <LandingPage
-	          openAuth={openAuth}
-	          showToast={showToast}
-	          signedIn={signedIn}
-	          logout={logout}
-	          ready={ready}
-	      />
-	  )}
+            <Route
+              path="analytics"
+              element={<Analytics />}
+            />
+
+            <Route
+              path="reports"
+              element={<Reports />}
+            />
+
+            <Route
+              path="settings"
+              element={<Settings />}
+            />
+
+          </Route>
+
+          <Route
+            path="*"
+            element={<Navigate to="/dashboard" replace />}
+          />
+
+        </Routes>
+      ) : (
+        <LandingPage
+          openAuth={openAuth}
+          showToast={showToast}
+          signedIn={signedIn}
+          logout={logout}
+          ready={ready}
+        />
+      )}
 
       {/* Authentication modal */}
       {authOpen && (
@@ -400,14 +424,6 @@ function App() {
 
           </div>
 
-        </div>
-      )}
-
-      {/* Toast */}
-      {toast && (
-        <div className="toast" role="status">
-          <CheckCircle2 size={17} />
-          {toast}
         </div>
       )}
 
@@ -669,6 +685,16 @@ function AuthForm({ mode, onSubmit }) {
       </button>
 
     </form>
+  );
+}
+
+
+// Global application wrapper
+function App() {
+  return (
+    <ToastProvider>
+      <AppContent />
+    </ToastProvider>
   );
 }
 

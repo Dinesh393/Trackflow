@@ -11,12 +11,15 @@ import {
     X,
     LoaderCircle,
     RefreshCw,
-    CircleCheck,
     Clock3,
     AlertCircle
 } from "lucide-react";
+
 import "./ProjectTasks.css";
+
 import { apiRequest } from "../api/api";
+import { useToast } from "./notifications/ToastContext";
+import ConfirmDialog from "./notifications/ConfirmDialog";
 
 const INITIAL_FORM = {
     taskTitle: "",
@@ -43,11 +46,12 @@ const PRIORITIES = [
 
 function ProjectTasks({ workspaceId, projectId }) {
 
+    const { showToast } = useToast();
+
     const [tasks, setTasks] = useState([]);
 
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
-    const [success, setSuccess] = useState("");
 
     const [searchTerm, setSearchTerm] = useState("");
     const [statusFilter, setStatusFilter] = useState("ALL");
@@ -60,8 +64,13 @@ function ProjectTasks({ workspaceId, projectId }) {
     const [formError, setFormError] = useState("");
     const [saving, setSaving] = useState(false);
 
+    // DELETE CONFIRMATION
+    const [taskToDelete, setTaskToDelete] = useState(null);
+    const [deletingId, setDeletingId] = useState(null);
+
     const baseUrl =
         `/api/workspaces/${workspaceId}/projects/${projectId}/tasks`;
+
 
     // FETCH TASKS
 
@@ -87,6 +96,7 @@ function ProjectTasks({ workspaceId, projectId }) {
         }
 
     }, [baseUrl]);
+
 
     useEffect(() => {
 
@@ -229,12 +239,13 @@ function ProjectTasks({ workspaceId, projectId }) {
             return;
         }
 
+        const isEditing = Boolean(editingTask);
+
         try {
 
             setSaving(true);
             setFormError("");
             setError("");
-            setSuccess("");
 
             const payload = {
                 ...formData,
@@ -244,7 +255,7 @@ function ProjectTasks({ workspaceId, projectId }) {
                 dueDate: formData.dueDate || null
             };
 
-            if (editingTask) {
+            if (isEditing) {
 
                 await apiRequest(
                     `${baseUrl}/${editingTask.taskId}`,
@@ -254,16 +265,12 @@ function ProjectTasks({ workspaceId, projectId }) {
                     }
                 );
 
-                setSuccess("Task updated successfully.");
-
             } else {
 
                 await apiRequest(baseUrl, {
                     method: "POST",
                     body: JSON.stringify(payload)
                 });
-
-                setSuccess("Task created successfully.");
 
             }
 
@@ -273,10 +280,22 @@ function ProjectTasks({ workspaceId, projectId }) {
 
             await fetchTasks();
 
+            showToast(
+                isEditing
+                    ? "Task updated successfully!"
+                    : "Task created successfully!",
+                "success"
+            );
+
         } catch (err) {
 
             setFormError(
                 err.message || "Unable to save task. Please try again."
+            );
+
+            showToast(
+                err.message || "Unable to save task.",
+                "error"
             );
 
         } finally {
@@ -290,18 +309,16 @@ function ProjectTasks({ workspaceId, projectId }) {
 
     // DELETE TASK
 
-    const handleDelete = async (task) => {
+    const handleDelete = async () => {
 
-        const confirmed = window.confirm(
-            `Are you sure you want to delete "${task.taskTitle}"?`
-        );
+        if (!taskToDelete) return;
 
-        if (!confirmed) return;
+        const task = taskToDelete;
 
         try {
 
+            setDeletingId(task.taskId);
             setError("");
-            setSuccess("");
 
             await apiRequest(
                 `${baseUrl}/${task.taskId}`,
@@ -310,13 +327,31 @@ function ProjectTasks({ workspaceId, projectId }) {
                 }
             );
 
-            setSuccess("Task deleted successfully.");
+            setTasks(previous =>
+                previous.filter(
+                    item => item.taskId !== task.taskId
+                )
+            );
 
-            await fetchTasks();
+            setTaskToDelete(null);
+
+            showToast(
+                "Task deleted successfully!",
+                "success"
+            );
 
         } catch (err) {
 
             setError(err.message || "Failed to delete task.");
+
+            showToast(
+                err.message || "Failed to delete task.",
+                "error"
+            );
+
+        } finally {
+
+            setDeletingId(null);
 
         }
 
@@ -399,61 +434,26 @@ function ProjectTasks({ workspaceId, projectId }) {
             <div className="project-tasks-stats">
 
                 <div className="project-task-stat">
-
                     <span>Total Tasks</span>
-
                     <strong>{tasks.length}</strong>
-
                 </div>
 
                 <div className="project-task-stat">
-
                     <span>To Do</span>
-
                     <strong>{pendingCount}</strong>
-
                 </div>
 
                 <div className="project-task-stat">
-
                     <span>In Progress</span>
-
                     <strong>{inProgressCount}</strong>
-
                 </div>
 
                 <div className="project-task-stat">
-
                     <span>Completed</span>
-
                     <strong>{completedCount}</strong>
-
                 </div>
 
             </div>
-
-
-            {/* SUCCESS MESSAGE */}
-
-            {success && (
-
-                <div className="project-tasks-success">
-
-                    <CircleCheck size={17} />
-
-                    {success}
-
-                    <button
-                        type="button"
-                        onClick={() => setSuccess("")}
-                        aria-label="Dismiss success message"
-                    >
-                        <X size={15} />
-                    </button>
-
-                </div>
-
-            )}
 
 
             {/* ERROR MESSAGE */}
@@ -631,19 +631,13 @@ function ProjectTasks({ workspaceId, projectId }) {
                                     </span>
 
                                     <span>
-
                                         <CalendarDays size={14} />
-
                                         Start: {formatDate(task.startDate)}
-
                                     </span>
 
                                     <span>
-
                                         <Clock3 size={14} />
-
                                         Due: {formatDate(task.dueDate)}
-
                                     </span>
 
                                 </div>
@@ -664,11 +658,19 @@ function ProjectTasks({ workspaceId, projectId }) {
 
                                 <button
                                     type="button"
-                                    onClick={() => handleDelete(task)}
+                                    onClick={() => setTaskToDelete(task)}
+                                    disabled={deletingId === task.taskId}
                                     aria-label={`Delete ${task.taskTitle}`}
                                     title="Delete task"
                                 >
-                                    <Trash2 size={16} />
+                                    {deletingId === task.taskId ? (
+                                        <LoaderCircle
+                                            size={16}
+                                            className="spinner"
+                                        />
+                                    ) : (
+                                        <Trash2 size={16} />
+                                    )}
                                 </button>
 
                             </div>
@@ -933,6 +935,23 @@ function ProjectTasks({ workspaceId, projectId }) {
                 </div>
 
             )}
+
+
+            {/* DELETE TASK CONFIRMATION */}
+
+            <ConfirmDialog
+                isOpen={Boolean(taskToDelete)}
+                title="Delete Task?"
+                message={
+                    taskToDelete
+                        ? `Are you sure you want to delete "${taskToDelete.taskTitle}"? This action cannot be undone.`
+                        : ""
+                }
+                confirmText="Delete Task"
+                onCancel={() => setTaskToDelete(null)}
+                onConfirm={handleDelete}
+                loading={deletingId !== null}
+            />
 
         </section>
 

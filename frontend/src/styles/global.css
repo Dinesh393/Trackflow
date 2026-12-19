@@ -241,3 +241,10 @@ html.tf-loading{overflow:hidden}
 .app-shell:has(.dashboard-layout) {
     padding-top: 0;
 }
+
+/* Dashboard must not inherit landing-page wrapper restrictions */
+
+.app-shell:has(.dashboard-layout) {
+    padding-top: 0;
+    overflow: visible;
+}

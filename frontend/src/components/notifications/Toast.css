@@ -1,0 +1,229 @@
+/* =====================================
+   TRACKFLOW GLOBAL NOTIFICATIONS
+===================================== */
+
+.tf-toast {
+
+    position: fixed;
+
+    top: 24px;
+    right: 24px;
+
+    z-index: 10000;
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    width: min(390px, calc(100vw - 32px));
+
+    padding: 15px 16px;
+
+    background: var(--surface, #ffffff);
+    color: var(--ink, #173b2d);
+
+    border: 1px solid var(--line, #dce5dc);
+    border-radius: 14px;
+
+    box-shadow: 0 12px 35px rgba(20, 50, 35, 0.13);
+
+    opacity: 0;
+
+    transform: translateX(25px);
+
+    transition:
+        opacity 250ms ease,
+        transform 250ms ease;
+
+    overflow: hidden;
+
+    pointer-events: none;
+}
+
+
+/* ENTER ANIMATION */
+
+.tf-toast-visible {
+
+    opacity: 1;
+
+    transform: translateX(0);
+
+    pointer-events: auto;
+
+}
+
+
+/* EXIT ANIMATION */
+
+.tf-toast-exiting {
+
+    opacity: 0;
+
+    transform: translateX(25px);
+
+    pointer-events: none;
+
+}
+
+
+/* ICON */
+
+.tf-toast-icon {
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+}
+
+.tf-toast-success .tf-toast-icon {
+
+    color: #269b64;
+
+}
+
+.tf-toast-error .tf-toast-icon {
+
+    color: #dc5353;
+
+}
+
+
+/* MESSAGE */
+
+.tf-toast-message {
+
+    flex: 1;
+
+    font-family: var(--font-body, "Figtree", sans-serif);
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    line-height: 1.5;
+
+    overflow-wrap: anywhere;
+
+}
+
+
+/* CLOSE BUTTON */
+
+.tf-toast-close {
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 4px;
+
+    border: none;
+
+    background: transparent;
+
+    color: var(--muted, #78857d);
+
+    cursor: pointer;
+
+    border-radius: 6px;
+
+    flex-shrink: 0;
+
+    transition:
+        background 180ms ease,
+        color 180ms ease;
+
+}
+
+.tf-toast-close:hover {
+
+    background: rgba(0, 0, 0, 0.06);
+
+    color: var(--ink, #173b2d);
+
+}
+
+
+/* PROGRESS BAR */
+
+.tf-toast-progress {
+
+    position: absolute;
+
+    bottom: 0;
+    left: 0;
+
+    height: 3px;
+
+    width: 100%;
+
+    background: var(--accent, #399b68);
+
+    transform-origin: left;
+
+    animation: tf-toast-countdown 3s linear forwards;
+
+}
+
+.tf-toast-error .tf-toast-progress {
+
+    background: #dc5353;
+
+}
+
+
+/* COUNTDOWN */
+
+@keyframes tf-toast-countdown {
+
+    from {
+        transform: scaleX(1);
+    }
+
+    to {
+        transform: scaleX(0);
+    }
+
+}
+
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+
+    .tf-toast {
+
+        top: 14px;
+
+        right: 16px;
+
+        width: calc(100vw - 32px);
+
+    }
+
+}
+
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .tf-toast {
+
+        transition: none;
+
+    }
+
+    .tf-toast-progress {
+
+        animation: none;
+
+    }
+
+}
