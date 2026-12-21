@@ -17,27 +17,27 @@ public class ActivityDAO {
         this.activityRepository = activityRepository;
     }
 
-    // Save activity
+    // Save Daily Log
     public Activity saveActivity(Activity activity) {
         return activityRepository.save(activity);
     }
 
-    // Get all activities belonging to a user
-    public List<Activity> getActivitiesByUserId(Integer userId) {
+    // Get all Daily Logs belonging to a user
+    public List<Activity> getActivitiesByUserId(int userId) {
         return activityRepository
-                .findByWorkspace_User_UserIdOrderByActivityDateDesc(userId);
+                .findByUser_UserIdOrderByActivityDateDesc(userId);
     }
 
-    // Get activity by ID and user ID
+    // Get Daily Log by ID and User ID
     public Optional<Activity> getActivityByIdAndUserId(
-            Integer activityId, Integer userId) {
+            int activityId,
+            int userId) {
 
         return activityRepository
-                .findByActivityIdAndWorkspace_User_UserId(
-                        activityId, userId);
+                .findByActivityIdAndUser_UserId(activityId, userId);
     }
 
-    // Delete activity
+    // Delete Daily Log
     public void deleteActivity(Activity activity) {
         activityRepository.delete(activity);
     }

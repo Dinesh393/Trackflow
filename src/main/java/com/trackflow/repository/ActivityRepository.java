@@ -4,25 +4,16 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
 
 import com.trackflow.entity.Activity;
 
+@Repository
 public interface ActivityRepository extends JpaRepository<Activity, Integer> {
 
-    // Get all activities belonging to a user
-    List<Activity> findByWorkspace_User_UserIdOrderByActivityDateDesc(
-            Integer userId);
+    List<Activity> findByUser_UserIdOrderByActivityDateDesc(int userId);
 
-    // Get activity by ID and authenticated user
-    Optional<Activity> findByActivityIdAndWorkspace_User_UserId(
-            Integer activityId, Integer userId);
-
-    // Delete activities by workspace
-    void deleteByWorkspace_WorkspaceId(int workspaceId);
-
-    // Delete activities by project
-    void deleteByProject_ProjectId(int projectId);
-
-    // Delete activities by task
-    void deleteByTask_TaskId(int taskId);
+    Optional<Activity> findByActivityIdAndUser_UserId(
+            int activityId,
+            int userId);
 }

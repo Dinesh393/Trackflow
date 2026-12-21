@@ -9,5 +9,4 @@ public class TrackflowApplication {
     public static void main(String[] args) {
         SpringApplication.run(TrackflowApplication.class, args);
     }
-
 }

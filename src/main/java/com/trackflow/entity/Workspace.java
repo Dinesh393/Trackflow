@@ -11,7 +11,6 @@ import jakarta.persistence.*;
 public class Workspace {
 
     public Workspace() {
-
     }
 
     @Id
@@ -36,9 +35,6 @@ public class Workspace {
 
     @OneToMany(mappedBy = "workspace", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Project> projects = new ArrayList<>();
-
-    @OneToMany(mappedBy = "workspace", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Activity> activities = new ArrayList<>();
 
     @PrePersist
     public void onCreate() {
@@ -93,14 +89,6 @@ public class Workspace {
 
     public void setProjects(List<Project> projects) {
         this.projects = projects;
-    }
-
-    public List<Activity> getActivities() {
-        return activities;
-    }
-
-    public void setActivities(List<Activity> activities) {
-        this.activities = activities;
     }
 
     public LocalDateTime getCreatedAt() {

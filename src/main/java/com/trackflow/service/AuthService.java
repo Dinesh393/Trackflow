@@ -1,6 +1,7 @@
 package com.trackflow.service;
 
 import java.util.Locale;
+import java.time.LocalDate;
 import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -70,7 +71,7 @@ public class AuthService {
         user.setPassword(passwordEncoder.encode(request.getPassword()));
 
         user.setAccountStatus(true);
-
+        user.setApplicationStartDate(LocalDate.now());
         // Save user in database
         User savedUser = userDAO.saveUser(user);
 
@@ -123,6 +124,7 @@ public class AuthService {
         response.setLastName(user.getLastName());
         response.setEmail(user.getEmail());
         response.setPhone(user.getPhone());
+        response.setApplicationStartDate(user.getApplicationStartDate());
         response.setUserType(user.getUserType());
         response.setOrganization(user.getOrganization());
         response.setJobTitle(user.getJobTitle());

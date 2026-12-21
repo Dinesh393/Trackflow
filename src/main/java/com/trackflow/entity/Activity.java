@@ -5,15 +5,13 @@ import java.time.LocalDateTime;
 
 import jakarta.persistence.*;
 
-
 @Entity
 @Table(name = "activities")
-
 public class Activity {
 
-	public Activity() {
-		
-	}
+    public Activity() {
+    }
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int activityId;
@@ -30,24 +28,13 @@ public class Activity {
     @Column(columnDefinition = "TEXT")
     private String notes;
 
-    @Column(columnDefinition = "TEXT")
-    private String nextSteps;
-
     private LocalDateTime createdAt;
 
     private LocalDateTime updatedAt;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "workspace_id", nullable = false)
-    private Workspace workspace;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "project_id")
-    private Project project;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "task_id")
-    private Task task;
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
 
     @PrePersist
     public void onCreate() {
@@ -60,80 +47,55 @@ public class Activity {
         updatedAt = LocalDateTime.now();
     }
 
+    public int getActivityId() {
+        return activityId;
+    }
 
-	public String getTitle() {
-		return title;
-	}
+    public String getTitle() {
+        return title;
+    }
 
-	public void setTitle(String title) {
-		this.title = title;
-	}
+    public void setTitle(String title) {
+        this.title = title;
+    }
 
-	public String getDescription() {
-		return description;
-	}
+    public String getDescription() {
+        return description;
+    }
 
-	public void setDescription(String description) {
-		this.description = description;
-	}
+    public void setDescription(String description) {
+        this.description = description;
+    }
 
-	public LocalDate getActivityDate() {
-		return activityDate;
-	}
+    public LocalDate getActivityDate() {
+        return activityDate;
+    }
 
-	public void setActivityDate(LocalDate activityDate) {
-		this.activityDate = activityDate;
-	}
+    public void setActivityDate(LocalDate activityDate) {
+        this.activityDate = activityDate;
+    }
 
-	public String getNotes() {
-		return notes;
-	}
+    public String getNotes() {
+        return notes;
+    }
 
-	public void setNotes(String notes) {
-		this.notes = notes;
-	}
+    public void setNotes(String notes) {
+        this.notes = notes;
+    }
 
-	public String getNextSteps() {
-		return nextSteps;
-	}
+    public User getUser() {
+        return user;
+    }
 
-	public void setNextSteps(String nextSteps) {
-		this.nextSteps = nextSteps;
-	}
+    public void setUser(User user) {
+        this.user = user;
+    }
 
-	public Workspace getWorkspace() {
-		return workspace;
-	}
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
 
-	public void setWorkspace(Workspace workspace) {
-		this.workspace = workspace;
-	}
-
-	public Project getProject() {
-		return project;
-	}
-
-	public void setProject(Project project) {
-		this.project = project;
-	}
-
-	public Task getTask() {
-		return task;
-	}
-
-	public void setTask(Task task) {
-		this.task = task;
-	}
-    
-	public int getActivityId() {
-	    return activityId;
-	}
-
-	public LocalDateTime getCreatedAt() {
-	    return createdAt;
-	}
-
-	public LocalDateTime getUpdatedAt() {
-	    return updatedAt;
-	}
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
 }

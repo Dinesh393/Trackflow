@@ -7,15 +7,12 @@ import java.util.List;
 
 import jakarta.persistence.*;
 
-
 @Entity
 @Table(name = "projects")
-
 public class Project {
-	
-	public Project() {
-		
-	}
+
+    public Project() {
+    }
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -43,14 +40,11 @@ public class Project {
     private Workspace workspace;
 
     @OneToMany(
-    	    mappedBy = "project",
-    	    cascade = CascadeType.ALL,
-    	    orphanRemoval = true
-    	)
-    	private List<Task> tasks = new ArrayList<>();
-
-    @OneToMany(mappedBy = "project")
-    private List<Activity> activities = new ArrayList<>();
+            mappedBy = "project",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true
+    )
+    private List<Task> tasks = new ArrayList<>();
 
     @PrePersist
     public void onCreate() {
@@ -63,81 +57,71 @@ public class Project {
         updatedAt = LocalDateTime.now();
     }
 
-	public String getProjectName() {
-		return projectName;
-	}
+    public String getProjectName() {
+        return projectName;
+    }
 
-	public void setProjectName(String projectName) {
-		this.projectName = projectName;
-	}
+    public void setProjectName(String projectName) {
+        this.projectName = projectName;
+    }
 
-	public String getDescription() {
-		return description;
-	}
+    public String getDescription() {
+        return description;
+    }
 
-	public void setDescription(String description) {
-		this.description = description;
-	}
+    public void setDescription(String description) {
+        this.description = description;
+    }
 
-	public ProjectStatus getStatus() {
-		return status;
-	}
+    public ProjectStatus getStatus() {
+        return status;
+    }
 
-	public void setStatus(ProjectStatus status) {
-		this.status = status;
-	}
+    public void setStatus(ProjectStatus status) {
+        this.status = status;
+    }
 
-	public LocalDate getStartDate() {
-		return startDate;
-	}
+    public LocalDate getStartDate() {
+        return startDate;
+    }
 
-	public void setStartDate(LocalDate startDate) {
-		this.startDate = startDate;
-	}
+    public void setStartDate(LocalDate startDate) {
+        this.startDate = startDate;
+    }
 
-	public LocalDate getDueDate() {
-		return dueDate;
-	}
+    public LocalDate getDueDate() {
+        return dueDate;
+    }
 
-	public void setDueDate(LocalDate dueDate) {
-		this.dueDate = dueDate;
-	}
+    public void setDueDate(LocalDate dueDate) {
+        this.dueDate = dueDate;
+    }
 
-	public List<Task> getTasks() {
-		return tasks;
-	}
+    public List<Task> getTasks() {
+        return tasks;
+    }
 
-	public void setTasks(List<Task> tasks) {
-		this.tasks = tasks;
-	}
+    public void setTasks(List<Task> tasks) {
+        this.tasks = tasks;
+    }
 
-	public List<Activity> getActivities() {
-		return activities;
-	}
+    public int getProjectId() {
+        return projectId;
+    }
 
-	public void setActivities(List<Activity> activities) {
-		this.activities = activities;
-	}
-	
-	public int getProjectId() {
-	    return projectId;
-	}
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
 
-	public LocalDateTime getCreatedAt() {
-	    return createdAt;
-	}
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
 
-	public LocalDateTime getUpdatedAt() {
-	    return updatedAt;
-	}
+    public Workspace getWorkspace() {
+        return workspace;
+    }
 
-	public Workspace getWorkspace() {
-	    return workspace;
-	}
-
-	public void setWorkspace(Workspace workspace) {
-	    this.workspace = workspace;
-	}
-    
-    
+    public void setWorkspace(Workspace workspace) {
+        this.workspace = workspace;
+    }
 }

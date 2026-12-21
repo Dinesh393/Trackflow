@@ -1,83 +1,72 @@
 import React, { useEffect, useState } from "react";
-
 import { Outlet } from "react-router-dom";
-
 import { Menu, X } from "lucide-react";
 
 import Sidebar from "./Sidebar";
-
 import "./DashboardLayout.css";
 
 function DashboardLayout({ user, logout }) {
     const [sidebarOpen, setSidebarOpen] = useState(false);
 
+    const closeSidebar = () => {
+        setSidebarOpen(false);
+    };
+
     useEffect(() => {
-        const handleKeyDown = (event) => {
+        const handleEscape = (event) => {
             if (event.key === "Escape") {
-                setSidebarOpen(false);
+                closeSidebar();
             }
         };
 
-        window.addEventListener("keydown", handleKeyDown);
-
-        return () => {
-            window.removeEventListener("keydown", handleKeyDown);
-        };
-    }, []);
-
-    useEffect(() => {
-        document.body.style.overflow = sidebarOpen ? "hidden" : "";
+        if (sidebarOpen) {
+            document.body.style.overflow = "hidden";
+            document.addEventListener("keydown", handleEscape);
+        }
 
         return () => {
             document.body.style.overflow = "";
+            document.removeEventListener("keydown", handleEscape);
         };
     }, [sidebarOpen]);
 
     return (
         <div className="dashboard-layout">
 
+            {/* MOBILE HEADER */}
             <header className="dashboard-mobile-header">
-                <div className="dashboard-mobile-brand">
-                    <div className="dashboard-brand-mark">T</div>
-                    <span>TrackFlow</span>
-                </div>
-
                 <button
                     type="button"
                     className="dashboard-menu-button"
                     onClick={() => setSidebarOpen(!sidebarOpen)}
-                    aria-label={
-                        sidebarOpen ? "Close navigation" : "Open navigation"
-                    }
-                    aria-expanded={sidebarOpen}
+                    aria-label={sidebarOpen ? "Close menu" : "Open menu"}
                 >
-                    {sidebarOpen ? (
-                        <X size={22} />
-                    ) : (
-                        <Menu size={22} />
-                    )}
+                    {sidebarOpen ? <X size={23} /> : <Menu size={23} />}
                 </button>
+
+                <span>TrackFlow</span>
             </header>
 
+            {/* MOBILE BACKDROP */}
             {sidebarOpen && (
-                <button
-                    type="button"
+                <div
                     className="dashboard-sidebar-backdrop"
-                    onClick={() => setSidebarOpen(false)}
-                    aria-label="Close navigation"
+                    onClick={closeSidebar}
                 />
             )}
 
+            {/* SIDEBAR */}
             <Sidebar
                 user={user}
                 logout={logout}
                 sidebarOpen={sidebarOpen}
-                closeSidebar={() => setSidebarOpen(false)}
+                closeSidebar={closeSidebar}
             />
 
+            {/* MAIN CONTENT */}
             <main className="dashboard-main">
                 <div className="dashboard-content">
-                    <Outlet />
+                    <Outlet context={{ user }} />
                 </div>
             </main>
 

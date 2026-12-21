@@ -5,14 +5,12 @@ import java.time.LocalDate;
 public class ActivityRequest {
 
     private String title;
-    private String description;
-    private LocalDate activityDate;
-    private String notes;
-    private String nextSteps;
 
-    private Integer workspaceId;
-    private Integer projectId;
-    private Integer taskId;
+    private String description;
+
+    private LocalDate activityDate;
+
+    private String notes;
 
     public ActivityRequest() {
     }
@@ -47,37 +45,5 @@ public class ActivityRequest {
 
     public void setNotes(String notes) {
         this.notes = notes;
-    }
-
-    public String getNextSteps() {
-        return nextSteps;
-    }
-
-    public void setNextSteps(String nextSteps) {
-        this.nextSteps = nextSteps;
-    }
-
-    public Integer getWorkspaceId() {
-        return workspaceId;
-    }
-
-    public void setWorkspaceId(Integer workspaceId) {
-        this.workspaceId = workspaceId;
-    }
-
-    public Integer getProjectId() {
-        return projectId;
-    }
-
-    public void setProjectId(Integer projectId) {
-        this.projectId = projectId;
-    }
-
-    public Integer getTaskId() {
-        return taskId;
-    }
-
-    public void setTaskId(Integer taskId) {
-        this.taskId = taskId;
     }
 }
