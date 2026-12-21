@@ -53,6 +53,21 @@ function AppContent() {
     }
   });
 
+  useEffect(() => {
+    const handleUserUpdate = (event) => {
+      const updatedUser = event.detail;
+
+      sessionStorage.setItem("user", JSON.stringify(updatedUser));
+      setCurrentUser(updatedUser);
+    };
+
+    window.addEventListener("trackflow:user-updated", handleUserUpdate);
+
+    return () => {
+      window.removeEventListener("trackflow:user-updated", handleUserUpdate);
+    };
+  }, []);
+  
   const [signedIn, setSignedIn] = useState(
     () => Boolean(sessionStorage.getItem("token"))
   );

@@ -25,11 +25,17 @@ function Settings() {
   const { showToast } = useToast();
 
   const [activeSection, setActiveSection] = useState("profile");
-  const [saving, setSaving] = useState(false);
+
+  const [profileSaving, setProfileSaving] = useState(false);
+  const [passwordSaving, setPasswordSaving] = useState(false);
 
   const [profile, setProfile] = useState({
-    name: user?.name || "",
+    firstName: user?.firstName || "",
+    lastName: user?.lastName || "",
     email: user?.email || "",
+    phone: user?.phone || "",
+    jobTitle: user?.jobTitle || "",
+    organization: user?.organization || "",
   });
 
   const [password, setPassword] = useState({
@@ -50,55 +56,86 @@ function Settings() {
 
   useEffect(() => {
     setProfile({
-      name: user?.name || "",
+      firstName: user?.firstName || "",
+      lastName: user?.lastName || "",
       email: user?.email || "",
+      phone: user?.phone || "",
+      jobTitle: user?.jobTitle || "",
+      organization: user?.organization || "",
     });
   }, [user]);
 
   const handleProfileChange = (e) => {
-    setProfile({
-      ...profile,
-      [e.target.name]: e.target.value,
-    });
+    const { name, value } = e.target;
+
+    setProfile((previous) => ({
+      ...previous,
+      [name]: value,
+    }));
   };
 
   const handlePasswordChange = (e) => {
-    setPassword({
-      ...password,
-      [e.target.name]: e.target.value,
-    });
+    const { name, value } = e.target;
+
+    setPassword((previous) => ({
+      ...previous,
+      [name]: value,
+    }));
   };
 
+  // Update profile
   const handleProfileSave = async (e) => {
     e.preventDefault();
 
-    if (!profile.name.trim()) {
-      showToast("Name cannot be empty.", "error");
+    if (!profile.firstName.trim() || !profile.lastName.trim()) {
+      showToast("First name and last name are required.", "error");
       return;
     }
 
-    setSaving(true);
+    setProfileSaving(true);
 
     try {
-      // Connect this to the profile-update API when available.
-      showToast("Profile update API is not connected yet.", "info");
+      const updatedUser = await apiRequest("/api/users/profile", {
+        method: "PUT",
+        body: JSON.stringify({
+          firstName: profile.firstName.trim(),
+          lastName: profile.lastName.trim(),
+          phone: profile.phone.trim(),
+          jobTitle: profile.jobTitle.trim(),
+          organization: profile.organization.trim(),
+        }),
+      });
+
+      // Update local storage
+      sessionStorage.setItem("user", JSON.stringify(updatedUser));
+
+      // Notify App.jsx to update the authenticated user state
+      window.dispatchEvent(
+        new CustomEvent("trackflow:user-updated", {
+          detail: updatedUser,
+        })
+      );
+
+      showToast("Profile updated successfully!", "success");
     } catch (error) {
       showToast(error.message || "Unable to update profile.", "error");
     } finally {
-      setSaving(false);
+      setProfileSaving(false);
     }
   };
 
+  // Change password
   const handlePasswordSave = async (e) => {
     e.preventDefault();
 
-    if (!password.currentPassword || !password.newPassword) {
+    if (!password.currentPassword || !password.newPassword ||
+        !password.confirmPassword) {
       showToast("Please fill in all password fields.", "error");
       return;
     }
 
     if (password.newPassword.length < 8) {
-      showToast("New password must contain at least 8 characters.", "error");
+      showToast("Password must contain at least 8 characters.", "error");
       return;
     }
 
@@ -107,14 +144,48 @@ function Settings() {
       return;
     }
 
-    showToast("Password change API is not connected yet.", "info");
+    if (password.currentPassword === password.newPassword) {
+      showToast("New password must be different.", "error");
+      return;
+    }
+
+    setPasswordSaving(true);
+
+    try {
+      await apiRequest("/api/users/change-password", {
+        method: "PUT",
+        body: JSON.stringify({
+          currentPassword: password.currentPassword,
+          newPassword: password.newPassword,
+        }),
+      });
+
+      setPassword({
+        currentPassword: "",
+        newPassword: "",
+        confirmPassword: "",
+      });
+
+      showToast("Password changed successfully!", "success");
+    } catch (error) {
+      showToast(error.message || "Unable to change password.", "error");
+    } finally {
+      setPasswordSaving(false);
+    }
   };
 
+  // Theme selection
   const handleThemeChange = (selectedTheme) => {
     setTheme(selectedTheme);
+
     localStorage.setItem("trackflow-theme", selectedTheme);
+
     document.documentElement.setAttribute("data-theme", selectedTheme);
-    showToast(`${selectedTheme === "dark" ? "Dark" : "Light"} theme selected.`, "success");
+
+    showToast(
+      `${selectedTheme === "dark" ? "Dark" : "Light"} theme selected.`,
+      "success"
+    );
   };
 
   const togglePasswordVisibility = (field) => {
@@ -132,6 +203,7 @@ function Settings() {
 
   return (
     <div className="settings-page">
+
       <header className="settings-header">
         <div>
           <span className="settings-eyebrow">PREFERENCES</span>
@@ -141,6 +213,8 @@ function Settings() {
       </header>
 
       <div className="settings-layout">
+
+        {/* Navigation */}
         <aside className="settings-navigation">
           <span className="settings-nav-heading">GENERAL</span>
 
@@ -163,12 +237,16 @@ function Settings() {
         </aside>
 
         <main className="settings-content">
+
+          {/* PROFILE */}
           {activeSection === "profile" && (
             <section className="settings-panel">
+
               <div className="settings-panel-heading">
                 <div className="settings-heading-icon">
                   <UserRound size={21} />
                 </div>
+
                 <div>
                   <h2>Profile information</h2>
                   <p>Your personal account information.</p>
@@ -176,33 +254,86 @@ function Settings() {
               </div>
 
               <form onSubmit={handleProfileSave}>
+
                 <div className="settings-form-group">
-                  <label htmlFor="settings-name">Full name</label>
+                  <label htmlFor="firstName">First name</label>
+
                   <input
-                    id="settings-name"
-                    name="name"
-                    value={profile.name}
+                    id="firstName"
+                    name="firstName"
+                    value={profile.firstName}
                     onChange={handleProfileChange}
-                    placeholder="Enter your name"
+                    placeholder="Enter first name"
                     required
                   />
                 </div>
 
                 <div className="settings-form-group">
-                  <label htmlFor="settings-email">Email address</label>
+                  <label htmlFor="lastName">Last name</label>
+
+                  <input
+                    id="lastName"
+                    name="lastName"
+                    value={profile.lastName}
+                    onChange={handleProfileChange}
+                    placeholder="Enter last name"
+                    required
+                  />
+                </div>
+
+                <div className="settings-form-group">
+                  <label htmlFor="email">Email address</label>
+
                   <div className="settings-input-icon">
                     <Mail size={17} />
+
                     <input
-                      id="settings-email"
-                      name="email"
+                      id="email"
                       type="email"
                       value={profile.email}
                       disabled
                     />
                   </div>
+
                   <span className="settings-hint">
-                    Your registered email address.
+                    Your registered email address cannot be changed here.
                   </span>
+                </div>
+
+                <div className="settings-form-group">
+                  <label htmlFor="phone">Phone number</label>
+
+                  <input
+                    id="phone"
+                    name="phone"
+                    value={profile.phone}
+                    onChange={handleProfileChange}
+                    placeholder="Enter phone number"
+                  />
+                </div>
+
+                <div className="settings-form-group">
+                  <label htmlFor="jobTitle">Job title</label>
+
+                  <input
+                    id="jobTitle"
+                    name="jobTitle"
+                    value={profile.jobTitle}
+                    onChange={handleProfileChange}
+                    placeholder="e.g. Software Developer"
+                  />
+                </div>
+
+                <div className="settings-form-group">
+                  <label htmlFor="organization">Organization</label>
+
+                  <input
+                    id="organization"
+                    name="organization"
+                    value={profile.organization}
+                    onChange={handleProfileChange}
+                    placeholder="Enter organization"
+                  />
                 </div>
 
                 <div className="settings-account-info">
@@ -210,29 +341,42 @@ function Settings() {
                     <CalendarDays size={18} />
                     <span>Application start date</span>
                   </div>
+
                   <strong>
                     {user?.applicationStartDate || "Not available"}
                   </strong>
                 </div>
 
-                <button className="settings-save-button" type="submit" disabled={saving}>
-                  {saving ? (
-                    <LoaderCircle size={17} className="settings-spinner" />
+                <button
+                  className="settings-save-button"
+                  type="submit"
+                  disabled={profileSaving}
+                >
+                  {profileSaving ? (
+                    <LoaderCircle
+                      size={17}
+                      className="settings-spinner"
+                    />
                   ) : (
                     <Save size={17} />
                   )}
-                  Save changes
+
+                  {profileSaving ? "Saving..." : "Save changes"}
                 </button>
+
               </form>
             </section>
           )}
 
+          {/* APPEARANCE */}
           {activeSection === "appearance" && (
             <section className="settings-panel">
+
               <div className="settings-panel-heading">
                 <div className="settings-heading-icon">
                   <Palette size={21} />
                 </div>
+
                 <div>
                   <h2>Appearance</h2>
                   <p>Choose how TrackFlow looks on your device.</p>
@@ -240,6 +384,7 @@ function Settings() {
               </div>
 
               <div className="settings-theme-options">
+
                 <button
                   className={`settings-theme-card ${
                     theme === "light" ? "selected" : ""
@@ -248,6 +393,7 @@ function Settings() {
                 >
                   <div className="theme-preview theme-preview-light">
                     <div className="theme-preview-sidebar" />
+
                     <div className="theme-preview-content">
                       <span />
                       <span />
@@ -257,7 +403,10 @@ function Settings() {
 
                   <div className="settings-theme-label">
                     <span>Light mode</span>
-                    {theme === "light" && <CheckCircle2 size={18} />}
+
+                    {theme === "light" && (
+                      <CheckCircle2 size={18} />
+                    )}
                   </div>
                 </button>
 
@@ -269,6 +418,7 @@ function Settings() {
                 >
                   <div className="theme-preview theme-preview-dark">
                     <div className="theme-preview-sidebar" />
+
                     <div className="theme-preview-content">
                       <span />
                       <span />
@@ -278,27 +428,37 @@ function Settings() {
 
                   <div className="settings-theme-label">
                     <span>Dark mode</span>
-                    {theme === "dark" && <CheckCircle2 size={18} />}
+
+                    {theme === "dark" && (
+                      <CheckCircle2 size={18} />
+                    )}
                   </div>
                 </button>
+
               </div>
 
               <div className="settings-info-box">
                 <AlertCircle size={18} />
+
                 <p>
-                  Theme selection is currently saved in this browser. Full
-                  application-wide dark mode styling still needs to be applied.
+                  Theme preference is saved in this browser. Full dark-mode
+                  styling across all application pages still needs to be
+                  implemented.
                 </p>
               </div>
+
             </section>
           )}
 
+          {/* SECURITY */}
           {activeSection === "security" && (
             <section className="settings-panel">
+
               <div className="settings-panel-heading">
                 <div className="settings-heading-icon">
                   <ShieldCheck size={21} />
                 </div>
+
                 <div>
                   <h2>Password and security</h2>
                   <p>Keep your TrackFlow account secure.</p>
@@ -306,6 +466,7 @@ function Settings() {
               </div>
 
               <form onSubmit={handlePasswordSave}>
+
                 {[
                   {
                     name: "currentPassword",
@@ -324,23 +485,32 @@ function Settings() {
                   },
                 ].map((item) => (
                   <div className="settings-form-group" key={item.name}>
-                    <label htmlFor={item.name}>{item.label}</label>
+
+                    <label htmlFor={item.name}>
+                      {item.label}
+                    </label>
 
                     <div className="settings-password-input">
+
                       <LockKeyhole size={17} />
 
                       <input
                         id={item.name}
                         name={item.name}
-                        type={showPasswords[item.field] ? "text" : "password"}
+                        type={
+                          showPasswords[item.field] ? "text" : "password"
+                        }
                         value={password[item.name]}
                         onChange={handlePasswordChange}
                         placeholder={item.label}
+                        required
                       />
 
                       <button
                         type="button"
-                        onClick={() => togglePasswordVisibility(item.field)}
+                        onClick={() =>
+                          togglePasswordVisibility(item.field)
+                        }
                         aria-label={`Toggle ${item.label}`}
                       >
                         {showPasswords[item.field] ? (
@@ -349,25 +519,41 @@ function Settings() {
                           <Eye size={17} />
                         )}
                       </button>
+
                     </div>
                   </div>
                 ))}
 
                 <div className="settings-info-box">
                   <AlertCircle size={18} />
+
                   <p>
-                    Use at least 8 characters. Password changes will be enabled
-                    after connecting the backend endpoint.
+                    Your new password must contain at least 8 characters.
+                    Your current password is required for verification.
                   </p>
                 </div>
 
-                <button className="settings-save-button" type="submit">
-                  <LockKeyhole size={17} />
-                  Update password
+                <button
+                  className="settings-save-button"
+                  type="submit"
+                  disabled={passwordSaving}
+                >
+                  {passwordSaving ? (
+                    <LoaderCircle
+                      size={17}
+                      className="settings-spinner"
+                    />
+                  ) : (
+                    <LockKeyhole size={17} />
+                  )}
+
+                  {passwordSaving ? "Updating..." : "Update password"}
                 </button>
+
               </form>
             </section>
           )}
+
         </main>
       </div>
     </div>

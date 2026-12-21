@@ -36,7 +36,11 @@ public class Project {
     private LocalDateTime updatedAt;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "workspace_id", nullable = false)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "workspace_id", nullable = true)
     private Workspace workspace;
 
     @OneToMany(
@@ -55,6 +59,10 @@ public class Project {
     @PreUpdate
     public void onUpdate() {
         updatedAt = LocalDateTime.now();
+    }
+
+    public int getProjectId() {
+        return projectId;
     }
 
     public String getProjectName() {
@@ -97,18 +105,6 @@ public class Project {
         this.dueDate = dueDate;
     }
 
-    public List<Task> getTasks() {
-        return tasks;
-    }
-
-    public void setTasks(List<Task> tasks) {
-        this.tasks = tasks;
-    }
-
-    public int getProjectId() {
-        return projectId;
-    }
-
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
@@ -117,11 +113,27 @@ public class Project {
         return updatedAt;
     }
 
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
+    }
+
     public Workspace getWorkspace() {
         return workspace;
     }
 
     public void setWorkspace(Workspace workspace) {
         this.workspace = workspace;
+    }
+
+    public List<Task> getTasks() {
+        return tasks;
+    }
+
+    public void setTasks(List<Task> tasks) {
+        this.tasks = tasks;
     }
 }

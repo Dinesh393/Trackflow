@@ -1,5 +1,6 @@
 package com.trackflow.entity;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -14,7 +15,7 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
-import java.time.LocalDate;
+
 @Entity
 @Table(name = "users")
 public class User {
@@ -36,8 +37,10 @@ public class User {
 
     @Column(nullable = false)
     private String password;
+
     @Column(name = "application_start_date", nullable = false)
     private LocalDate applicationStartDate;
+
     private String phone;
 
     @Column(nullable = false)
@@ -54,6 +57,9 @@ public class User {
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Workspace> workspaces = new ArrayList<>();
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Project> projects = new ArrayList<>();
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Activity> dailyLogs = new ArrayList<>();
@@ -157,10 +163,14 @@ public class User {
         return workspaces;
     }
 
+    public List<Project> getProjects() {
+        return projects;
+    }
+
     public List<Activity> getDailyLogs() {
         return dailyLogs;
     }
-    
+
     public LocalDate getApplicationStartDate() {
         return applicationStartDate;
     }

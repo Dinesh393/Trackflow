@@ -33,7 +33,7 @@ public class Workspace {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
-    @OneToMany(mappedBy = "workspace", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "workspace")
     private List<Project> projects = new ArrayList<>();
 
     @PrePersist

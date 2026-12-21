@@ -30,12 +30,46 @@ public class ProjectDAO {
         return projectRepository.save(project);
     }
 
-    // Get projects by workspace ID
+    // Get all projects belonging to a user
+    public List<Project> getProjectsByUserId(Integer userId) {
+        return projectRepository.findByUserUserId(userId);
+    }
+
+    // Get project by project ID and user ID
+    public Optional<Project> getProjectByIdAndUserId(
+            Integer projectId,
+            Integer userId) {
+
+        return projectRepository.findByProjectIdAndUserUserId(
+                projectId, userId);
+    }
+
+    // Get projects belonging to a user within a workspace
+    public List<Project> getProjectsByWorkspaceIdAndUserId(
+            Integer workspaceId,
+            Integer userId) {
+
+        return projectRepository.findByWorkspaceWorkspaceIdAndUserUserId(
+                workspaceId, userId);
+    }
+
+    // Get project by project ID, workspace ID and user ID
+    public Optional<Project> getProjectByIdAndWorkspaceIdAndUserId(
+            Integer projectId,
+            Integer workspaceId,
+            Integer userId) {
+
+        return projectRepository
+                .findByProjectIdAndWorkspaceWorkspaceIdAndUserUserId(
+                        projectId, workspaceId, userId);
+    }
+
+    // Existing workspace-specific method
     public List<Project> getProjectsByWorkspaceId(Integer workspaceId) {
         return projectRepository.findByWorkspaceWorkspaceId(workspaceId);
     }
 
-    // Get project by ID and workspace ID
+    // Existing workspace-specific method
     public Optional<Project> getProjectByIdAndWorkspaceId(
             Integer projectId,
             Integer workspaceId) {
