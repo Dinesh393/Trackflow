@@ -97,6 +97,9 @@ public class UserService {
                 passwordEncoder.encode(request.getNewPassword())
         );
 
+        // Invalidate all previously issued JWTs.
+        user.setTokenVersion(user.getTokenVersion() + 1);
+
         userDAO.updateUser(user);
     }
 

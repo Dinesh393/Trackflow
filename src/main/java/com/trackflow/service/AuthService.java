@@ -1,32 +1,32 @@
 package com.trackflow.service;
 
-import java.util.Locale;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.Locale;
 import java.util.Set;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import com.trackflow.exception.EmailAlreadyExistsException;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.trackflow.dao.UserDAO;
 import com.trackflow.dto.AuthResponse;
 import com.trackflow.dto.LoginRequest;
 import com.trackflow.dto.RegisterRequest;
+import com.trackflow.dto.RegistrationResponse;
 import com.trackflow.dto.UserResponse;
 import com.trackflow.entity.User;
-import com.trackflow.exception.InvalidCredentialsException;
 import com.trackflow.exception.AccountDisabledException;
+import com.trackflow.exception.EmailAlreadyExistsException;
+import com.trackflow.exception.InvalidCredentialsException;
+
 @Service
 public class AuthService {
 
-    @Autowired
-    private UserDAO userDAO;
-
-    @Autowired
-    private PasswordEncoder passwordEncoder;
-
-    @Autowired
-    private JwtService jwtService;
+    private final UserDAO userDAO;
+    private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
+    private final EmailVerificationService emailVerificationService;
 
     private static final Set<String> ALLOWED_USER_TYPES = Set.of(
             "STUDENT",
@@ -36,25 +36,38 @@ public class AuthService {
             "DENTIST"
     );
 
-    // User Registration
-    public AuthResponse register(RegisterRequest request) {
+    public AuthService(
+            UserDAO userDAO,
+            PasswordEncoder passwordEncoder,
+            JwtService jwtService,
+            EmailVerificationService emailVerificationService) {
+
+        this.userDAO = userDAO;
+        this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
+        this.emailVerificationService = emailVerificationService;
+    }
+
+    // Registration
+    @Transactional
+    public RegistrationResponse register(RegisterRequest request) {
 
         String email = request.getEmail()
                 .trim()
                 .toLowerCase(Locale.ROOT);
 
         if (userDAO.existsByEmail(email)) {
-            throw new EmailAlreadyExistsException("Email already registered");
+            throw new EmailAlreadyExistsException(
+                    "Email already registered"
+            );
         }
 
-        System.out.println("3. Email is available!");
-        
         String userType = request.getUserType()
                 .trim()
                 .toUpperCase(Locale.ROOT);
 
         if (!ALLOWED_USER_TYPES.contains(userType)) {
-            throw new RuntimeException("Invalid user type");
+            throw new IllegalArgumentException("Invalid user type");
         }
 
         User user = new User();
@@ -67,23 +80,31 @@ public class AuthService {
         user.setOrganization(request.getOrganization());
         user.setJobTitle(request.getJobTitle());
 
-        // Encrypt password using BCrypt
-        user.setPassword(passwordEncoder.encode(request.getPassword()));
+        user.setPassword(
+                passwordEncoder.encode(request.getPassword())
+        );
 
         user.setAccountStatus(true);
+
+        user.setEmailVerified(false);
+
+        user.setTermsAccepted(request.isTermsAccepted());
+        user.setTermsAcceptedAt(LocalDateTime.now());
+        user.setTermsVersion("1.0");
+
         user.setApplicationStartDate(LocalDate.now());
-        // Save user in database
+
         User savedUser = userDAO.saveUser(user);
 
-        // Generate JWT
-        String token = jwtService.generateToken(savedUser);
+        emailVerificationService.sendVerificationEmail(savedUser);
 
-        UserResponse userResponse = convertToUserResponse(savedUser);
-
-        return new AuthResponse(token, "Bearer", userResponse);
+        return new RegistrationResponse(
+                "Registration successful. Please check your email to verify your account.",
+                savedUser.getEmail()
+        );
     }
 
-    // User Login
+    // Login
     public AuthResponse login(LoginRequest request) {
 
         String email = request.getEmail()
@@ -93,28 +114,43 @@ public class AuthService {
         User user = userDAO.findByEmail(email)
                 .orElseThrow(() ->
                         new InvalidCredentialsException(
-                                "Invalid email or password"));
+                                "Invalid email or password"
+                        )
+                );
 
         if (!passwordEncoder.matches(
-                request.getPassword(), user.getPassword())) {
+                request.getPassword(),
+                user.getPassword())) {
 
             throw new InvalidCredentialsException(
-                    "Invalid email or password");
+                    "Invalid email or password"
+            );
         }
 
         if (!user.isAccountStatus()) {
             throw new AccountDisabledException(
-                    "Your account is disabled");
+                    "Your account is disabled"
+            );
+        }
+
+        if (!user.isEmailVerified()) {
+            throw new InvalidCredentialsException(
+                    "Please verify your email before logging in."
+            );
         }
 
         String token = jwtService.generateToken(user);
 
         UserResponse userResponse = convertToUserResponse(user);
 
-        return new AuthResponse(token, "Bearer", userResponse);
+        return new AuthResponse(
+                token,
+                "Bearer",
+                userResponse
+        );
     }
 
-    // Convert User Entity into UserResponse
+    // Convert User entity into UserResponse
     private UserResponse convertToUserResponse(User user) {
 
         UserResponse response = new UserResponse();

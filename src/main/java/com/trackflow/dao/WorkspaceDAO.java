@@ -39,8 +39,8 @@ public class WorkspaceDAO {
     // Delete workspace
     public void deleteWorkspace(Workspace workspace) {
 
-        // JPA cascades deletion to projects and their tasks
-        workspaceRepository.delete(workspace);
+    	// Delete workspace after its projects have been detached
+    	workspaceRepository.delete(workspace);
     }
 
     // Check whether workspace exists

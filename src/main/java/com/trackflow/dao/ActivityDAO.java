@@ -1,5 +1,6 @@
 package com.trackflow.dao;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -40,5 +41,18 @@ public class ActivityDAO {
     // Delete Daily Log
     public void deleteActivity(Activity activity) {
         activityRepository.delete(activity);
+    }
+    
+    public List<Activity> getActivitiesByUserIdAndDateRange(
+            int userId,
+            LocalDate startDate,
+            LocalDate endDate) {
+
+        return activityRepository
+                .findByUser_UserIdAndActivityDateBetweenOrderByActivityDateAsc(
+                        userId,
+                        startDate,
+                        endDate
+                );
     }
 }

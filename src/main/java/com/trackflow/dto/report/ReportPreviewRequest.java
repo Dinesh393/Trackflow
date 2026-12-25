@@ -1,0 +1,65 @@
+
+package com.trackflow.dto.report;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+
+public class ReportPreviewRequest {
+
+    @NotNull(message = "Report type is required.")
+    private ReportType reportType;
+
+    private String month;
+
+    private Integer projectId;
+
+    private Integer taskId;
+
+    @NotBlank(message = "Report instructions are required.")
+    @Size(max = 10000, message = "Instructions cannot exceed 2000 characters.")
+    private String prompt;
+
+    public ReportPreviewRequest() {
+    }
+
+    public ReportType getReportType() {
+        return reportType;
+    }
+
+    public void setReportType(ReportType reportType) {
+        this.reportType = reportType;
+    }
+
+    public String getMonth() {
+        return month;
+    }
+
+    public void setMonth(String month) {
+        this.month = month;
+    }
+
+    public Integer getProjectId() {
+        return projectId;
+    }
+
+    public void setProjectId(Integer projectId) {
+        this.projectId = projectId;
+    }
+
+    public Integer getTaskId() {
+        return taskId;
+    }
+
+    public void setTaskId(Integer taskId) {
+        this.taskId = taskId;
+    }
+
+    public String getPrompt() {
+        return prompt;
+    }
+
+    public void setPrompt(String prompt) {
+        this.prompt = prompt;
+    }
+}

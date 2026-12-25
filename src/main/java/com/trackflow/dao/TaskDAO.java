@@ -29,7 +29,19 @@ public class TaskDAO {
         return taskRepository.findByTaskIdAndProject_ProjectId(taskId, projectId);
     }
 
+    public Optional<Task> getTaskByIdAndUserId(
+            int taskId,
+            int userId) {
+
+        return taskRepository
+                .findByTaskIdAndProject_User_UserId(taskId, userId);
+    }
+    
     public void deleteTask(Task task) {
         taskRepository.delete(task);
+    }
+    
+    public List<Task> getTasksByUserId(int userId) {
+        return taskRepository.findByProject_User_UserId(userId);
     }
 }

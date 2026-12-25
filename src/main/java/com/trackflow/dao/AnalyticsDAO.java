@@ -1,3 +1,4 @@
+
 package com.trackflow.dao;
 
 import java.util.List;
@@ -30,13 +31,13 @@ public class AnalyticsDAO {
         return workspaceDAO.getWorkspacesByUserId(userId);
     }
 
-    public List<Project> getProjectsByWorkspaceId(int workspaceId) {
+    public List<Project> getProjectsByUserId(int userId) {
 
-        return projectDAO.getProjectsByWorkspaceId(workspaceId);
+        return projectDAO.getProjectsByUserId(userId);
     }
 
-    public List<Task> getTasksByProjectId(int projectId) {
+    public List<Task> getTasksByUserId(int userId) {
 
-        return taskDAO.getTasksByProjectId(projectId);
+        return taskDAO.getTasksByUserId(userId);
     }
 }

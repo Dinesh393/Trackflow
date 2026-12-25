@@ -68,9 +68,9 @@ function ProjectTasks({ workspaceId, projectId }) {
     const [taskToDelete, setTaskToDelete] = useState(null);
     const [deletingId, setDeletingId] = useState(null);
 
-    const baseUrl =
-        `/api/workspaces/${workspaceId}/projects/${projectId}/tasks`;
-
+	const baseUrl = workspaceId
+	? `/api/workspaces/${workspaceId}/projects/${projectId}/tasks`
+	: `/api/projects/${projectId}/tasks`;
 
     // FETCH TASKS
 

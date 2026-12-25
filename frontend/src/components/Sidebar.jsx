@@ -1,7 +1,7 @@
 import React from "react";
 
 import { NavLink } from "react-router-dom";
-
+import { ListTodo } from "lucide-react";
 import {
     LayoutDashboard,
     BriefcaseBusiness,
@@ -33,6 +33,11 @@ const navigation = [
         path: "/dashboard/projects",
         icon: FolderKanban
     },
+	{
+	    label: "All Tasks",
+	    path: "/dashboard/tasks",
+	    icon: ListTodo,
+	},
     {
         label: "Daily Logs",
         path: "/dashboard/daily-logs",

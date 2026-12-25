@@ -2,8 +2,12 @@ package com.trackflow.dto;
 
 import java.time.LocalDate;
 
+import jakarta.persistence.Column;
+import jakarta.validation.constraints.NotBlank;
+
 public class TaskRequest {
 
+	
     private String taskTitle;
     private String description;
     private String status;

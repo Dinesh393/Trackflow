@@ -1,16 +1,21 @@
 package com.trackflow.dto;
 
 import java.time.LocalDate;
-
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 public class ActivityRequest {
 
-    private String title;
+	@NotBlank(message = "Title is required")
+	@Size(max = 255, message = "Title cannot exceed 255 characters")
+	private String title;
 
-    private String description;
+	private String description;
 
-    private LocalDate activityDate;
+	@NotNull(message = "Activity date is required")
+	private LocalDate activityDate;
 
-    private String notes;
+	private String notes;
 
     public ActivityRequest() {
     }

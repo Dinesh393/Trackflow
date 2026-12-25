@@ -13,4 +13,10 @@ public interface TaskRepository extends JpaRepository<Task, Integer> {
 
     Optional<Task> findByTaskIdAndProject_ProjectId(int taskId, int projectId);
 
+    List<Task> findByProject_User_UserId(int userId);
+    
+    Optional<Task> findByTaskIdAndProject_User_UserId(
+            int taskId,
+            int userId
+    );
 }

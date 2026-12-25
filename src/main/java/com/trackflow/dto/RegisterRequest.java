@@ -4,7 +4,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
-
+import jakarta.validation.constraints.AssertTrue;
 
 
 public class RegisterRequest {
@@ -31,7 +31,8 @@ public class RegisterRequest {
     	    message = "Please select a valid user type"
     	)
     private String userType;
-
+    @AssertTrue(message = "You must accept the Terms & Conditions and Privacy Policy")
+    private boolean termsAccepted;
     private String organization;
 
     private String jobTitle;
@@ -99,6 +100,8 @@ public class RegisterRequest {
 	public void setJobTitle(String jobTitle) {
 		this.jobTitle = jobTitle;
 	}
-    
+	public boolean isTermsAccepted() {
+	    return termsAccepted;
+	}
     
 }

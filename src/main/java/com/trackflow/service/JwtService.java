@@ -1,3 +1,4 @@
+
 package com.trackflow.service;
 
 import java.util.Date;
@@ -25,19 +26,28 @@ public class JwtService {
 
     // Generate signing key
     private SecretKey getSigningKey() {
+
         byte[] keyBytes = Decoders.BASE64.decode(secret);
+
         return Keys.hmacShaKeyFor(keyBytes);
     }
 
-    // Generate JWT Token
+    // Generate JWT token
     public String generateToken(User user) {
+
+        Date issuedAt = new Date();
+
+        Date expiryDate = new Date(
+                issuedAt.getTime() + expiration
+        );
 
         return Jwts.builder()
                 .subject(user.getEmail())
                 .claim("userId", user.getUserId())
                 .claim("userType", user.getUserType())
-                .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + expiration))
+                .claim("tokenVersion", user.getTokenVersion())
+                .issuedAt(issuedAt)
+                .expiration(expiryDate)
                 .signWith(getSigningKey())
                 .compact();
     }
@@ -48,7 +58,7 @@ public class JwtService {
         return extractAllClaims(token).getSubject();
     }
 
-    // Extract all claims
+    // Extract claims after signature verification
     private Claims extractAllClaims(String token) {
 
         return Jwts.parser()
@@ -61,17 +71,28 @@ public class JwtService {
     // Validate token
     public boolean isTokenValid(String token, User user) {
 
-        String email = extractEmail(token);
+        Claims claims = extractAllClaims(token);
 
-        return email.equals(user.getEmail())
-                && !isTokenExpired(token);
-    }
+        String email = claims.getSubject();
 
-    // Check token expiration
-    private boolean isTokenExpired(String token) {
+        Integer tokenUserId =
+                claims.get("userId", Integer.class);
 
-        return extractAllClaims(token)
-                .getExpiration()
-                .before(new Date());
+        Integer tokenVersion =
+                claims.get("tokenVersion", Integer.class);
+
+        Date expiryDate = claims.getExpiration();
+
+        return email != null
+                && email.equals(user.getEmail())
+
+                && tokenUserId != null
+                && tokenUserId.equals(user.getUserId())
+
+                && tokenVersion != null
+                && tokenVersion.equals(user.getTokenVersion())
+
+                && expiryDate != null
+                && expiryDate.after(new Date());
     }
 }

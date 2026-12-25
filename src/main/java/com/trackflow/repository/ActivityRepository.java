@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import com.trackflow.entity.Activity;
-
+import java.time.LocalDate;
 @Repository
 public interface ActivityRepository extends JpaRepository<Activity, Integer> {
 
@@ -16,4 +16,12 @@ public interface ActivityRepository extends JpaRepository<Activity, Integer> {
     Optional<Activity> findByActivityIdAndUser_UserId(
             int activityId,
             int userId);
+    
+    List<Activity> findByUser_UserIdAndActivityDateBetweenOrderByActivityDateAsc(
+            int userId,
+            LocalDate startDate,
+            LocalDate endDate
+    );
+    
+    
 }

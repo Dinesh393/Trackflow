@@ -248,3 +248,41 @@ html.tf-loading{overflow:hidden}
     padding-top: 0;
     overflow: visible;
 }
+
+/* =========================================
+   TERMS AND PRIVACY ACCEPTANCE
+========================================= */
+
+.auth-modal .terms-checkbox {
+    display: grid;
+    grid-template-columns: 18px 1fr;
+    align-items: start;
+    gap: 8px;
+    font-size: 13px;
+    line-height: 1.6;
+    font-weight: 400;
+    color: var(--text);
+}
+
+.auth-modal .terms-checkbox input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    margin: 3px 0 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+
+.auth-modal .terms-checkbox a {
+    color: var(--accent-ink);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.auth-modal .terms-checkbox a:hover {
+    color: var(--ink);
+}
+
+.auth-modal .terms-checkbox .field-error {
+    grid-column: 2;
+}

@@ -1,0 +1,199 @@
+
+package com.trackflow.controller;
+
+import java.io.IOException;
+import java.time.YearMonth;
+
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import com.trackflow.dto.report.GeneratedReport;
+import com.trackflow.dto.report.ReportPreviewRequest;
+import com.trackflow.dto.report.ReportSourceData;
+import com.trackflow.dto.report.ReportType;
+import com.trackflow.service.ReportAIService;
+import com.trackflow.service.ReportDataService;
+import com.trackflow.service.ReportPDFService;
+import com.trackflow.service.DailyLogExcelService;
+
+import jakarta.validation.Valid;
+
+@RestController
+@RequestMapping("/api/reports")
+public class ReportController {
+
+    private final ReportDataService reportDataService;
+    private final ReportAIService reportAIService;
+    private final ReportPDFService reportPDFService;
+    private final DailyLogExcelService dailyLogExcelService;
+
+    public ReportController(
+            ReportDataService reportDataService,
+            ReportAIService reportAIService,
+            ReportPDFService reportPDFService,
+            DailyLogExcelService dailyLogExcelService) {
+
+        this.reportDataService = reportDataService;
+        this.reportAIService = reportAIService;
+        this.reportPDFService = reportPDFService;
+        this.dailyLogExcelService = dailyLogExcelService;
+    }
+
+    // ==========================================
+    // AI PDF REPORT
+    // ==========================================
+
+    @PostMapping(
+            value = "/preview",
+            consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_PDF_VALUE
+    )
+    public ResponseEntity<byte[]> previewReport(
+            @Valid @RequestBody ReportPreviewRequest request) {
+
+        ReportSourceData sourceData = getReportSourceData(request);
+
+        GeneratedReport generatedReport =
+                reportAIService.generateReport(
+                        request.getReportType(),
+                        request.getPrompt(),
+                        sourceData
+                );
+
+        byte[] pdf = reportPDFService.generatePDF(generatedReport);
+
+        String filename = "TrackFlow-"
+                + request.getReportType()
+                + "-Report.pdf";
+
+        return ResponseEntity.ok()
+                .header(
+                        HttpHeaders.CONTENT_DISPOSITION,
+                        "inline; filename=\"" + filename + "\""
+                )
+                .contentType(MediaType.APPLICATION_PDF)
+                .contentLength(pdf.length)
+                .header(HttpHeaders.CACHE_CONTROL, "no-store")
+                .body(pdf);
+    }
+
+    // ==========================================
+    // DAILY LOG EXCEL EXPORT
+    // ==========================================
+
+    @GetMapping(
+            value = "/daily-logs/excel",
+            produces = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
+    public ResponseEntity<byte[]> exportDailyLogsExcel(
+            @RequestParam String month) throws IOException {
+
+        YearMonth selectedMonth = parseMonth(month);
+
+        // Retrieve only the authenticated user's Daily Logs.
+        ReportSourceData sourceData =
+                reportDataService.getDailyLogData(selectedMonth);
+
+        // Generate Excel workbook.
+        byte[] excel =
+                dailyLogExcelService.generateExcel(sourceData);
+
+        String filename =
+                "TrackFlow-Daily-Logs-" + selectedMonth + ".xlsx";
+
+        return ResponseEntity.ok()
+                .header(
+                        HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=\"" + filename + "\""
+                )
+                .contentType(MediaType.parseMediaType(
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                ))
+                .contentLength(excel.length)
+                .header(HttpHeaders.CACHE_CONTROL, "no-store")
+                .body(excel);
+    }
+
+    // ==========================================
+    // REPORT SOURCE DATA
+    // ==========================================
+
+    private ReportSourceData getReportSourceData(
+            ReportPreviewRequest request) {
+
+        ReportType reportType = request.getReportType();
+
+        if (reportType == null) {
+            throw new IllegalArgumentException(
+                    "Report type is required."
+            );
+        }
+
+        return switch (reportType) {
+
+            case DAILY_LOG -> {
+
+                YearMonth month = parseMonth(request.getMonth());
+
+                yield reportDataService.getDailyLogData(month);
+            }
+
+            case WORKFLOW -> {
+
+                YearMonth month = parseMonth(request.getMonth());
+
+                yield reportDataService.getWorkflowData(month);
+            }
+
+            case PROJECT -> {
+
+                if (request.getProjectId() == null) {
+                    throw new IllegalArgumentException(
+                            "Project ID is required."
+                    );
+                }
+
+                yield reportDataService.getProjectData(
+                        request.getProjectId()
+                );
+            }
+
+            case TASK -> {
+
+                if (request.getTaskId() == null) {
+                    throw new IllegalArgumentException(
+                            "Task ID is required."
+                    );
+                }
+
+                yield reportDataService.getTaskData(
+                        request.getTaskId()
+                );
+            }
+        };
+    }
+
+    // ==========================================
+    // MONTH VALIDATION
+    // ==========================================
+
+    private YearMonth parseMonth(String month) {
+
+        if (month == null || month.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Report month is required."
+            );
+        }
+
+        try {
+            return YearMonth.parse(month);
+        } catch (java.time.format.DateTimeParseException exception) {
+            throw new IllegalArgumentException(
+                    "Invalid month format. Expected YYYY-MM.",
+                    exception
+            );
+        }
+    }
+}

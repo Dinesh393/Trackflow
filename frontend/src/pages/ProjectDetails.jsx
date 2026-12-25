@@ -1,11 +1,14 @@
 import React, { useEffect, useState } from "react";
+
 import "./ProjectDetails.css";
 
 import {
     Link,
     useParams
 } from "react-router-dom";
+
 import ProjectTasks from "../components/ProjectTasks";
+
 import {
     ArrowLeft,
     Clock3,
@@ -16,13 +19,35 @@ import {
 
 import { apiRequest } from "../api/api";
 
+
 function ProjectDetails() {
 
     const { workspaceId, projectId } = useParams();
 
+    const isWorkspaceProject = Boolean(workspaceId);
+
     const [project, setProject] = useState(null);
+
     const [loading, setLoading] = useState(true);
+
     const [error, setError] = useState("");
+
+
+    // API URL
+
+    const projectUrl = isWorkspaceProject
+        ? `/api/workspaces/${workspaceId}/projects/${projectId}`
+        : `/api/projects/${projectId}`;
+
+
+    // BACK NAVIGATION
+
+    const backUrl = isWorkspaceProject
+        ? `/dashboard/workspaces/${workspaceId}/projects`
+        : "/dashboard/projects";
+
+
+    // FETCH PROJECT
 
     useEffect(() => {
 
@@ -31,12 +56,11 @@ function ProjectDetails() {
         const fetchProject = async () => {
 
             try {
+
                 setLoading(true);
                 setError("");
 
-                const data = await apiRequest(
-                    `/api/workspaces/${workspaceId}/projects/${projectId}`
-                );
+                const data = await apiRequest(projectUrl);
 
                 if (isMounted) {
                     setProject(data);
@@ -45,9 +69,11 @@ function ProjectDetails() {
             } catch (error) {
 
                 if (isMounted) {
+
                     setError(
                         error.message || "Failed to load project details."
                     );
+
                 }
 
             } finally {
@@ -57,6 +83,7 @@ function ProjectDetails() {
                 }
 
             }
+
         };
 
         fetchProject();
@@ -65,8 +92,10 @@ function ProjectDetails() {
             isMounted = false;
         };
 
-    }, [workspaceId, projectId]);
+    }, [projectUrl]);
 
+
+    // FORMAT DATE
 
     const formatDate = (date) => {
 
@@ -83,8 +112,11 @@ function ProjectDetails() {
             month: "long",
             year: "numeric"
         });
+
     };
 
+
+    // FORMAT STATUS
 
     const formatStatus = (status) => {
 
@@ -94,8 +126,11 @@ function ProjectDetails() {
             .toLowerCase()
             .replaceAll("_", " ")
             .replace(/\b\w/g, char => char.toUpperCase());
+
     };
 
+
+    // STATUS DESCRIPTION
 
     const getStatusDescription = (status) => {
 
@@ -115,24 +150,37 @@ function ProjectDetails() {
 
             default:
                 return "The current project status is not available.";
+
         }
+
     };
 
+
+    // LOADING STATE
 
     if (loading) {
 
         return (
+
             <div className="project-details-state">
+
                 <LoaderCircle className="spinner" size={30} />
+
                 <p>Loading project details...</p>
+
             </div>
+
         );
+
     }
 
+
+    // ERROR STATE
 
     if (error || !project) {
 
         return (
+
             <div className="project-details-state project-details-error">
 
                 <FolderKanban size={35} />
@@ -144,15 +192,20 @@ function ProjectDetails() {
                 </p>
 
                 <Link
-                    to={`/dashboard/workspaces/${workspaceId}/projects`}
+                    to={backUrl}
                     className="project-details-back"
                 >
+
                     <ArrowLeft size={16} />
+
                     Back to Projects
+
                 </Link>
 
             </div>
+
         );
+
     }
 
 
@@ -160,25 +213,30 @@ function ProjectDetails() {
 
         <div className="project-details-page">
 
-            {/* Back Navigation */}
+            {/* BACK NAVIGATION */}
 
             <Link
-                to={`/dashboard/workspaces/${workspaceId}/projects`}
+                to={backUrl}
                 className="project-details-back"
             >
+
                 <ArrowLeft size={17} />
+
                 Back to Projects
+
             </Link>
 
 
-            {/* Project Heading */}
+            {/* PROJECT HEADING */}
 
             <div className="project-details-heading">
 
                 <div className="project-details-title">
 
                     <div className="project-details-icon">
+
                         <FolderKanban size={25} />
+
                     </div>
 
                     <div>
@@ -197,6 +255,7 @@ function ProjectDetails() {
 
                 </div>
 
+
                 <span
                     className={`workspace-project-status project-details-status ${project.status?.toLowerCase() || ""}`}
                 >
@@ -206,18 +265,22 @@ function ProjectDetails() {
             </div>
 
 
-            {/* Project Information */}
+            {/* PROJECT INFORMATION */}
 
             <div className="project-details-grid">
 
-                {/* Project Overview */}
+                {/* PROJECT OVERVIEW */}
 
                 <section className="project-details-card">
 
                     <div className="project-details-card-heading">
+
                         <FileText size={19} />
+
                         <h3>Project Overview</h3>
+
                     </div>
+
 
                     <div className="project-details-description">
 
@@ -230,26 +293,50 @@ function ProjectDetails() {
 
                     </div>
 
+
                     <div className="project-details-info-list">
 
                         <div className="project-details-info-item">
+
                             <span>Start Date</span>
-                            <strong>{formatDate(project.startDate)}</strong>
+
+                            <strong>
+                                {formatDate(project.startDate)}
+                            </strong>
+
                         </div>
 
+
                         <div className="project-details-info-item">
+
                             <span>Due Date</span>
-                            <strong>{formatDate(project.dueDate)}</strong>
+
+                            <strong>
+                                {formatDate(project.dueDate)}
+                            </strong>
+
                         </div>
 
+
                         <div className="project-details-info-item">
+
                             <span>Created On</span>
-                            <strong>{formatDate(project.createdAt)}</strong>
+
+                            <strong>
+                                {formatDate(project.createdAt)}
+                            </strong>
+
                         </div>
 
+
                         <div className="project-details-info-item">
+
                             <span>Last Updated</span>
-                            <strong>{formatDate(project.updatedAt)}</strong>
+
+                            <strong>
+                                {formatDate(project.updatedAt)}
+                            </strong>
+
                         </div>
 
                     </div>
@@ -257,14 +344,18 @@ function ProjectDetails() {
                 </section>
 
 
-                {/* Current Status */}
+                {/* CURRENT STATUS */}
 
                 <section className="project-details-card project-details-status-card">
 
                     <div className="project-details-card-heading">
+
                         <Clock3 size={19} />
+
                         <h3>Current Status</h3>
+
                     </div>
+
 
                     <span
                         className={`workspace-project-status project-details-status ${project.status?.toLowerCase() || ""}`}
@@ -272,22 +363,29 @@ function ProjectDetails() {
                         {formatStatus(project.status)}
                     </span>
 
+
                     <p className="project-status-description">
+
                         {getStatusDescription(project.status)}
+
                     </p>
 
                 </section>
 
             </div>
 
-			{/* Project Tasks */}
-			<ProjectTasks
-			    workspaceId={workspaceId}
-			    projectId={projectId}
-			/>
-			
+
+            {/* PROJECT TASKS */}
+
+            <ProjectTasks
+                workspaceId={workspaceId}
+                projectId={projectId}
+            />
+
         </div>
+
     );
+
 }
 
 export default ProjectDetails;

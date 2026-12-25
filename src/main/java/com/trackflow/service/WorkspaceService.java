@@ -7,10 +7,12 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.trackflow.dao.ProjectDAO;
 import com.trackflow.dao.UserDAO;
 import com.trackflow.dao.WorkspaceDAO;
 import com.trackflow.dto.WorkspaceRequest;
 import com.trackflow.dto.WorkspaceResponse;
+import com.trackflow.entity.Project;
 import com.trackflow.entity.User;
 import com.trackflow.entity.Workspace;
 
@@ -20,10 +22,16 @@ public class WorkspaceService {
 
     private final WorkspaceDAO workspaceDAO;
     private final UserDAO userDAO;
+    private final ProjectDAO projectDAO;
 
-    public WorkspaceService(WorkspaceDAO workspaceDAO, UserDAO userDAO) {
+    public WorkspaceService(
+            WorkspaceDAO workspaceDAO,
+            UserDAO userDAO,
+            ProjectDAO projectDAO) {
+
         this.workspaceDAO = workspaceDAO;
         this.userDAO = userDAO;
+        this.projectDAO = projectDAO;
     }
 
     // Get authenticated user
@@ -118,7 +126,7 @@ public class WorkspaceService {
         return convertToResponse(updatedWorkspace);
     }
 
-    // Delete Workspace
+    // Delete Workspace without deleting its projects or tasks
     public void deleteWorkspace(Integer workspaceId) {
 
         User user = getAuthenticatedUser();
@@ -128,6 +136,20 @@ public class WorkspaceService {
                 .orElseThrow(() ->
                         new IllegalArgumentException("Workspace not found"));
 
+        // Get all projects belonging to this workspace and user
+        List<Project> projects =
+                projectDAO.getProjectsByWorkspaceIdAndUserId(
+                        workspaceId, user.getUserId());
+
+        // Detach each project from the workspace
+        for (Project project : projects) {
+
+            project.setWorkspace(null);
+
+            projectDAO.saveProject(project);
+        }
+
+        // Delete workspace after detaching its projects
         workspaceDAO.deleteWorkspace(workspace);
     }
 }

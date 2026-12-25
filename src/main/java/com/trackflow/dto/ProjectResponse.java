@@ -9,7 +9,7 @@ public class ProjectResponse {
 
     private int projectId;
 
-    private int workspaceId;
+    private Integer workspaceId;
 
     private String projectName;
 
@@ -30,7 +30,7 @@ public class ProjectResponse {
 
     public ProjectResponse(
             int projectId,
-            int workspaceId,
+            Integer workspaceId,
             String projectName,
             String description,
             ProjectStatus status,
@@ -58,11 +58,11 @@ public class ProjectResponse {
         this.projectId = projectId;
     }
 
-    public int getWorkspaceId() {
+    public Integer getWorkspaceId() {
         return workspaceId;
     }
 
-    public void setWorkspaceId(int workspaceId) {
+    public void setWorkspaceId(Integer workspaceId) {
         this.workspaceId = workspaceId;
     }
 

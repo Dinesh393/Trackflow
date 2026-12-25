@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useNavigate, Link, useParams } from "react-router-dom";
 
 import { useToast } from "../components/notifications/ToastContext";
@@ -67,6 +67,10 @@ function Projects() {
 
     const { showToast } = useToast();
 
+    // If workspaceId exists, this is a workspace-specific page.
+    // Otherwise, this is the global Projects page.
+    const isWorkspacePage = Boolean(workspaceId);
+
     const [projects, setProjects] = useState([]);
 
     const [loading, setLoading] = useState(true);
@@ -85,22 +89,39 @@ function Projects() {
 
     const [formError, setFormError] = useState("");
 
-    // PROJECT DELETE CONFIRMATION
     const [projectToDelete, setProjectToDelete] = useState(null);
+
+
+    // API URL HELPERS
+
+    const getProjectsUrl = useCallback(() => {
+
+        return isWorkspacePage
+            ? `/api/workspaces/${workspaceId}/projects`
+            : "/api/projects";
+
+    }, [isWorkspacePage, workspaceId]);
+
+
+    const getProjectUrl = useCallback((projectId) => {
+
+        return isWorkspacePage
+            ? `/api/workspaces/${workspaceId}/projects/${projectId}`
+            : `/api/projects/${projectId}`;
+
+    }, [isWorkspacePage, workspaceId]);
 
 
     // FETCH PROJECTS
 
-    const fetchProjects = async () => {
+    const fetchProjects = useCallback(async () => {
 
         try {
 
             setLoading(true);
             setError("");
 
-            const data = await apiRequest(
-                `/api/workspaces/${workspaceId}/projects`
-            );
+            const data = await apiRequest(getProjectsUrl());
 
             setProjects(Array.isArray(data) ? data : []);
 
@@ -114,14 +135,14 @@ function Projects() {
 
         }
 
-    };
+    }, [getProjectsUrl]);
 
 
     useEffect(() => {
 
         fetchProjects();
 
-    }, [workspaceId]);
+    }, [fetchProjects]);
 
 
     // OPEN CREATE MODAL
@@ -194,8 +215,10 @@ function Projects() {
         setFormError("");
 
         if (!form.projectName.trim()) {
+
             setFormError("Project name is required.");
             return;
+
         }
 
         if (
@@ -203,8 +226,10 @@ function Projects() {
             form.dueDate &&
             form.dueDate < form.startDate
         ) {
+
             setFormError("Due date cannot be earlier than the start date.");
             return;
+
         }
 
         const isEditing = Boolean(editingProject);
@@ -222,7 +247,7 @@ function Projects() {
             if (isEditing) {
 
                 await apiRequest(
-                    `/api/workspaces/${workspaceId}/projects/${editingProject.projectId}`,
+                    getProjectUrl(editingProject.projectId),
                     {
                         method: "PUT",
                         body: JSON.stringify(payload)
@@ -232,7 +257,7 @@ function Projects() {
             } else {
 
                 await apiRequest(
-                    `/api/workspaces/${workspaceId}/projects`,
+                    getProjectsUrl(),
                     {
                         method: "POST",
                         body: JSON.stringify(payload)
@@ -289,7 +314,7 @@ function Projects() {
             setError("");
 
             await apiRequest(
-                `/api/workspaces/${workspaceId}/projects/${project.projectId}`,
+                getProjectUrl(project.projectId),
                 {
                     method: "DELETE"
                 }
@@ -360,6 +385,32 @@ function Projects() {
     ).length;
 
 
+    // NAVIGATION
+
+    const handleBack = () => {
+
+        if (isWorkspacePage) {
+
+            navigate(`/dashboard/workspaces/${workspaceId}`);
+
+        } else {
+
+            navigate("/dashboard");
+
+        }
+
+    };
+
+
+    const getProjectDetailsUrl = (project) => {
+
+        return isWorkspacePage
+            ? `/dashboard/workspaces/${workspaceId}/projects/${project.projectId}`
+            : `/dashboard/projects/${project.projectId}`;
+
+    };
+
+
     return (
 
         <div className="projects-page">
@@ -372,24 +423,26 @@ function Projects() {
 
                     <button
                         className="projects-back-btn"
-                        onClick={() =>
-                            navigate(`/dashboard/workspaces/${workspaceId}`)
-                        }
-                        aria-label="Back to workspace"
+                        onClick={handleBack}
+                        aria-label={isWorkspacePage ? "Back to workspace" : "Back to dashboard"}
                     >
                         <ArrowLeft size={18} />
                     </button>
 
                     <div>
+
                         <span className="projects-eyebrow">
-                            WORKSPACE
+                            {isWorkspacePage ? "WORKSPACE" : "PROJECT MANAGEMENT"}
                         </span>
 
                         <h1>Projects</h1>
 
                         <p>
-                            Organize and manage the projects in this workspace.
+                            {isWorkspacePage
+                                ? "Organize and manage the projects in this workspace."
+                                : "View and manage all your personal and workspace projects."}
                         </p>
+
                     </div>
 
                 </div>
@@ -461,11 +514,16 @@ function Projects() {
                 <div className="projects-section-heading">
 
                     <div>
+
                         <h2>Your Projects</h2>
+
                         <p>
                             {totalProjects} project{totalProjects !== 1 ? "s" : ""}
-                            {" "}in this workspace
+                            {isWorkspacePage
+                                ? " in this workspace"
+                                : " in total"}
                         </p>
+
                     </div>
 
                 </div>
@@ -538,7 +596,7 @@ function Projects() {
                 )}
 
 
-                {/* LOADING */}
+                {/* LOADING / EMPTY / PROJECTS */}
 
                 {loading ? (
 
@@ -552,8 +610,6 @@ function Projects() {
 
                 ) : filteredProjects.length === 0 ? (
 
-                    /* EMPTY STATE */
-
                     <div className="projects-empty">
 
                         <div className="projects-empty-icon">
@@ -563,6 +619,7 @@ function Projects() {
                         {projects.length === 0 ? (
 
                             <>
+
                                 <h3>No projects yet</h3>
 
                                 <p>
@@ -577,16 +634,19 @@ function Projects() {
                                     <Plus size={18} />
                                     Create Project
                                 </button>
+
                             </>
 
                         ) : (
 
                             <>
+
                                 <h3>No matching projects</h3>
 
                                 <p>
                                     Try changing your search or status filter.
                                 </p>
+
                             </>
 
                         )}
@@ -594,8 +654,6 @@ function Projects() {
                     </div>
 
                 ) : (
-
-                    /* PROJECT CARDS */
 
                     <div className="projects-grid">
 
@@ -634,9 +692,7 @@ function Projects() {
                                             aria-label={`Delete ${project.projectName}`}
                                             title="Delete project"
                                         >
-
                                             <Trash2 size={16} />
-
                                         </button>
 
                                     </div>
@@ -645,11 +701,25 @@ function Projects() {
 
 
                                 <Link
-                                    to={`/dashboard/workspaces/${workspaceId}/projects/${project.projectId}`}
+                                    to={getProjectDetailsUrl(project)}
                                     className="project-name-link"
                                 >
                                     {project.projectName}
                                 </Link>
+
+
+                                {!isWorkspacePage && (
+
+                                    <span className="project-workspace-label">
+
+                                        {project.workspaceId
+                                            ? "Workspace Project"
+                                            : "Personal Project"}
+
+                                    </span>
+
+                                )}
+
 
                                 <p className="project-description">
                                     {project.description ||
@@ -704,9 +774,11 @@ function Projects() {
                 <div
                     className="projects-modal-overlay"
                     onMouseDown={(event) => {
+
                         if (event.target === event.currentTarget) {
                             closeModal();
                         }
+
                     }}
                 >
 
@@ -782,6 +854,7 @@ function Projects() {
                                     value={form.description}
                                     onChange={handleChange}
                                     rows={4}
+                                    maxLength={255}
                                 />
 
                             </div>
@@ -933,7 +1006,7 @@ function Projects() {
                 loading={deletingId !== null}
             />
 
-       </div>
+        </div>
 
     );
 

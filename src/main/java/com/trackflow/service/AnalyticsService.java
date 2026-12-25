@@ -1,9 +1,11 @@
+
 package com.trackflow.service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -22,7 +24,6 @@ import com.trackflow.dto.AnalyticsResponse.ProjectProgress;
 import com.trackflow.dto.AnalyticsResponse.StatusCount;
 import com.trackflow.dto.AnalyticsResponse.WorkspaceInsight;
 import com.trackflow.entity.Project;
-import com.trackflow.entity.ProjectStatus;
 import com.trackflow.entity.Task;
 import com.trackflow.entity.TaskPriority;
 import com.trackflow.entity.TaskStatus;
@@ -39,7 +40,7 @@ public class AnalyticsService {
         this.analyticsDAO = analyticsDAO;
     }
 
-    // Get authenticated user
+    // AUTHENTICATED USER
 
     private User getAuthenticatedUser() {
 
@@ -64,55 +65,55 @@ public class AnalyticsService {
 
         LocalDate today = LocalDate.now();
 
+        // Fetch all user data, including standalone projects.
+
         List<Workspace> workspaces =
                 analyticsDAO.getWorkspacesByUserId(user.getUserId());
 
-        List<Project> allProjects = new ArrayList<>();
-        List<Task> allTasks = new ArrayList<>();
+        List<Project> projects =
+                analyticsDAO.getProjectsByUserId(user.getUserId());
+
+        List<Task> tasks =
+                analyticsDAO.getTasksByUserId(user.getUserId());
+
+        // Group tasks by project.
+
+        Map<Integer, List<Task>> tasksByProject = new HashMap<>();
+
+        for (Task task : tasks) {
+
+            if (task.getProject() == null) {
+                continue;
+            }
+
+            Integer projectId = task.getProject().getProjectId();
+
+            tasksByProject
+                    .computeIfAbsent(projectId, key -> new ArrayList<>())
+                    .add(task);
+        }
+
+        // Initialize task status counts.
 
         Map<TaskStatus, Integer> statusCounts =
                 new EnumMap<>(TaskStatus.class);
-
-        Map<TaskPriority, Integer> priorityCounts =
-                new EnumMap<>(TaskPriority.class);
-
-        Map<ProjectStatus, Integer> projectStatusCounts =
-                new EnumMap<>(ProjectStatus.class);
 
         for (TaskStatus status : TaskStatus.values()) {
             statusCounts.put(status, 0);
         }
 
+        // Initialize task priority counts.
+
+        Map<TaskPriority, Integer> priorityCounts =
+                new EnumMap<>(TaskPriority.class);
+
         for (TaskPriority priority : TaskPriority.values()) {
             priorityCounts.put(priority, 0);
         }
 
-        for (ProjectStatus status : ProjectStatus.values()) {
-            projectStatusCounts.put(status, 0);
-        }
+        // Productivity trend counts.
 
-        for (Workspace workspace : workspaces) {
-
-            List<Project> projects =
-                    analyticsDAO.getProjectsByWorkspaceId(
-                            workspace.getWorkspaceId());
-
-            allProjects.addAll(projects);
-
-            for (Project project : projects) {
-
-                projectStatusCounts.merge(
-                        project.getStatus(), 1, Integer::sum);
-
-                List<Task> tasks =
-                        analyticsDAO.getTasksByProjectId(
-                                project.getProjectId());
-
-                allTasks.addAll(tasks);
-            }
-        }
-
-        // Calculate task statistics
+        Map<LocalDate, Integer> dailyTaskCounts = new HashMap<>();
 
         int completedTasks = 0;
         int overdueTasks = 0;
@@ -121,34 +122,64 @@ public class AnalyticsService {
 
         LocalDate upcomingLimit = today.plusDays(7);
 
-        for (Task task : allTasks) {
+        // Calculate task statistics.
 
-            statusCounts.merge(task.getStatus(), 1, Integer::sum);
+        for (Task task : tasks) {
 
-            priorityCounts.merge(task.getPriority(), 1, Integer::sum);
+            if (task.getStatus() != null) {
+
+                statusCounts.merge(
+                        task.getStatus(), 1, Integer::sum);
+            }
+
+            if (task.getPriority() != null) {
+
+                priorityCounts.merge(
+                        task.getPriority(), 1, Integer::sum);
+            }
 
             if (task.getStatus() == TaskStatus.COMPLETED) {
                 completedTasks++;
             }
 
+            // Productivity trend: tasks created per day.
+
+            if (task.getCreatedAt() != null) {
+
+                LocalDate createdDate =
+                        task.getCreatedAt().toLocalDate();
+
+                if (!createdDate.isBefore(today.minusDays(6))
+                        && !createdDate.isAfter(today)) {
+
+                    dailyTaskCounts.merge(
+                            createdDate, 1, Integer::sum);
+                }
+            }
+
+            // Deadline statistics.
+
             if (task.getDueDate() != null
                     && task.getStatus() != TaskStatus.COMPLETED) {
 
-                if (task.getDueDate().isBefore(today)) {
+                LocalDate dueDate = task.getDueDate();
+
+                if (dueDate.isBefore(today)) {
+
                     overdueTasks++;
-                }
 
-                else if (task.getDueDate().isEqual(today)) {
+                } else if (dueDate.isEqual(today)) {
+
                     dueToday++;
-                }
 
-                else if (!task.getDueDate().isAfter(upcomingLimit)) {
+                } else if (!dueDate.isAfter(upcomingLimit)) {
+
                     upcomingTasks++;
                 }
             }
         }
 
-        // Build response
+        // Build analytics response.
 
         AnalyticsResponse response = new AnalyticsResponse();
 
@@ -157,8 +188,8 @@ public class AnalyticsService {
         response.setOverview(
                 buildOverview(
                         workspaces.size(),
-                        allProjects.size(),
-                        allTasks.size(),
+                        projects.size(),
+                        tasks.size(),
                         completedTasks
                 )
         );
@@ -172,7 +203,7 @@ public class AnalyticsService {
         );
 
         response.setProductivityTrend(
-                buildProductivityTrend(allTasks, today)
+                buildProductivityTrend(dailyTaskCounts, today)
         );
 
         response.setDeadlines(
@@ -184,11 +215,11 @@ public class AnalyticsService {
         );
 
         response.setProjectProgress(
-                buildProjectProgress(allProjects, allTasks)
+                buildProjectProgress(projects, tasksByProject)
         );
 
         response.setWorkspaceInsights(
-                buildWorkspaceInsights(workspaces, allProjects, allTasks)
+                buildWorkspaceInsights(workspaces, projects, tasksByProject)
         );
 
         return response;
@@ -263,7 +294,7 @@ public class AnalyticsService {
     // PRODUCTIVITY TREND - LAST 7 DAYS
 
     private List<DailyTaskCount> buildProductivityTrend(
-            List<Task> tasks,
+            Map<LocalDate, Integer> dailyTaskCounts,
             LocalDate today) {
 
         List<DailyTaskCount> result = new ArrayList<>();
@@ -272,16 +303,7 @@ public class AnalyticsService {
 
             LocalDate date = today.minusDays(i);
 
-            int count = 0;
-
-            for (Task task : tasks) {
-
-                if (task.getCreatedAt() != null
-                        && task.getCreatedAt().toLocalDate().equals(date)) {
-
-                    count++;
-                }
-            }
+            int count = dailyTaskCounts.getOrDefault(date, 0);
 
             result.add(new DailyTaskCount(date, count));
         }
@@ -309,25 +331,25 @@ public class AnalyticsService {
 
     private List<ProjectProgress> buildProjectProgress(
             List<Project> projects,
-            List<Task> tasks) {
+            Map<Integer, List<Task>> tasksByProject) {
 
         List<ProjectProgress> result = new ArrayList<>();
 
         for (Project project : projects) {
 
-            int totalTasks = 0;
+            List<Task> projectTasks =
+                    tasksByProject.getOrDefault(
+                            project.getProjectId(),
+                            new ArrayList<>()
+                    );
+
+            int totalTasks = projectTasks.size();
             int completedTasks = 0;
 
-            for (Task task : tasks) {
+            for (Task task : projectTasks) {
 
-                if (task.getProject().getProjectId()
-                        == project.getProjectId()) {
-
-                    totalTasks++;
-
-                    if (task.getStatus() == TaskStatus.COMPLETED) {
-                        completedTasks++;
-                    }
+                if (task.getStatus() == TaskStatus.COMPLETED) {
+                    completedTasks++;
                 }
             }
 
@@ -335,10 +357,21 @@ public class AnalyticsService {
 
             progress.setProjectId(project.getProjectId());
             progress.setProjectName(project.getProjectName());
+
+            // Standalone projects do not have a workspace.
+
             progress.setWorkspaceName(
-                    project.getWorkspace().getWorkspaceName()
+                    project.getWorkspace() != null
+                            ? project.getWorkspace().getWorkspaceName()
+                            : null
             );
-            progress.setStatus(project.getStatus().name());
+
+            progress.setStatus(
+                    project.getStatus() != null
+                            ? project.getStatus().name()
+                            : null
+            );
+
             progress.setDueDate(project.getDueDate());
 
             progress.setTotalTasks(totalTasks);
@@ -363,41 +396,63 @@ public class AnalyticsService {
     private List<WorkspaceInsight> buildWorkspaceInsights(
             List<Workspace> workspaces,
             List<Project> projects,
-            List<Task> tasks) {
+            Map<Integer, List<Task>> tasksByProject) {
 
         List<WorkspaceInsight> result = new ArrayList<>();
 
-        for (Workspace workspace : workspaces) {
+        // Group workspace statistics.
 
-            int totalProjects = 0;
-            int totalTasks = 0;
-            int completedTasks = 0;
+        Map<Integer, Integer> projectCounts = new HashMap<>();
+        Map<Integer, Integer> taskCounts = new HashMap<>();
+        Map<Integer, Integer> completedTaskCounts = new HashMap<>();
 
-            for (Project project : projects) {
+        for (Project project : projects) {
 
-                if (project.getWorkspace().getWorkspaceId()
-                        == workspace.getWorkspaceId()) {
+            if (project.getWorkspace() == null) {
+                continue;
+            }
 
-                    totalProjects++;
+            Integer workspaceId =
+                    project.getWorkspace().getWorkspaceId();
 
-                    for (Task task : tasks) {
+            projectCounts.merge(workspaceId, 1, Integer::sum);
 
-                        if (task.getProject().getProjectId()
-                                == project.getProjectId()) {
+            List<Task> projectTasks =
+                    tasksByProject.getOrDefault(
+                            project.getProjectId(),
+                            new ArrayList<>()
+                    );
 
-                            totalTasks++;
+            for (Task task : projectTasks) {
 
-                            if (task.getStatus() == TaskStatus.COMPLETED) {
-                                completedTasks++;
-                            }
-                        }
-                    }
+                taskCounts.merge(workspaceId, 1, Integer::sum);
+
+                if (task.getStatus() == TaskStatus.COMPLETED) {
+
+                    completedTaskCounts.merge(
+                            workspaceId, 1, Integer::sum);
                 }
             }
+        }
+
+        // Build workspace insights.
+
+        for (Workspace workspace : workspaces) {
+
+            Integer workspaceId = workspace.getWorkspaceId();
+
+            int totalProjects =
+                    projectCounts.getOrDefault(workspaceId, 0);
+
+            int totalTasks =
+                    taskCounts.getOrDefault(workspaceId, 0);
+
+            int completedTasks =
+                    completedTaskCounts.getOrDefault(workspaceId, 0);
 
             WorkspaceInsight insight = new WorkspaceInsight();
 
-            insight.setWorkspaceId(workspace.getWorkspaceId());
+            insight.setWorkspaceId(workspaceId);
             insight.setWorkspaceName(workspace.getWorkspaceName());
 
             insight.setTotalProjects(totalProjects);

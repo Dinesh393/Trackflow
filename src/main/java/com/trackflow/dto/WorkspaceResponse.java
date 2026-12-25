@@ -31,7 +31,7 @@ public class WorkspaceResponse {
         return workspaceId;
     }
 
-    public void setWorkspaceId(Integer workspaceId) {
+    public void setWorkspaceId(int workspaceId) {
         this.workspaceId = workspaceId;
     }
 

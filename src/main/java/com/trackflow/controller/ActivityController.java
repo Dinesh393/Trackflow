@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.trackflow.dto.ActivityRequest;
 import com.trackflow.dto.ActivityResponse;
 import com.trackflow.service.ActivityService;
-
+import jakarta.validation.Valid;
 @RestController
 @RequestMapping("/api/activities")
 public class ActivityController {
@@ -30,8 +30,7 @@ public class ActivityController {
     // Create Daily Log
     @PostMapping
     public ResponseEntity<ActivityResponse> createActivity(
-            @RequestBody ActivityRequest request) {
-
+            @Valid @RequestBody ActivityRequest request) {
         ActivityResponse response =
                 activityService.createActivity(request);
 
@@ -65,7 +64,7 @@ public class ActivityController {
     @PutMapping("/{activityId}")
     public ResponseEntity<ActivityResponse> updateActivity(
             @PathVariable Integer activityId,
-            @RequestBody ActivityRequest request) {
+            @Valid @RequestBody ActivityRequest request) {
 
         ActivityResponse response =
                 activityService.updateActivity(activityId, request);

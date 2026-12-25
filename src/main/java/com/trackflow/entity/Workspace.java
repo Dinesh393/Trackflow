@@ -17,12 +17,13 @@ public class Workspace {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int workspaceId;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 255)
     private String workspaceName;
 
+    @Column(length = 255)
     private String description;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 255)
     private String workspaceType;
 
     private LocalDateTime createdAt;

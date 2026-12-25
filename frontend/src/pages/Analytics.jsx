@@ -1,11 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+
+import { useCallback, useEffect, useState } from "react";
 
 import {
-    Activity,
     AlertCircle,
     AlertTriangle,
-    ArrowDownRight,
-    ArrowUpRight,
     BarChart3,
     BriefcaseBusiness,
     CalendarDays,
@@ -45,6 +43,7 @@ const STATUS_CONFIG = {
     }
 };
 
+
 const PRIORITY_CONFIG = {
     LOW: {
         label: "Low",
@@ -65,42 +64,77 @@ const PRIORITY_CONFIG = {
 };
 
 
-function formatDate(dateString) {
-
-    if (!dateString) return "No due date";
-
-    return new Date(`${dateString}T00:00:00`).toLocaleDateString(
-        "en-IN",
-        {
-            day: "numeric",
-            month: "short",
-            year: "numeric"
-        }
-    );
+function toNumber(value) {
+    const number = Number(value);
+    return Number.isFinite(number) ? number : 0;
 }
 
 
-function formatDay(dateString) {
-
-    return new Date(`${dateString}T00:00:00`).toLocaleDateString(
-        "en-IN",
-        {
-            weekday: "short"
-        }
-    );
+function clampPercentage(value) {
+    return Math.min(100, Math.max(0, toNumber(value)));
 }
 
 
-function formatNumber(number) {
+function formatPercentage(value, decimals = 0) {
+    return clampPercentage(value).toFixed(decimals);
+}
 
-    return Number(number || 0).toLocaleString("en-IN");
+
+function parseDate(dateValue) {
+    if (!dateValue) return null;
+
+    // Date-only values should be interpreted in local time.
+    if (
+        typeof dateValue === "string" &&
+        /^\d{4}-\d{2}-\d{2}$/.test(dateValue)
+    ) {
+        const [year, month, day] = dateValue.split("-").map(Number);
+        const date = new Date(year, month - 1, day);
+
+        return Number.isNaN(date.getTime()) ? null : date;
+    }
+
+    const date = new Date(dateValue);
+
+    return Number.isNaN(date.getTime()) ? null : date;
+}
+
+
+function formatDate(dateValue) {
+    if (!dateValue) return "No due date";
+
+    const date = parseDate(dateValue);
+
+    if (!date) return "Invalid date";
+
+    return date.toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+    });
+}
+
+
+function formatDay(dateValue) {
+    const date = parseDate(dateValue);
+
+    if (!date) return "—";
+
+    return date.toLocaleDateString("en-IN", {
+        weekday: "short"
+    });
+}
+
+
+function formatNumber(value) {
+    return toNumber(value).toLocaleString("en-IN");
 }
 
 
 function getInitials(name) {
-
     return (name || "Workspace")
-        .split(" ")
+        .trim()
+        .split(/\s+/)
         .filter(Boolean)
         .slice(0, 2)
         .map(word => word.charAt(0).toUpperCase())
@@ -115,6 +149,7 @@ function Analytics() {
     const [loading, setLoading] = useState(true);
 
     const [error, setError] = useState("");
+
 
     const fetchAnalytics = useCallback(async () => {
 
@@ -152,47 +187,34 @@ function Analytics() {
 
     const overview = analytics?.overview || {};
 
-    const totalTasks = overview.totalTasks || 0;
+    const totalTasks = toNumber(overview.totalTasks);
 
-    const completedTasks = overview.completedTasks || 0;
+    const completedTasks = toNumber(overview.completedTasks);
 
-    const completionPercentage =
-        overview.completionPercentage || 0;
-
-
-    const taskStatus = useMemo(() => {
-
-        return analytics?.taskStatusBreakdown || [];
-
-    }, [analytics]);
+    const completionPercentage = clampPercentage(
+        overview.completionPercentage
+    );
 
 
-    const priorityData = useMemo(() => {
+    const taskStatus = Array.isArray(analytics?.taskStatusBreakdown)
+        ? analytics.taskStatusBreakdown
+        : [];
 
-        return analytics?.priorityBreakdown || [];
+    const priorityData = Array.isArray(analytics?.priorityBreakdown)
+        ? analytics.priorityBreakdown
+        : [];
 
-    }, [analytics]);
+    const productivityData = Array.isArray(analytics?.productivityTrend)
+        ? analytics.productivityTrend
+        : [];
 
+    const projectData = Array.isArray(analytics?.projectProgress)
+        ? analytics.projectProgress
+        : [];
 
-    const productivityData = useMemo(() => {
-
-        return analytics?.productivityTrend || [];
-
-    }, [analytics]);
-
-
-    const projectData = useMemo(() => {
-
-        return analytics?.projectProgress || [];
-
-    }, [analytics]);
-
-
-    const workspaceData = useMemo(() => {
-
-        return analytics?.workspaceInsights || [];
-
-    }, [analytics]);
+    const workspaceData = Array.isArray(analytics?.workspaceInsights)
+        ? analytics.workspaceInsights
+        : [];
 
 
     const deadlines = analytics?.deadlines || {};
@@ -200,49 +222,35 @@ function Analytics() {
 
     const maxProductivity = Math.max(
         1,
-        ...productivityData.map(item => item.tasksCreated || 0)
+        ...productivityData.map(item => toNumber(item.tasksCreated))
     );
 
 
     const totalCreatedThisWeek = productivityData.reduce(
-        (total, item) => total + (item.tasksCreated || 0),
+        (total, item) => total + toNumber(item.tasksCreated),
         0
     );
 
 
-    const completedStatusCount = taskStatus.find(
-        item => item.status === "COMPLETED"
-    )?.count || 0;
+    const completedStatusCount = taskStatus.reduce(
+        (total, item) => (
+            item.status === "COMPLETED"
+                ? total + toNumber(item.count)
+                : total
+        ),
+        0
+    );
 
 
     const activeTasks = taskStatus
         .filter(item => ["TODO", "IN_PROGRESS"].includes(item.status))
-        .reduce((total, item) => total + item.count, 0);
-
-
-    const getStatusIcon = (status) => {
-
-        switch (status) {
-
-            case "COMPLETED":
-                return <CheckCircle2 size={17} />;
-
-            case "IN_PROGRESS":
-                return <Activity size={17} />;
-
-            case "BLOCKED":
-                return <AlertCircle size={17} />;
-
-            default:
-                return <CircleDashed size={17} />;
-        }
-    };
+        .reduce((total, item) => total + toNumber(item.count), 0);
 
 
     if (loading && !analytics) {
 
         return (
-            <div className="analytics-loading">
+            <div className="analytics-loading" role="status">
 
                 <LoaderCircle size={32} className="analytics-spinner" />
 
@@ -269,10 +277,15 @@ function Analytics() {
                 <p>{error}</p>
 
                 <button
+                    type="button"
                     className="analytics-retry-button"
                     onClick={fetchAnalytics}
+                    disabled={loading}
                 >
-                    <RefreshCw size={16} />
+                    <RefreshCw
+                        size={16}
+                        className={loading ? "analytics-spinner" : ""}
+                    />
                     Try again
                 </button>
 
@@ -306,9 +319,11 @@ function Analytics() {
                 </div>
 
                 <button
+                    type="button"
                     className="analytics-refresh-button"
                     onClick={fetchAnalytics}
                     disabled={loading}
+                    aria-label="Refresh analytics"
                 >
 
                     <RefreshCw
@@ -316,11 +331,36 @@ function Analytics() {
                         className={loading ? "analytics-spinner" : ""}
                     />
 
-                    {loading ? "Refreshing..." : "Refresh"}
+                    <span>
+                        {loading ? "Refreshing..." : "Refresh"}
+                    </span>
 
                 </button>
 
             </header>
+
+
+            {/* REFRESH ERROR */}
+
+            {error && analytics && (
+
+                <div className="analytics-inline-error" role="alert">
+
+                    <AlertCircle size={17} />
+
+                    <span>{error} Your previously loaded data is still displayed.</span>
+
+                    <button
+                        type="button"
+                        onClick={fetchAnalytics}
+                        disabled={loading}
+                    >
+                        Retry
+                    </button>
+
+                </div>
+
+            )}
 
 
             {/* OVERVIEW */}
@@ -431,7 +471,7 @@ function Analytics() {
                         <div className="analytics-mini-progress">
                             <span
                                 style={{
-                                    width: `${Math.min(completionPercentage, 100)}%`
+                                    width: `${completionPercentage}%`
                                 }}
                             ></span>
                         </div>
@@ -446,7 +486,6 @@ function Analytics() {
             {/* PERFORMANCE */}
 
             <section className="analytics-main-grid">
-
 
                 {/* TASK STATUS */}
 
@@ -474,78 +513,82 @@ function Analytics() {
                     <div className="analytics-status-summary">
 
                         <div>
-
                             <strong>{formatNumber(totalTasks)}</strong>
-
                             <span>Total tasks</span>
-
                         </div>
 
                         <div>
-
                             <strong>{formatNumber(completedStatusCount)}</strong>
-
                             <span>Completed</span>
-
                         </div>
 
                         <div>
-
                             <strong>{formatNumber(activeTasks)}</strong>
-
                             <span>Active</span>
-
                         </div>
 
                     </div>
 
 
-                    <div className="analytics-status-list">
+                    {taskStatus.length === 0 ? (
 
-                        {taskStatus.map(item => {
+                        <div className="analytics-inline-empty">
+                            <CircleDashed size={20} />
+                            <span>No task status data available yet.</span>
+                        </div>
 
-                            const config =
-                                STATUS_CONFIG[item.status] || STATUS_CONFIG.TODO;
+                    ) : (
 
-                            const percentage = totalTasks > 0
-                                ? (item.count / totalTasks) * 100
-                                : 0;
+                        <div className="analytics-status-list">
 
-                            return (
+                            {taskStatus.map(item => {
 
-                                <div
-                                    className="analytics-status-item"
-                                    key={item.status}
-                                >
+                                const config =
+                                    STATUS_CONFIG[item.status] || STATUS_CONFIG.TODO;
 
-                                    <div className="analytics-status-info">
+                                const count = toNumber(item.count);
 
-                                        <div className={`analytics-status-dot ${config.className}`}></div>
+                                const percentage = totalTasks > 0
+                                    ? clampPercentage((count / totalTasks) * 100)
+                                    : 0;
 
-                                        <span>{config.label}</span>
+                                return (
 
-                                        <strong>{item.count}</strong>
+                                    <div
+                                        className="analytics-status-item"
+                                        key={item.status}
+                                    >
+
+                                        <div className="analytics-status-info">
+
+                                            <div className={`analytics-status-dot ${config.className}`}></div>
+
+                                            <span>{config.label}</span>
+
+                                            <strong>{formatNumber(count)}</strong>
+
+                                        </div>
+
+                                        <div className="analytics-progress-track">
+
+                                            <span
+                                                className={`analytics-progress-fill ${config.className}`}
+                                                style={{
+                                                    width: `${percentage}%`
+                                                }}
+                                            ></span>
+
+                                        </div>
 
                                     </div>
 
-                                    <div className="analytics-progress-track">
+                                );
 
-                                        <span
-                                            className={`analytics-progress-fill ${config.className}`}
-                                            style={{
-                                                width: `${percentage}%`
-                                            }}
-                                        ></span>
+                            })}
 
-                                    </div>
+                        </div>
 
-                                </div>
-
-                            );
-
-                        })}
-
-                    </div>
+                    )}
 
                 </div>
 
@@ -573,57 +616,70 @@ function Analytics() {
                     </div>
 
 
-                    <div className="analytics-priority-list">
+                    {priorityData.length === 0 ? (
 
-                        {priorityData.map(item => {
+                        <div className="analytics-inline-empty">
+                            <Zap size={20} />
+                            <span>No priority data available yet.</span>
+                        </div>
 
-                            const config =
-                                PRIORITY_CONFIG[item.priority] ||
-                                PRIORITY_CONFIG.MEDIUM;
+                    ) : (
 
-                            const percentage = totalTasks > 0
-                                ? (item.count / totalTasks) * 100
-                                : 0;
+                        <div className="analytics-priority-list">
 
-                            return (
+                            {priorityData.map(item => {
 
-                                <div
-                                    className="analytics-priority-item"
-                                    key={item.priority}
-                                >
+                                const config =
+                                    PRIORITY_CONFIG[item.priority] ||
+                                    PRIORITY_CONFIG.MEDIUM;
 
-                                    <div className="analytics-priority-info">
+                                const count = toNumber(item.count);
 
-                                        <span className={`analytics-priority-badge ${config.className}`}>
-                                            {config.label}
+                                const percentage = totalTasks > 0
+                                    ? clampPercentage((count / totalTasks) * 100)
+                                    : 0;
+
+                                return (
+
+                                    <div
+                                        className="analytics-priority-item"
+                                        key={item.priority}
+                                    >
+
+                                        <div className="analytics-priority-info">
+
+                                            <span className={`analytics-priority-badge ${config.className}`}>
+                                                {config.label}
+                                            </span>
+
+                                            <strong>{formatNumber(count)}</strong>
+
+                                        </div>
+
+                                        <div className="analytics-priority-track">
+
+                                            <span
+                                                className={`analytics-priority-fill ${config.className}`}
+                                                style={{
+                                                    width: `${percentage}%`
+                                                }}
+                                            ></span>
+
+                                        </div>
+
+                                        <span className="analytics-priority-percentage">
+                                            {percentage.toFixed(0)}%
                                         </span>
 
-                                        <strong>{item.count}</strong>
-
                                     </div>
 
-                                    <div className="analytics-priority-track">
+                                );
 
-                                        <span
-                                            className={`analytics-priority-fill ${config.className}`}
-                                            style={{
-                                                width: `${percentage}%`
-                                            }}
-                                        ></span>
+                            })}
 
-                                    </div>
+                        </div>
 
-                                    <span className="analytics-priority-percentage">
-                                        {percentage.toFixed(0)}%
-                                    </span>
-
-                                </div>
-
-                            );
-
-                        })}
-
-                    </div>
+                    )}
 
 
                     <div className="analytics-priority-note">
@@ -644,7 +700,6 @@ function Analytics() {
             {/* PRODUCTIVITY + DEADLINES */}
 
             <section className="analytics-main-grid analytics-secondary-grid">
-
 
                 {/* PRODUCTIVITY */}
 
@@ -676,11 +731,8 @@ function Analytics() {
                     <div className="analytics-productivity-summary">
 
                         <div>
-
-                            <strong>{totalCreatedThisWeek}</strong>
-
+                            <strong>{formatNumber(totalCreatedThisWeek)}</strong>
                             <span>Tasks created this week</span>
-
                         </div>
 
                         <div className="analytics-productivity-badge">
@@ -691,56 +743,68 @@ function Analytics() {
                     </div>
 
 
-                    <div className="analytics-chart">
+                    {productivityData.length === 0 ? (
 
-                        {productivityData.map(item => {
+                        <div className="analytics-inline-empty">
+                            <TrendingUp size={20} />
+                            <span>No productivity records available yet.</span>
+                        </div>
 
-                            const height = item.tasksCreated > 0
-                                ? Math.max(
-                                    (item.tasksCreated / maxProductivity) * 100,
-                                    8
-                                )
-                                : 0;
+                    ) : (
 
-                            return (
+                        <div
+                            className="analytics-chart"
+                            role="img"
+                            aria-label="Bar chart showing tasks created each day during the last seven days"
+                        >
 
-                                <div
-                                    className="analytics-chart-column"
-                                    key={item.date}
-                                >
+                            {productivityData.map(item => {
 
-                                    <div className="analytics-chart-value">
+                                const count = toNumber(item.tasksCreated);
 
-                                        {item.tasksCreated > 0
-                                            ? item.tasksCreated
-                                            : ""
-                                        }
+                                const height = count > 0
+                                    ? Math.max(
+                                        (count / maxProductivity) * 100,
+                                        8
+                                    )
+                                    : 0;
+
+                                return (
+
+                                    <div
+                                        className="analytics-chart-column"
+                                        key={item.date}
+                                    >
+
+                                        <div className="analytics-chart-value">
+                                            {count > 0 ? count : ""}
+                                        </div>
+
+                                        <div className="analytics-chart-bar-area">
+
+                                            <div
+                                                className={`analytics-chart-bar ${count > 0 ? "has-value" : ""}`}
+                                                style={{
+                                                    height: `${height}%`
+                                                }}
+                                                title={`${count} tasks created`}
+                                            ></div>
+
+                                        </div>
+
+                                        <span className="analytics-chart-day">
+                                            {formatDay(item.date)}
+                                        </span>
 
                                     </div>
 
-                                    <div className="analytics-chart-bar-area">
+                                );
 
-                                        <div
-                                            className={`analytics-chart-bar ${item.tasksCreated > 0 ? "has-value" : ""}`}
-                                            style={{
-                                                height: `${height}%`
-                                            }}
-                                            title={`${item.tasksCreated} tasks created`}
-                                        ></div>
+                            })}
 
-                                    </div>
+                        </div>
 
-                                    <span className="analytics-chart-day">
-                                        {formatDay(item.date)}
-                                    </span>
-
-                                </div>
-
-                            );
-
-                        })}
-
-                    </div>
+                    )}
 
                 </div>
 
@@ -777,14 +841,11 @@ function Analytics() {
                             </div>
 
                             <div>
-
                                 <strong>Overdue</strong>
-
                                 <span>Past their due date</span>
-
                             </div>
 
-                            <b>{deadlines.overdueTasks || 0}</b>
+                            <b>{formatNumber(deadlines.overdueTasks)}</b>
 
                         </div>
 
@@ -796,14 +857,11 @@ function Analytics() {
                             </div>
 
                             <div>
-
                                 <strong>Due today</strong>
-
                                 <span>Needs your attention today</span>
-
                             </div>
 
-                            <b>{deadlines.dueToday || 0}</b>
+                            <b>{formatNumber(deadlines.dueToday)}</b>
 
                         </div>
 
@@ -815,14 +873,11 @@ function Analytics() {
                             </div>
 
                             <div>
-
                                 <strong>Upcoming</strong>
-
                                 <span>Due within 7 days</span>
-
                             </div>
 
-                            <b>{deadlines.upcomingTasks || 0}</b>
+                            <b>{formatNumber(deadlines.upcomingTasks)}</b>
 
                         </div>
 
@@ -890,84 +945,100 @@ function Analytics() {
 
                     <div className="analytics-project-grid">
 
-                        {projectData.map(project => (
+                        {projectData.map(project => {
 
-                            <div
-                                className="analytics-project-card"
-                                key={project.projectId}
-                            >
+                            const progress = clampPercentage(
+                                project.progressPercentage
+                            );
 
-                                <div className="analytics-project-top">
+                            const status = project.status || "NOT_STARTED";
 
-                                    <div className="analytics-project-icon">
-                                        <FolderKanban size={18} />
-                                    </div>
+                            const statusClass = status
+                                .toLowerCase()
+                                .replaceAll("_", "-");
 
-                                    <span className={`analytics-project-status ${project.status?.toLowerCase().replace("_", "-")}`}>
-                                        {project.status?.replaceAll("_", " ")}
-                                    </span>
+                            return (
 
-                                </div>
+                                <div
+                                    className="analytics-project-card"
+                                    key={project.projectId}
+                                >
 
+                                    <div className="analytics-project-top">
 
-                                <h3>{project.projectName}</h3>
+                                        <div className="analytics-project-icon">
+                                            <FolderKanban size={18} />
+                                        </div>
 
-                                <span className="analytics-project-workspace">
-                                    {project.workspaceName}
-                                </span>
-
-
-                                <div className="analytics-project-progress-info">
-
-                                    <span>Progress</span>
-
-                                    <strong>
-                                        {Number(project.progressPercentage || 0).toFixed(0)}%
-                                    </strong>
-
-                                </div>
-
-
-                                <div className="analytics-project-progress-track">
-
-                                    <span
-                                        style={{
-                                            width: `${Math.min(project.progressPercentage || 0, 100)}%`
-                                        }}
-                                    ></span>
-
-                                </div>
-
-
-                                <div className="analytics-project-footer">
-
-                                    <span>
-                                        <CheckCircle2 size={14} />
-                                        {project.completedTasks} completed
-                                    </span>
-
-                                    <span>
-                                        {project.totalTasks} tasks
-                                    </span>
-
-                                </div>
-
-
-                                {project.dueDate && (
-
-                                    <div className="analytics-project-due">
-
-                                        <CalendarDays size={13} />
-
-                                        Due {formatDate(project.dueDate)}
+                                        <span className={`analytics-project-status ${statusClass}`}>
+                                            {status.replaceAll("_", " ")}
+                                        </span>
 
                                     </div>
 
-                                )}
 
-                            </div>
+                                    <h3 title={project.projectName}>
+                                        {project.projectName || "Untitled project"}
+                                    </h3>
 
-                        ))}
+                                    <span className="analytics-project-workspace">
+                                        {project.workspaceName || "Standalone project"}
+                                    </span>
+
+
+                                    <div className="analytics-project-progress-info">
+
+                                        <span>Progress</span>
+
+                                        <strong>
+                                            {formatPercentage(progress)}%
+                                        </strong>
+
+                                    </div>
+
+
+                                    <div className="analytics-project-progress-track">
+
+                                        <span
+                                            style={{
+                                                width: `${progress}%`
+                                            }}
+                                        ></span>
+
+                                    </div>
+
+
+                                    <div className="analytics-project-footer">
+
+                                        <span>
+                                            <CheckCircle2 size={14} />
+                                            {formatNumber(project.completedTasks)} completed
+                                        </span>
+
+                                        <span>
+                                            {formatNumber(project.totalTasks)} tasks
+                                        </span>
+
+                                    </div>
+
+
+                                    {project.dueDate && (
+
+                                        <div className="analytics-project-due">
+
+                                            <CalendarDays size={13} />
+
+                                            Due {formatDate(project.dueDate)}
+
+                                        </div>
+
+                                    )}
+
+                                </div>
+
+                            );
+
+                        })}
 
                     </div>
 
@@ -1022,63 +1093,73 @@ function Analytics() {
 
                     <div className="analytics-workspace-list">
 
-                        {workspaceData.map(workspace => (
+                        {workspaceData.map(workspace => {
 
-                            <div
-                                className="analytics-workspace-item"
-                                key={workspace.workspaceId}
-                            >
+                            const progress = clampPercentage(
+                                workspace.progressPercentage
+                            );
 
-                                <div className="analytics-workspace-avatar">
-                                    {getInitials(workspace.workspaceName)}
+                            return (
+
+                                <div
+                                    className="analytics-workspace-item"
+                                    key={workspace.workspaceId}
+                                >
+
+                                    <div className="analytics-workspace-avatar">
+                                        {getInitials(workspace.workspaceName)}
+                                    </div>
+
+
+                                    <div className="analytics-workspace-details">
+
+                                        <div className="analytics-workspace-name-row">
+
+                                            <strong>
+                                                {workspace.workspaceName || "Untitled workspace"}
+                                            </strong>
+
+                                            <span>
+                                                {formatPercentage(progress)}% complete
+                                            </span>
+
+                                        </div>
+
+
+                                        <div className="analytics-workspace-progress">
+
+                                            <span
+                                                style={{
+                                                    width: `${progress}%`
+                                                }}
+                                            ></span>
+
+                                        </div>
+
+
+                                        <div className="analytics-workspace-meta">
+
+                                            <span>
+                                                {formatNumber(workspace.totalProjects)} projects
+                                            </span>
+
+                                            <span>
+                                                {formatNumber(workspace.totalTasks)} tasks
+                                            </span>
+
+                                            <span>
+                                                {formatNumber(workspace.completedTasks)} completed
+                                            </span>
+
+                                        </div>
+
+                                    </div>
+
                                 </div>
 
+                            );
 
-                                <div className="analytics-workspace-details">
-
-                                    <div className="analytics-workspace-name-row">
-
-                                        <strong>{workspace.workspaceName}</strong>
-
-                                        <span>
-                                            {workspace.progressPercentage?.toFixed(0) || 0}% complete
-                                        </span>
-
-                                    </div>
-
-
-                                    <div className="analytics-workspace-progress">
-
-                                        <span
-                                            style={{
-                                                width: `${Math.min(workspace.progressPercentage || 0, 100)}%`
-                                            }}
-                                        ></span>
-
-                                    </div>
-
-
-                                    <div className="analytics-workspace-meta">
-
-                                        <span>
-                                            {workspace.totalProjects} projects
-                                        </span>
-
-                                        <span>
-                                            {workspace.totalTasks} tasks
-                                        </span>
-
-                                        <span>
-                                            {workspace.completedTasks} completed
-                                        </span>
-
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-                        ))}
+                        })}
 
                     </div>
 
@@ -1107,7 +1188,9 @@ function Analytics() {
 
                 <div className="analytics-footer-completion">
 
-                    <span>{completedTasks} / {totalTasks}</span>
+                    <span>
+                        {formatNumber(completedTasks)} / {formatNumber(totalTasks)}
+                    </span>
 
                     <small>Tasks completed</small>
 

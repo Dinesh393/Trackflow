@@ -1,3 +1,4 @@
+
 /* =========================================
    ANALYTICS PAGE
 ========================================= */
@@ -74,9 +75,10 @@
     font-weight: 700;
     cursor: pointer;
     transition: all 0.2s ease;
+    white-space: nowrap;
 }
 
-.analytics-refresh-button:hover {
+.analytics-refresh-button:hover:not(:disabled) {
     border-color: var(--accent, #4c9a69);
     background: var(--surface, #ffffff);
     transform: translateY(-1px);
@@ -766,6 +768,11 @@
     text-transform: capitalize;
 }
 
+.analytics-project-status.not-started {
+    color: #718176;
+    background: #edf0eb;
+}
+
 .analytics-project-status.completed {
     color: #4e9167;
     background: #e7f2e8;
@@ -995,6 +1002,24 @@
     line-height: 1.6;
 }
 
+.analytics-inline-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 110px;
+    padding: 20px;
+    color: var(--muted, #718176);
+    text-align: center;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.analytics-inline-empty svg {
+    flex-shrink: 0;
+    color: var(--accent, #4c9a69);
+}
+
 
 /* =========================================
    FOOTER
@@ -1027,6 +1052,7 @@
 
 .analytics-footer > div:nth-child(2) {
     flex: 1;
+    min-width: 0;
 }
 
 .analytics-footer strong {
@@ -1146,6 +1172,56 @@
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.analytics-retry-button:hover:not(:disabled) {
+    background: #3d8056;
+    transform: translateY(-1px);
+}
+
+
+/* =========================================
+   INLINE REFRESH ERROR
+========================================= */
+
+.analytics-inline-error {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 15px;
+    margin-bottom: 22px;
+    border: 1px solid #f0d5cf;
+    border-radius: 11px;
+    color: #a65e52;
+    background: #fcf3f0;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.analytics-inline-error > svg {
+    flex-shrink: 0;
+}
+
+.analytics-inline-error > span {
+    flex: 1;
+}
+
+.analytics-inline-error button {
+    flex-shrink: 0;
+    padding: 6px 10px;
+    border: 1px solid #e8c8c0;
+    border-radius: 7px;
+    color: #995548;
+    background: transparent;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.analytics-inline-error button:hover:not(:disabled) {
+    background: #f8e7e2;
 }
 
 
@@ -1156,6 +1232,10 @@
 .analytics-page button:focus-visible {
     outline: 3px solid rgba(76, 154, 105, 0.35);
     outline-offset: 3px;
+}
+
+.analytics-page button:disabled {
+    cursor: not-allowed;
 }
 
 
@@ -1251,14 +1331,11 @@
 
     .analytics-chart {
         gap: 7px;
+        height: 175px;
     }
 
     .analytics-chart-bar-area {
         height: 120px;
-    }
-
-    .analytics-chart {
-        height: 175px;
     }
 
     .analytics-footer {
@@ -1284,8 +1361,9 @@
     }
 
     .analytics-refresh-button {
-        gap: 5px;
-        font-size: 0;
+        gap: 6px;
+        padding: 0 10px;
+        font-size: 10px;
     }
 
     .analytics-refresh-button svg {
@@ -1331,6 +1409,29 @@
     .analytics-footer p {
         max-width: 180px;
         line-height: 1.5;
+    }
+
+    .analytics-inline-error {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+}
+
+
+/* =========================================
+   REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .analytics-page *,
+    .analytics-page *::before,
+    .analytics-page *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
     }
 
 }

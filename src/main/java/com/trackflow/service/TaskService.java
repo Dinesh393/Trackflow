@@ -1,10 +1,11 @@
 package com.trackflow.service;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.trackflow.dao.ProjectDAO;
 import com.trackflow.dao.TaskDAO;
@@ -16,9 +17,9 @@ import com.trackflow.entity.Task;
 import com.trackflow.entity.TaskPriority;
 import com.trackflow.entity.TaskStatus;
 import com.trackflow.entity.User;
-import com.trackflow.entity.Workspace;
 
 @Service
+@Transactional
 public class TaskService {
 
     private final TaskDAO taskDAO;
@@ -35,45 +36,68 @@ public class TaskService {
         this.workspaceDAO = workspaceDAO;
     }
 
+    // ==========================================
+    // AUTHENTICATION AND AUTHORIZATION
+    // ==========================================
+
     // Get authenticated user
     private User getAuthenticatedUser() {
 
-        Object principal = SecurityContextHolder
-                .getContext()
-                .getAuthentication()
-                .getPrincipal();
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
 
-        if (!(principal instanceof User)) {
+        if (authentication == null
+                || !authentication.isAuthenticated()
+                || !(authentication.getPrincipal() instanceof User)) {
+
             throw new IllegalStateException("User is not authenticated");
         }
 
-        return (User) principal;
+        return (User) authentication.getPrincipal();
     }
 
-    // Verify project ownership
-    private Project getAuthorizedProject(int workspaceId, int projectId) {
+    // Verify project ownership independently of workspace
+    private Project getAuthorizedProject(Integer projectId) {
 
         User user = getAuthenticatedUser();
 
-        Workspace workspace = workspaceDAO
-                .getWorkspaceByIdAndUserId(workspaceId, user.getUserId())
-                .orElseThrow(() ->
-                        new IllegalArgumentException("Workspace not found"));
-        if (workspace == null) {
-            throw new IllegalArgumentException("Workspace not found");
-        }
-
         return projectDAO
-                .getProjectByIdAndWorkspaceId(projectId, workspaceId)
+                .getProjectByIdAndUserId(projectId, user.getUserId())
                 .orElseThrow(() ->
                         new IllegalArgumentException("Project not found"));
     }
 
-    // Convert Entity to Response DTO
+    // Verify project ownership within a workspace
+    private Project getAuthorizedWorkspaceProject(
+            Integer workspaceId,
+            Integer projectId) {
+
+        User user = getAuthenticatedUser();
+
+        // Verify workspace ownership
+        workspaceDAO
+                .getWorkspaceByIdAndUserId(
+                        workspaceId, user.getUserId())
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Workspace not found"));
+
+        // Verify project ownership and workspace association
+        return projectDAO
+                .getProjectByIdAndWorkspaceIdAndUserId(
+                        projectId, workspaceId, user.getUserId())
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Project not found"));
+    }
+
+    // ==========================================
+    // ENTITY TO RESPONSE CONVERSION
+    // ==========================================
+
     private TaskResponse convertToResponse(Task task) {
 
         TaskResponse response = new TaskResponse();
 
+        response.setProjectName(task.getProject().getProjectName());
         response.setTaskId(task.getTaskId());
         response.setProjectId(task.getProject().getProjectId());
         response.setTaskTitle(task.getTaskTitle());
@@ -88,11 +112,14 @@ public class TaskService {
         return response;
     }
 
-    // Validate request
+    // ==========================================
+    // VALIDATION
+    // ==========================================
+
     private void validateTaskRequest(TaskRequest request) {
 
-        if (request.getTaskTitle() == null ||
-                request.getTaskTitle().trim().isEmpty()) {
+        if (request.getTaskTitle() == null
+                || request.getTaskTitle().trim().isEmpty()) {
 
             throw new IllegalArgumentException("Task title is required");
         }
@@ -102,16 +129,16 @@ public class TaskService {
                     "Task title cannot exceed 150 characters");
         }
 
-        if (request.getDescription() != null &&
-                request.getDescription().length() > 1000) {
+        if (request.getDescription() != null
+                && request.getDescription().length() > 1000) {
 
             throw new IllegalArgumentException(
                     "Description cannot exceed 1000 characters");
         }
 
-        if (request.getStartDate() != null &&
-                request.getDueDate() != null &&
-                request.getDueDate().isBefore(request.getStartDate())) {
+        if (request.getStartDate() != null
+                && request.getDueDate() != null
+                && request.getDueDate().isBefore(request.getStartDate())) {
 
             throw new IllegalArgumentException(
                     "Due date cannot be before start date");
@@ -134,13 +161,13 @@ public class TaskService {
         }
     }
 
-    // CREATE TASK
-    public TaskResponse createTask(
-            int workspaceId,
-            int projectId,
-            TaskRequest request) {
+    // ==========================================
+    // COMMON TASK OPERATIONS
+    // ==========================================
 
-        Project project = getAuthorizedProject(workspaceId, projectId);
+    private TaskResponse createTaskForProject(
+            Project project,
+            TaskRequest request) {
 
         validateTaskRequest(request);
 
@@ -159,7 +186,6 @@ public class TaskService {
 
         task.setStartDate(request.getStartDate());
         task.setDueDate(request.getDueDate());
-
         task.setProject(project);
 
         Task savedTask = taskDAO.saveTask(task);
@@ -167,26 +193,17 @@ public class TaskService {
         return convertToResponse(savedTask);
     }
 
-    // GET ALL TASKS FOR A PROJECT
-    public List<TaskResponse> getTasksByProject(
-            int workspaceId,
-            int projectId) {
-
-        getAuthorizedProject(workspaceId, projectId);
+    private List<TaskResponse> getTasksForProject(Integer projectId) {
 
         return taskDAO.getTasksByProjectId(projectId)
                 .stream()
                 .map(this::convertToResponse)
-                .collect(Collectors.toList());
+                .toList();
     }
 
-    // GET TASK BY ID
-    public TaskResponse getTaskById(
-            int workspaceId,
-            int projectId,
-            int taskId) {
-
-        getAuthorizedProject(workspaceId, projectId);
+    private TaskResponse getTaskForProject(
+            Integer projectId,
+            Integer taskId) {
 
         Task task = taskDAO
                 .getTaskByIdAndProjectId(taskId, projectId)
@@ -196,14 +213,10 @@ public class TaskService {
         return convertToResponse(task);
     }
 
-    // UPDATE TASK
-    public TaskResponse updateTask(
-            int workspaceId,
-            int projectId,
-            int taskId,
+    private TaskResponse updateTaskForProject(
+            Integer projectId,
+            Integer taskId,
             TaskRequest request) {
-
-        getAuthorizedProject(workspaceId, projectId);
 
         Task task = taskDAO
                 .getTaskByIdAndProjectId(taskId, projectId)
@@ -233,13 +246,9 @@ public class TaskService {
         return convertToResponse(updatedTask);
     }
 
-    // DELETE TASK
-    public void deleteTask(
-            int workspaceId,
-            int projectId,
-            int taskId) {
-
-        getAuthorizedProject(workspaceId, projectId);
+    private void deleteTaskForProject(
+            Integer projectId,
+            Integer taskId) {
 
         Task task = taskDAO
                 .getTaskByIdAndProjectId(taskId, projectId)
@@ -247,5 +256,133 @@ public class TaskService {
                         new IllegalArgumentException("Task not found"));
 
         taskDAO.deleteTask(task);
+    }
+
+    // ==========================================
+    // GLOBAL TASK APIs
+    // ==========================================
+
+    // Create task for any user-owned project
+    public TaskResponse createTask(
+            Integer projectId,
+            TaskRequest request) {
+
+        Project project = getAuthorizedProject(projectId);
+
+        return createTaskForProject(project, request);
+    }
+
+    // Get all tasks belonging to a project
+    @Transactional(readOnly = true)
+    public List<TaskResponse> getTasksByProject(Integer projectId) {
+
+        getAuthorizedProject(projectId);
+
+        return getTasksForProject(projectId);
+    }
+
+    // Get specific task
+    @Transactional(readOnly = true)
+    public TaskResponse getTaskById(
+            Integer projectId,
+            Integer taskId) {
+
+        getAuthorizedProject(projectId);
+
+        return getTaskForProject(projectId, taskId);
+    }
+
+    // Update task
+    public TaskResponse updateTask(
+            Integer projectId,
+            Integer taskId,
+            TaskRequest request) {
+
+        getAuthorizedProject(projectId);
+
+        return updateTaskForProject(projectId, taskId, request);
+    }
+
+    // Delete task
+    public void deleteTask(
+            Integer projectId,
+            Integer taskId) {
+
+        getAuthorizedProject(projectId);
+
+        deleteTaskForProject(projectId, taskId);
+    }
+
+    // ==========================================
+    // EXISTING WORKSPACE TASK APIs
+    // ==========================================
+
+    // Create task inside workspace project
+    public TaskResponse createTask(
+            int workspaceId,
+            int projectId,
+            TaskRequest request) {
+
+        Project project = getAuthorizedWorkspaceProject(
+                workspaceId, projectId);
+
+        return createTaskForProject(project, request);
+    }
+
+    // Get tasks inside workspace project
+    @Transactional(readOnly = true)
+    public List<TaskResponse> getTasksByProject(
+            int workspaceId,
+            int projectId) {
+
+        getAuthorizedWorkspaceProject(workspaceId, projectId);
+
+        return getTasksForProject(projectId);
+    }
+
+    // Get task inside workspace project
+    @Transactional(readOnly = true)
+    public TaskResponse getTaskById(
+            int workspaceId,
+            int projectId,
+            int taskId) {
+
+        getAuthorizedWorkspaceProject(workspaceId, projectId);
+
+        return getTaskForProject(projectId, taskId);
+    }
+
+    // Update task inside workspace project
+    public TaskResponse updateTask(
+            int workspaceId,
+            int projectId,
+            int taskId,
+            TaskRequest request) {
+
+        getAuthorizedWorkspaceProject(workspaceId, projectId);
+
+        return updateTaskForProject(projectId, taskId, request);
+    }
+
+    // Delete task inside workspace project
+    public void deleteTask(
+            int workspaceId,
+            int projectId,
+            int taskId) {
+
+        getAuthorizedWorkspaceProject(workspaceId, projectId);
+
+        deleteTaskForProject(projectId, taskId);
+    }
+    
+    @Transactional(readOnly = true)
+    public List<TaskResponse> getAllTasks() {
+
+        User user = getAuthenticatedUser();
+
+        return taskDAO.getTasksByUserId(user.getUserId())
+                .stream()
+                .map(this::convertToResponse)
+                .toList();
     }
 }
