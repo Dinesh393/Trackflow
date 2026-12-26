@@ -1,15 +1,20 @@
+
 import React, {
   useState,
   useEffect,
   useRef
 } from "react";
+
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
+
 import {
   TermsAndConditions,
   PrivacyPolicy
 } from "./pages/LegalPages";
+
 import EmailVerification from "./pages/EmailVerification";
+
 import {
   ArrowRight,
   Eye,
@@ -50,6 +55,19 @@ import {
 import "./pages/dashboard.css";
 
 
+// ==========================================
+// API CONFIGURATION
+// ==========================================
+
+const API_BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL || "http://localhost:8080"
+).replace(/\/+$/, "");
+
+
+// ==========================================
+// MAIN APPLICATION
+// ==========================================
+
 function AppContent() {
 
   const [currentUser, setCurrentUser] = useState(() => {
@@ -72,7 +90,9 @@ function AppContent() {
 
   // Listen for user updates
   useEffect(() => {
+
     const handleUserUpdate = (event) => {
+
       const updatedUser = event.detail;
 
       sessionStorage.setItem(
@@ -94,10 +114,14 @@ function AppContent() {
         handleUserUpdate
       );
     };
+
   }, []);
 
 
-  // Preloader
+  // ==========================================
+  // PRELOADER
+  // ==========================================
+
   const reduce =
     typeof window !== "undefined" &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -110,14 +134,17 @@ function AppContent() {
 
 
   useEffect(() => {
+
     document.documentElement.classList.toggle(
       "tf-loading",
       phase === "loading"
     );
+
   }, [phase]);
 
 
   useEffect(() => {
+
     if (phase !== "loading") return;
 
     const t0 = performance.now();
@@ -133,17 +160,21 @@ function AppContent() {
     );
 
     Promise.race([fonts, cap]).then(() => {
+
       t1 = setTimeout(
         () => setPhase("ready"),
         Math.max(0, 1100 - (performance.now() - t0))
       );
+
     });
 
     return () => clearTimeout(t1);
+
   }, []);
 
 
   useEffect(() => {
+
     if (phase !== "ready") return;
 
     const timer = setTimeout(
@@ -152,21 +183,30 @@ function AppContent() {
     );
 
     return () => clearTimeout(timer);
+
   }, [phase]);
 
 
-  // Authentication modal
+  // ==========================================
+  // AUTHENTICATION MODAL
+  // ==========================================
+
   const openAuth = (mode) => {
+
     setAuthMode(mode);
     setAuthOpen(true);
+
   };
 
 
   useEffect(() => {
+
     const onKey = (event) => {
+
       if (event.key === "Escape") {
         setAuthOpen(false);
       }
+
     };
 
     window.addEventListener("keydown", onKey);
@@ -174,162 +214,221 @@ function AppContent() {
     return () => {
       window.removeEventListener("keydown", onKey);
     };
+
   }, []);
 
 
   useEffect(() => {
+
     document.body.style.overflow = authOpen ? "hidden" : "";
 
     return () => {
       document.body.style.overflow = "";
     };
+
   }, [authOpen]);
 
 
+  // ==========================================
+  // LOGIN AND REGISTRATION
+  // ==========================================
+
   const handleAuth = async (user) => {
-      try {
-          const isLogin = authMode === "login";
 
-          const endpoint = isLogin
-              ? "http://localhost:8080/api/auth/login"
-              : "http://localhost:8080/api/auth/register";
+    try {
 
-          const requestBody = isLogin
-              ? {
-                  email: user.email,
-                  password: user.password
-              }
-              : {
-                  firstName: user.first_name,
-                  lastName: user.last_name,
-                  email: user.email,
-                  phone: user.phone,
-                  userType: user.user_type.toUpperCase(),
-                  jobTitle: user.job_title,
-                  organization: user.organization,
-                  password: user.password,
-                  termsAccepted: user.termsAccepted
-              };
+      const isLogin = authMode === "login";
 
-          const response = await fetch(endpoint, {
-              method: "POST",
-              headers: {
-                  "Content-Type": "application/json"
-              },
-              body: JSON.stringify(requestBody)
-          });
+      const endpoint = isLogin
+        ? `${API_BASE_URL}/api/auth/login`
+        : `${API_BASE_URL}/api/auth/register`;
 
-          // Safely read the response
-          const responseText = await response.text();
 
-          let data = {};
-
-          if (responseText) {
-              try {
-                  data = JSON.parse(responseText);
-              } catch {
-                  throw new Error(
-                      "Server returned an invalid response. Please check the backend."
-                  );
-              }
+      const requestBody = isLogin
+        ? {
+            email: user.email,
+            password: user.password
           }
+        : {
+            firstName: user.first_name,
+            lastName: user.last_name,
+            email: user.email,
+            phone: user.phone,
+            userType: user.user_type.toUpperCase(),
+            jobTitle: user.job_title,
+            organization: user.organization,
+            password: user.password,
+            termsAccepted: user.termsAccepted
+          };
 
-          if (!response.ok) {
-              throw new Error(
-                  data.error ||
-                  data.message ||
-                  "Authentication failed."
-              );
-          }
 
-          // Registration
-          if (!isLogin) {
+      const response = await fetch(endpoint, {
 
-              setAuthOpen(false);
+        method: "POST",
 
-              showToast(
-                  data.message ||
-                  "Account created! Please check your email to verify your account.",
-                  "success"
-              );
+        headers: {
+          "Content-Type": "application/json"
+        },
 
-              return;
-          }
+        body: JSON.stringify(requestBody)
 
-          // Login
-          if (!data.token || !data.user) {
-              throw new Error(
-                  "Login response is missing authentication details."
-              );
-          }
+      });
 
-          sessionStorage.setItem("token", data.token);
 
-          sessionStorage.setItem(
-              "user",
-              JSON.stringify(data.user)
+      // Read server response
+      const responseText = await response.text();
+
+      let data = {};
+
+      if (responseText) {
+
+        try {
+
+          data = JSON.parse(responseText);
+
+        } catch {
+
+          throw new Error(
+            "Server returned an invalid response. Please check the backend."
           );
 
-          setCurrentUser(data.user);
-          setSignedIn(true);
-          setAuthOpen(false);
+        }
 
-          showToast(
-              `Welcome back, ${data.user.firstName}!`,
-              "success"
-          );
-
-      } catch (error) {
-
-          console.error("Authentication error:", error);
-
-          showToast(
-              error.message || "Something went wrong.",
-              "error"
-          );
       }
+
+
+      if (!response.ok) {
+
+        throw new Error(
+          data.error ||
+          data.message ||
+          "Authentication failed."
+        );
+
+      }
+
+
+      // ======================================
+      // REGISTRATION SUCCESS
+      // ======================================
+
+      if (!isLogin) {
+
+        setAuthOpen(false);
+
+        showToast(
+          data.message ||
+          "Account created! Please check your email to verify your account.",
+          "success"
+        );
+
+        return;
+
+      }
+
+
+      // ======================================
+      // LOGIN SUCCESS
+      // ======================================
+
+      if (!data.token || !data.user) {
+
+        throw new Error(
+          "Login response is missing authentication details."
+        );
+
+      }
+
+
+      sessionStorage.setItem("token", data.token);
+
+      sessionStorage.setItem(
+        "user",
+        JSON.stringify(data.user)
+      );
+
+      setCurrentUser(data.user);
+
+      setSignedIn(true);
+
+      setAuthOpen(false);
+
+      showToast(
+        `Welcome back, ${data.user.firstName}!`,
+        "success"
+      );
+
+
+    } catch (error) {
+
+      console.error("Authentication error:", error);
+
+      showToast(
+        error.message || "Something went wrong.",
+        "error"
+      );
+
+    }
+
   };
 
 
-  // Logout
+  // ==========================================
+  // LOGOUT
+  // ==========================================
+
   const logout = () => {
+
     sessionStorage.removeItem("token");
+
     sessionStorage.removeItem("user");
 
     setCurrentUser(null);
+
     setSignedIn(false);
 
     showToast(
       "You have been logged out.",
       "success"
     );
+
   };
 
 
+  // ==========================================
+  // APPLICATION UI
+  // ==========================================
+
   return (
+
     <div
       className={`app-shell ${
         ready ? "is-ready" : "is-loading"
       }`}
     >
 
-      {/* Preloader */}
+      {/* PRELOADER */}
+
       {phase !== "done" && (
+
         <div
           className={`preloader ${
             phase === "ready" ? "leaving" : ""
           }`}
           aria-hidden="true"
         >
+
           <div className="preloader-inner">
 
             <div className="brand">
 
               <span className="brand-mark">
+
                 <Layers3
                   size={24}
                   strokeWidth={2.5}
                 />
+
               </span>
 
               <span>
@@ -343,14 +442,18 @@ function AppContent() {
             </div>
 
           </div>
+
         </div>
+
       )}
 
 
-      {/* Application Routes */}
+      {/* APPLICATION ROUTES */}
+
       <Routes>
 
-        {/* Public legal pages */}
+        {/* PUBLIC LEGAL PAGES */}
+
         <Route
           path="/terms"
           element={<TermsAndConditions />}
@@ -360,27 +463,45 @@ function AppContent() {
           path="/privacy"
           element={<PrivacyPolicy />}
         />
-		
-		<Route path="/forgot-password" element={<ForgotPassword />} />
-		<Route path="/reset-password" element={<ResetPassword />} />
-		
-		<Route
-		    path="/verify-email"
-		    element={<EmailVerification />}
-		/>
 
 
-        {/* Protected dashboard */}
+        {/* PASSWORD MANAGEMENT */}
+
+        <Route
+          path="/forgot-password"
+          element={<ForgotPassword />}
+        />
+
+        <Route
+          path="/reset-password"
+          element={<ResetPassword />}
+        />
+
+
+        {/* EMAIL VERIFICATION */}
+
+        <Route
+          path="/verify-email"
+          element={<EmailVerification />}
+        />
+
+
+        {/* PROTECTED DASHBOARD */}
+
         <Route
           path="/dashboard"
           element={
             signedIn ? (
+
               <DashboardLayout
                 user={currentUser}
                 logout={logout}
               />
+
             ) : (
+
               <Navigate to="/" replace />
+
             )
           }
         >
@@ -390,7 +511,9 @@ function AppContent() {
             element={<Dashboard />}
           />
 
-          {/* Workspaces */}
+
+          {/* WORKSPACES */}
+
           <Route
             path="workspaces"
             element={<Workspaces />}
@@ -419,7 +542,8 @@ function AppContent() {
           </Route>
 
 
-          {/* Main navigation */}
+          {/* MAIN NAVIGATION */}
+
           <Route
             path="projects"
             element={<Projects />}
@@ -463,13 +587,18 @@ function AppContent() {
         </Route>
 
 
-        {/* Landing page and fallback */}
+        {/* LANDING PAGE AND FALLBACK */}
+
         <Route
           path="*"
           element={
+
             signedIn ? (
+
               <Navigate to="/dashboard" replace />
+
             ) : (
+
               <LandingPage
                 openAuth={openAuth}
                 showToast={showToast}
@@ -477,6 +606,7 @@ function AppContent() {
                 logout={logout}
                 ready={ready}
               />
+
             )
           }
         />
@@ -484,15 +614,21 @@ function AppContent() {
       </Routes>
 
 
-      {/* Authentication modal */}
+      {/* ======================================
+          AUTHENTICATION MODAL
+      ====================================== */}
+
       {authOpen && (
+
         <div
           className="modal-backdrop"
           role="presentation"
           onMouseDown={(event) => {
+
             if (event.target === event.currentTarget) {
               setAuthOpen(false);
             }
+
           }}
         >
 
@@ -517,9 +653,11 @@ function AppContent() {
 
 
             <div className="modal-logo">
+
               <span className="brand-mark">
                 <Layers3 size={19} />
               </span>
+
             </div>
 
 
@@ -529,16 +667,20 @@ function AppContent() {
 
 
             <h2 id="auth-title">
+
               {authMode === "login"
                 ? "Welcome back"
                 : "Start your journey"}
+
             </h2>
 
 
             <p>
+
               {authMode === "login"
                 ? "Log in to pick up where you left off."
                 : "Create an account and give your progress a home."}
+
             </p>
 
 
@@ -558,17 +700,21 @@ function AppContent() {
               {" "}
 
               <button
-                onClick={() =>
+                onClick={() => {
+
                   setAuthMode(
                     authMode === "login"
                       ? "signup"
                       : "login"
-                  )
-                }
+                  );
+
+                }}
               >
+
                 {authMode === "login"
                   ? "Create an account"
                   : "Log in"}
+
               </button>
 
             </div>
@@ -581,31 +727,41 @@ function AppContent() {
           </div>
 
         </div>
+
       )}
 
     </div>
+
   );
+
 }
 
 
+// ==========================================
+// REGISTRATION USER TYPES
+// ==========================================
 
-// Registration user types
 const USER_TYPES = [
+
   ["student", "Student"],
   ["freelancer", "Freelancer"],
   ["employee", "Employee"],
   ["software engineer", "Software engineer"],
   ["dentist", "Dentist"]
+
 ];
 
 
+// ==========================================
+// AUTHENTICATION FORM
+// ==========================================
 
-// Authentication form
 function AuthForm({ mode, onSubmit }) {
 
   const signup = mode === "signup";
 
   const [v, setV] = useState({
+
     first_name: "",
     last_name: "",
     email: "",
@@ -615,47 +771,67 @@ function AuthForm({ mode, onSubmit }) {
     organization: "",
     password: "",
     termsAccepted: false
+
   });
 
   const [err, setErr] = useState({});
+
   const [show, setShow] = useState(false);
 
   const first = useRef(null);
 
 
   useEffect(() => {
+
     first.current?.focus();
+
   }, []);
 
 
   const set = (key) => (event) => {
+
     setV({
       ...v,
       [key]: event.target.value
     });
+
   };
 
 
+  // FORM VALIDATION
+
   const submit = (event) => {
+
     event.preventDefault();
 
     const errors = {};
 
+
     if (signup && !v.first_name.trim()) {
+
       errors.first_name = "Enter your first name.";
+
     }
 
+
     if (signup && !v.last_name.trim()) {
+
       errors.last_name = "Enter your last name.";
+
     }
+
 
     if (
       !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(
         v.email.trim()
       )
     ) {
-      errors.email = "Enter a valid email, like you@example.com.";
+
+      errors.email =
+        "Enter a valid email, like you@example.com.";
+
     }
+
 
     const digits = v.phone.replace(/\D/g, "").length;
 
@@ -664,21 +840,36 @@ function AuthForm({ mode, onSubmit }) {
       v.phone.trim() &&
       (digits < 7 || digits > 15)
     ) {
-      errors.phone = "Enter a valid phone number, like +91 98765 43210.";
+
+      errors.phone =
+        "Enter a valid phone number, like +91 98765 43210.";
+
     }
+
 
     if (signup && !v.user_type) {
-      errors.user_type = "Choose the option that describes you best.";
+
+      errors.user_type =
+        "Choose the option that describes you best.";
+
     }
+
 
     if (v.password.length < 8) {
-      errors.password = "Use at least 8 characters.";
+
+      errors.password =
+        "Use at least 8 characters.";
+
     }
 
+
     if (signup && !v.termsAccepted) {
+
       errors.termsAccepted =
         "Please accept the Terms & Conditions and Privacy Policy.";
+
     }
+
 
     setErr(errors);
 
@@ -686,8 +877,10 @@ function AuthForm({ mode, onSubmit }) {
 
 
     onSubmit(
+
       signup
         ? {
+
             first_name: v.first_name.trim(),
             last_name: v.last_name.trim(),
             email: v.email.trim(),
@@ -697,22 +890,32 @@ function AuthForm({ mode, onSubmit }) {
             organization: v.organization.trim() || null,
             password: v.password,
             termsAccepted: v.termsAccepted
+
           }
         : {
+
             email: v.email.trim(),
             password: v.password
+
           }
+
     );
+
   };
 
 
+  // FIELD HELPER
+
   const field = (key, label, input) => (
+
     <label>
+
       {label}
 
       {input}
 
       {err[key] && (
+
         <span
           className="field-error"
           id={`err-${key}`}
@@ -720,61 +923,87 @@ function AuthForm({ mode, onSubmit }) {
         >
           {err[key]}
         </span>
+
       )}
+
     </label>
+
   );
 
 
   const common = (key) => ({
+
     value: v[key],
+
     onChange: set(key),
+
     "aria-invalid": !!err[key],
+
     "aria-describedby": err[key]
       ? `err-${key}`
       : undefined
+
   });
 
 
+  // FORM UI
+
   return (
+
     <form
       onSubmit={submit}
       noValidate
     >
 
-      {/* First and last name */}
+      {/* FIRST AND LAST NAME */}
+
       {signup && (
+
         <div className="field-row">
 
           {field(
+
             "first_name",
+
             "First name",
+
             <input
               ref={first}
               autoComplete="given-name"
               placeholder="Alex"
               {...common("first_name")}
             />
+
           )}
 
 
           {field(
+
             "last_name",
+
             "Last name",
+
             <input
               autoComplete="family-name"
               placeholder="Morgan"
               {...common("last_name")}
             />
+
           )}
 
         </div>
+
       )}
 
 
-      {/* Email */}
+      {/* EMAIL */}
+
       {field(
+
         "email",
+
         "Email address",
+
         <input
           ref={signup ? null : first}
           type="email"
@@ -782,29 +1011,40 @@ function AuthForm({ mode, onSubmit }) {
           placeholder="you@example.com"
           {...common("email")}
         />
+
       )}
 
 
-      {/* Phone */}
+      {/* PHONE */}
+
       {signup && field(
+
         "phone",
+
         "Phone (optional)",
+
         <input
           type="tel"
           autoComplete="tel"
           placeholder="+91 98765 43210"
           {...common("phone")}
         />
+
       )}
 
 
-      {/* User type and job title */}
+      {/* USER TYPE AND JOB TITLE */}
+
       {signup && (
+
         <div className="field-row">
 
           {field(
+
             "user_type",
+
             "I am a",
+
             <select {...common("user_type")}>
 
               <option value="" disabled>
@@ -812,102 +1052,130 @@ function AuthForm({ mode, onSubmit }) {
               </option>
 
               {USER_TYPES.map(([value, label]) => (
+
                 <option
                   key={value}
                   value={value}
                 >
                   {label}
                 </option>
+
               ))}
 
             </select>
+
           )}
 
 
           {field(
+
             "job_title",
+
             "Job title (optional)",
+
             <input
               autoComplete="organization-title"
               placeholder="e.g. Project coordinator"
               {...common("job_title")}
             />
+
           )}
 
         </div>
+
       )}
 
 
-      {/* Organization */}
+      {/* ORGANIZATION */}
+
       {signup && field(
+
         "organization",
+
         "Organization (optional)",
+
         <input
           autoComplete="organization"
           placeholder="Company or college"
           {...common("organization")}
         />
+
       )}
 
 
-	  
-	  {/* Password */}
-	  {field(
-	      "password",
-	      "Password",
-	      <span className="password-wrap">
+      {/* PASSWORD */}
 
-	          <input
-	              type={show ? "text" : "password"}
-	              autoComplete={
-	                  signup
-	                      ? "new-password"
-	                      : "current-password"
-	              }
-	              placeholder="At least 8 characters"
-	              {...common("password")}
-	          />
+      {field(
 
-	          <button
-	              type="button"
-	              className="show-pass"
-	              aria-label={
-	                  show ? "Hide password" : "Show password"
-	              }
-	              onClick={() => setShow(!show)}
-	          >
-	              {show
-	                  ? <EyeOff size={17} />
-	                  : <Eye size={17} />}
-	          </button>
+        "password",
 
-	      </span>
-	  )}
+        "Password",
 
-	  {/* Forgot Password - Login Only */}
-	  {!signup && (
-	      <div className="forgot-password-row">
-	          <Link to="/forgot-password">
-	              Forgot password?
-	          </Link>
-	      </div>
-	  )}
+        <span className="password-wrap">
+
+          <input
+            type={show ? "text" : "password"}
+            autoComplete={
+              signup
+                ? "new-password"
+                : "current-password"
+            }
+            placeholder="At least 8 characters"
+            {...common("password")}
+          />
+
+          <button
+            type="button"
+            className="show-pass"
+            aria-label={
+              show ? "Hide password" : "Show password"
+            }
+            onClick={() => setShow(!show)}
+          >
+
+            {show
+              ? <EyeOff size={17} />
+              : <Eye size={17} />}
+
+          </button>
+
+        </span>
+
+      )}
 
 
+      {/* FORGOT PASSWORD */}
 
-      {/* Terms and Privacy acceptance */}
+      {!signup && (
+
+        <div className="forgot-password-row">
+
+          <Link to="/forgot-password">
+            Forgot password?
+          </Link>
+
+        </div>
+
+      )}
+
+
+      {/* TERMS AND PRIVACY ACCEPTANCE */}
+
       {signup && (
+
         <label className="terms-checkbox">
 
           <input
             type="checkbox"
             checked={v.termsAccepted}
-            onChange={(event) =>
+            onChange={(event) => {
+
               setV({
                 ...v,
                 termsAccepted: event.target.checked
-              })
-            }
+              });
+
+            }}
             aria-invalid={!!err.termsAccepted}
             aria-describedby={
               err.termsAccepted
@@ -918,6 +1186,7 @@ function AuthForm({ mode, onSubmit }) {
 
 
           <span>
+
             I agree to the{" "}
 
             <Link
@@ -942,6 +1211,7 @@ function AuthForm({ mode, onSubmit }) {
 
 
           {err.termsAccepted && (
+
             <span
               className="field-error"
               id="err-termsAccepted"
@@ -949,35 +1219,48 @@ function AuthForm({ mode, onSubmit }) {
             >
               {err.termsAccepted}
             </span>
+
           )}
 
         </label>
+
       )}
 
 
-      {/* Submit */}
+      {/* SUBMIT BUTTON */}
+
       <button
         className="button button-primary auth-submit"
         type="submit"
       >
+
         {signup ? "Create account" : "Log in"}
 
         <ArrowRight size={16} />
+
       </button>
 
     </form>
+
   );
+
 }
 
 
+// ==========================================
+// GLOBAL APPLICATION WRAPPER
+// ==========================================
 
-// Global application wrapper
 function App() {
+
   return (
+
     <ToastProvider>
       <AppContent />
     </ToastProvider>
+
   );
+
 }
 
 export default App;
