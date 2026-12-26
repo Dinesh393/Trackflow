@@ -441,9 +441,7 @@ function Settings() {
                 <AlertCircle size={18} />
 
                 <p>
-                  Theme preference is saved in this browser. Full dark-mode
-                  styling across all application pages still needs to be
-                  implemented.
+                  Your theme preference is saved in this browser.
                 </p>
               </div>
 
