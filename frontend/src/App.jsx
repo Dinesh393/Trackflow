@@ -123,6 +123,56 @@ function AppContent() {
   }, []);
 
 
+  // Restore a persistent session from the HttpOnly refresh cookie on every app load.
+  useEffect(() => {
+    let active = true;
+
+    const restoreSession = async () => {
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/auth/refresh`, {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" }
+        });
+        const data = await response.json().catch(() => null);
+        if (!response.ok || !data?.token || !data?.user) throw new Error("No active persistent session");
+        if (!active) return;
+        sessionStorage.setItem("token", data.token);
+        sessionStorage.setItem("user", JSON.stringify(data.user));
+        setCurrentUser(data.user);
+        setSignedIn(true);
+      } catch {
+        if (!active) return;
+        sessionStorage.removeItem("token");
+        sessionStorage.removeItem("user");
+        setCurrentUser(null);
+        setSignedIn(false);
+      }
+    };
+
+    const handleRefreshed = (event) => {
+      if (!active || !event.detail) return;
+      sessionStorage.setItem("user", JSON.stringify(event.detail));
+      setCurrentUser(event.detail);
+      setSignedIn(true);
+    };
+    const handleExpired = () => {
+      if (!active) return;
+      setCurrentUser(null);
+      setSignedIn(false);
+    };
+
+    window.addEventListener("trackflow:session-refreshed", handleRefreshed);
+    window.addEventListener("trackflow:session-expired", handleExpired);
+    restoreSession();
+
+    return () => {
+      active = false;
+      window.removeEventListener("trackflow:session-refreshed", handleRefreshed);
+      window.removeEventListener("trackflow:session-expired", handleExpired);
+    };
+  }, []);
+
   // ==========================================
   // PRELOADER
   // ==========================================
@@ -270,6 +320,7 @@ function AppContent() {
       const response = await fetch(endpoint, {
 
         method: "POST",
+        credentials: "include",
 
         headers: {
           "Content-Type": "application/json"
@@ -382,20 +433,22 @@ function AppContent() {
   // LOGOUT
   // ==========================================
 
-  const logout = () => {
+  const logout = async () => {
 
-    sessionStorage.removeItem("token");
-
-    sessionStorage.removeItem("user");
-
-    setCurrentUser(null);
-
-    setSignedIn(false);
-
-    showToast(
-      "You have been logged out.",
-      "success"
-    );
+    try {
+      await fetch(`${API_BASE_URL}/api/auth/logout`, {
+        method: "POST",
+        credentials: "include"
+      });
+    } catch (error) {
+      console.error("Logout request failed:", error);
+    } finally {
+      sessionStorage.removeItem("token");
+      sessionStorage.removeItem("user");
+      setCurrentUser(null);
+      setSignedIn(false);
+      showToast("You have been logged out.", "success");
+    }
 
   };
 

@@ -150,6 +150,14 @@ public class AuthService {
         );
     }
 
+    /** Creates the same authentication payload used by the normal login flow. */
+    public AuthResponse createAuthResponse(User user) {
+        if (user == null || !user.isAccountStatus() || !user.isEmailVerified()) {
+            throw new InvalidCredentialsException("Account is not eligible for login.");
+        }
+        return new AuthResponse(jwtService.generateToken(user), "Bearer", convertToUserResponse(user));
+    }
+
     // Convert User entity into UserResponse
     private UserResponse convertToUserResponse(User user) {
 
