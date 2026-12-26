@@ -33,7 +33,8 @@ import {
   Routes,
   Route,
   Navigate,
-  Link
+  Link,
+  useLocation,
 } from "react-router-dom";
 
 import DashboardLayout from "./components/DashboardLayout";
@@ -83,6 +84,10 @@ function AppContent() {
   );
 
   const [authOpen, setAuthOpen] = useState(false);
+  const { pathname: authPath } = useLocation();
+
+  // Close the login popup whenever the page changes
+  useEffect(() => setAuthOpen(false), [authPath]);
   const [authMode, setAuthMode] = useState("login");
 
   const { showToast } = useToast();

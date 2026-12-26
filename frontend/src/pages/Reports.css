@@ -38,7 +38,7 @@
   gap: 7px;
   margin-bottom: 11px;
   color: var(--accent, #268653);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 1.7px;
 }
@@ -143,7 +143,7 @@
   width: 285px;
   padding: 16px;
   border: 1px solid var(--line, #dce5dc);
-  border-radius: 13px;
+  border-radius: 10px;
   background: var(--surface, #fff);
   box-shadow: 0 12px 35px rgba(24, 59, 46, 0.12);
   animation: reports-pop-in 0.18s ease;
@@ -175,14 +175,14 @@
   background: #f4f8f2;
   color: var(--ink, #183b2e);
   font-family: inherit;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   cursor: pointer;
 }
 
 .reports-month-grid button small {
   color: var(--muted, #718078);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 500;
 }
 
@@ -264,7 +264,7 @@
   padding: 23px;
   margin-bottom: 23px;
   border: 1px solid var(--line, #dce5dc);
-  border-radius: 17px;
+  border-radius: 10px;
   background: var(--surface, #fff);
   box-shadow: 0 3px 14px rgba(24, 59, 46, 0.025);
 }
@@ -289,7 +289,7 @@
   height: 46px;
   flex-shrink: 0;
   place-items: center;
-  border-radius: 13px;
+  border-radius: 10px;
   background: #e8f2e8;
   color: var(--accent, #268653);
 }
@@ -297,7 +297,7 @@
 .reports-ai-heading > div:last-child > span,
 .reports-ai-preview-header > div > span {
   color: var(--accent, #268653);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 1.2px;
 }
@@ -313,7 +313,7 @@
 .reports-ai-heading p {
   margin: 0;
   color: var(--muted, #718078);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.6;
 }
 
@@ -322,10 +322,10 @@
   align-items: center;
   gap: 5px;
   padding: 7px 10px;
-  border-radius: 20px;
+  border-radius: 10px;
   background: #eff5dc;
   color: #647b1e;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   white-space: nowrap;
 }
@@ -333,7 +333,7 @@
 .reports-ai-editor {
   padding: 18px;
   border: 1px solid var(--line, #dce5dc);
-  border-radius: 13px;
+  border-radius: 10px;
   background: #fafcf8;
 }
 
@@ -353,7 +353,7 @@
 
 .reports-ai-editor-heading span {
   color: var(--muted, #718078);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .reports-ai-editor textarea {
@@ -392,7 +392,7 @@
 
 .reports-ai-editor-footer span {
   color: var(--muted, #718078);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .reports-ai-editor-footer button {
@@ -404,7 +404,7 @@
   background: transparent;
   color: var(--accent, #268653);
   font-family: inherit;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -424,18 +424,18 @@
 
 .reports-ai-suggestions > span {
   color: var(--muted, #718078);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
 }
 
 .reports-ai-suggestions button {
   padding: 7px 12px;
   border: 1px solid var(--line, #dce5dc);
-  border-radius: 20px;
+  border-radius: 10px;
   background: #fff;
   color: var(--ink, #183b2e);
   font-family: inherit;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   cursor: pointer;
   transition: background 0.2s, border-color 0.2s;
@@ -488,7 +488,7 @@
 
 .reports-ai-hint {
   color: var(--muted, #718078);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 /* =========================================
@@ -499,7 +499,7 @@
   margin-top: 20px;
   overflow: hidden;
   border: 1px solid var(--line, #dce5dc);
-  border-radius: 13px;
+  border-radius: 10px;
   background: #fff;
 }
 
@@ -529,7 +529,7 @@
   background: #e8f2e8;
   color: var(--accent, #268653);
   font-family: inherit;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   cursor: pointer;
   transition: background 0.2s;
@@ -556,7 +556,7 @@
   margin: 0;
   border-top: 1px solid var(--line, #dce5dc);
   color: var(--muted, #718078);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 /* =========================================
@@ -582,7 +582,7 @@
   min-width: 0;
   padding: 17px;
   border: 1px solid var(--line, #dce5dc);
-  border-radius: 13px;
+  border-radius: 10px;
   background: var(--surface, #fff);
 }
 
@@ -592,7 +592,7 @@
   height: 39px;
   flex-shrink: 0;
   place-items: center;
-  border-radius: 11px;
+  border-radius: 10px;
 }
 
 .reports-stat-icon.green,
@@ -628,7 +628,7 @@
 
 .reports-stat-card span {
   color: var(--muted, #718078);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .reports-stat-card strong {
@@ -653,7 +653,7 @@
   gap: 14px;
   padding: 19px;
   border: 1px solid #d9e8d8;
-  border-radius: 13px;
+  border-radius: 10px;
   background: #edf5eb;
 }
 
@@ -670,7 +670,7 @@
 
 .reports-overview-content > span {
   color: #43845b;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 1.2px;
 }
@@ -696,7 +696,7 @@
   min-width: 0;
   padding: 17px;
   border: 1px solid var(--line, #dce5dc);
-  border-radius: 13px;
+  border-radius: 10px;
   background: var(--surface, #fff);
 }
 
@@ -727,7 +727,7 @@
   display: block;
   margin-top: 3px;
   color: var(--muted, #718078);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .reports-compact-list {
@@ -752,7 +752,7 @@
   display: block;
   overflow-wrap: anywhere;
   color: var(--ink, #183b2e);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   line-height: 1.5;
 }
@@ -760,7 +760,7 @@
 .reports-compact-item p {
   margin: 5px 0 0;
   color: var(--muted, #718078);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.65;
   overflow-wrap: anywhere;
 }
@@ -769,13 +769,13 @@
   display: block;
   margin-top: 7px;
   color: #929e96;
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .reports-muted-empty {
   margin: 17px 0 0;
   color: var(--muted, #87948b);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.6;
 }
 
@@ -786,7 +786,7 @@
 .reports-productivity {
   padding: 20px;
   border: 1px solid var(--line, #dce5dc);
-  border-radius: 13px;
+  border-radius: 10px;
   background: var(--surface, #fff);
 }
 
@@ -800,7 +800,7 @@
 
 .reports-productivity-heading > div:first-child > span {
   color: var(--accent, #268653);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 1.3px;
 }
@@ -828,7 +828,7 @@
 .reports-average span {
   max-width: 75px;
   color: var(--muted, #718078);
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.4;
 }
 
@@ -861,7 +861,7 @@
 
 .reports-chart-column > strong {
   color: var(--muted, #718078);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .reports-chart-track {
@@ -886,7 +886,7 @@
 .reports-chart-column > span {
   padding-bottom: 9px;
   color: var(--muted, #718078);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .reports-productivity-facts {
@@ -895,7 +895,7 @@
   justify-content: center;
   gap: 14px;
   padding: 15px;
-  border-radius: 11px;
+  border-radius: 10px;
   background: #f5f8f3;
 }
 
@@ -914,7 +914,7 @@
 
 .reports-productivity-facts span {
   color: var(--muted, #718078);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .reports-productivity-facts strong {
@@ -929,7 +929,7 @@
 .reports-history {
   overflow: hidden;
   border: 1px solid var(--line, #dce5dc);
-  border-radius: 13px;
+  border-radius: 10px;
   background: var(--surface, #fff);
 }
 
@@ -972,13 +972,13 @@
 
 .reports-history-date span {
   color: var(--ink, #183b2e);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
 }
 
 .reports-history-date small {
   color: var(--muted, #718078);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .reports-history-entry {
@@ -1005,7 +1005,7 @@
 
 .reports-history-entry strong {
   color: var(--ink, #183b2e);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -1014,7 +1014,7 @@
   display: block;
   margin: 5px 0 0;
   color: var(--muted, #718078);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
@@ -1030,7 +1030,7 @@
   gap: 7px;
   margin: 3px 0 0;
   color: var(--muted, #8a978f);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 /* =========================================
@@ -1240,7 +1240,7 @@
   .reports-month-trigger {
     gap: 6px;
     padding: 9px;
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .reports-month-navigation {
@@ -1337,7 +1337,7 @@
 .reports-field-description {
     margin: 0;
     color: var(--muted, #718078);
-    font-size: 10px;
+    font-size: 12px;
     line-height: 1.5;
 }
 

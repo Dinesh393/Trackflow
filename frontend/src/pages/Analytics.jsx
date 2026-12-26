@@ -46,15 +46,15 @@ const STATUS_CONFIG = {
 
 const PRIORITY_CONFIG = {
     LOW: {
-        label: "Low",
+        label: "Minimal",
         className: "low"
     },
     MEDIUM: {
-        label: "Medium",
+        label: "Moderate",
         className: "medium"
     },
     HIGH: {
-        label: "High",
+        label: "Immediate",
         className: "high"
     },
     URGENT: {

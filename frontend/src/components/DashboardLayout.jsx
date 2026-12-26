@@ -4,6 +4,7 @@ import { Menu, X } from "lucide-react";
 
 import Sidebar from "./Sidebar";
 import "./DashboardLayout.css";
+import "./polish.css";
 
 function DashboardLayout({ user, logout }) {
     const [sidebarOpen, setSidebarOpen] = useState(false);

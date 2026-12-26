@@ -23,7 +23,7 @@
     color: var(--ink, #173b2d);
 
     border: 1px solid var(--line, #dce5dc);
-    border-radius: 14px;
+    border-radius: 10px;
 
     box-shadow: 0 12px 35px rgba(20, 50, 35, 0.13);
 

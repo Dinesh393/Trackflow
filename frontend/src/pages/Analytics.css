@@ -30,7 +30,7 @@
     align-items: center;
     gap: 9px;
     color: var(--accent, #4c9a69);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 800;
     letter-spacing: 1.8px;
     margin-bottom: 10px;
@@ -68,7 +68,7 @@
     min-height: 42px;
     padding: 0 17px;
     border: 1px solid var(--line, #dce6dc);
-    border-radius: 12px;
+    border-radius: 10px;
     background: var(--surface, #ffffff);
     color: var(--ink, #193b2d);
     font-size: 13px;
@@ -105,7 +105,7 @@
 .analytics-section-label {
     display: block;
     color: var(--muted, #829087);
-    font-size: 9px;
+    font-size: 12px;
     font-weight: 800;
     letter-spacing: 1.6px;
     margin-bottom: 7px;
@@ -126,7 +126,7 @@
     align-items: center;
     gap: 6px;
     color: var(--muted, #718176);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
 }
 
@@ -147,7 +147,7 @@
     min-width: 0;
     padding: 21px;
     border: 1px solid var(--line, #dce6dc);
-    border-radius: 17px;
+    border-radius: 10px;
     background: var(--surface, #ffffff);
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
@@ -170,7 +170,7 @@
     width: 39px;
     height: 39px;
     place-items: center;
-    border-radius: 12px;
+    border-radius: 10px;
 }
 
 .workspaces-icon {
@@ -195,7 +195,7 @@
 
 .analytics-stat-caption {
     color: var(--muted, #879389);
-    font-size: 9px;
+    font-size: 12px;
     font-weight: 800;
     letter-spacing: 1px;
 }
@@ -248,7 +248,7 @@
     min-width: 0;
     padding: 23px;
     border: 1px solid var(--line, #dce6dc);
-    border-radius: 18px;
+    border-radius: 10px;
     background: var(--surface, #ffffff);
 }
 
@@ -277,7 +277,7 @@
     width: 38px;
     height: 38px;
     place-items: center;
-    border-radius: 11px;
+    border-radius: 10px;
     color: var(--accent, #4c9a69);
     background: rgba(76, 154, 105, 0.1);
 }
@@ -293,7 +293,7 @@
     gap: 10px;
     padding: 15px;
     margin-bottom: 23px;
-    border-radius: 12px;
+    border-radius: 10px;
     background: var(--background, #f6f8f4);
 }
 
@@ -311,7 +311,7 @@
 
 .analytics-status-summary span {
     color: var(--muted, #718176);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 600;
 }
 
@@ -373,7 +373,7 @@
     width: 100%;
     height: 7px;
     overflow: hidden;
-    border-radius: 20px;
+    border-radius: 10px;
     background: var(--background, #edf1eb);
 }
 
@@ -434,7 +434,7 @@
     min-width: 65px;
     padding: 5px 9px;
     border-radius: 7px;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 800;
 }
 
@@ -461,7 +461,7 @@
 .analytics-priority-track {
     height: 8px;
     overflow: hidden;
-    border-radius: 20px;
+    border-radius: 10px;
     background: var(--background, #edf1eb);
 }
 
@@ -490,7 +490,7 @@
 
 .analytics-priority-percentage {
     color: var(--muted, #718176);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     text-align: right;
 }
@@ -504,7 +504,7 @@
     border-radius: 10px;
     color: #92723b;
     background: #fbf7eb;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.5;
 }
 
@@ -535,7 +535,7 @@
 
 .analytics-productivity-summary span {
     color: var(--muted, #718176);
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .analytics-productivity-badge {
@@ -546,7 +546,7 @@
     border-radius: 9px;
     color: var(--accent, #4c9a69);
     background: rgba(76, 154, 105, 0.1);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
 }
 
@@ -568,7 +568,7 @@
 .analytics-chart-value {
     height: 18px;
     color: var(--muted, #718176);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
 }
 
@@ -613,7 +613,7 @@
 .analytics-chart-day {
     margin-top: 9px;
     color: var(--muted, #718176);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
 }
 
@@ -634,7 +634,7 @@
     gap: 12px;
     padding: 14px;
     border: 1px solid transparent;
-    border-radius: 12px;
+    border-radius: 10px;
 }
 
 .analytics-deadline-item.overdue {
@@ -692,7 +692,7 @@
     display: block;
     margin-top: 3px;
     color: var(--muted, #718176);
-    font-size: 10px;
+    font-size: 12px;
 }
 
 .analytics-deadline-item > b {
@@ -707,7 +707,7 @@
     gap: 8px;
     margin-top: 17px;
     color: var(--muted, #718176);
-    font-size: 10px;
+    font-size: 12px;
     line-height: 1.5;
 }
 
@@ -730,7 +730,7 @@
     min-width: 0;
     padding: 16px;
     border: 1px solid var(--line, #e0e8df);
-    border-radius: 13px;
+    border-radius: 10px;
     background: var(--background, #fafbf8);
     transition: border-color 0.2s ease, transform 0.2s ease;
 }
@@ -763,7 +763,7 @@
     border-radius: 6px;
     color: #718176;
     background: #edf0eb;
-    font-size: 8px;
+    font-size: 12px;
     font-weight: 800;
     text-transform: capitalize;
 }
@@ -803,7 +803,7 @@
     overflow: hidden;
     margin-top: 5px;
     color: var(--muted, #718176);
-    font-size: 10px;
+    font-size: 12px;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -818,7 +818,7 @@
 
 .analytics-project-progress-info span {
     color: var(--muted, #718176);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 600;
 }
 
@@ -856,7 +856,7 @@
     align-items: center;
     gap: 5px;
     color: var(--muted, #718176);
-    font-size: 9px;
+    font-size: 12px;
     font-weight: 600;
 }
 
@@ -872,7 +872,7 @@
     padding-top: 10px;
     border-top: 1px solid var(--line, #e0e8df);
     color: var(--muted, #718176);
-    font-size: 10px;
+    font-size: 12px;
 }
 
 
@@ -902,7 +902,7 @@
     width: 40px;
     height: 40px;
     place-items: center;
-    border-radius: 12px;
+    border-radius: 10px;
     color: #4e8b62;
     background: #e9f2e8;
     font-size: 12px;
@@ -934,7 +934,7 @@
 .analytics-workspace-name-row > span {
     flex-shrink: 0;
     color: var(--accent, #4c9a69);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 800;
 }
 
@@ -942,7 +942,7 @@
     width: 100%;
     height: 6px;
     overflow: hidden;
-    border-radius: 20px;
+    border-radius: 10px;
     background: var(--background, #edf1eb);
 }
 
@@ -963,7 +963,7 @@
 
 .analytics-workspace-meta span {
     color: var(--muted, #718176);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 600;
 }
 
@@ -1031,7 +1031,7 @@
     gap: 13px;
     padding: 18px 20px;
     border: 1px solid #dce9da;
-    border-radius: 15px;
+    border-radius: 10px;
     background: linear-gradient(
         110deg,
         #eff6ed,
@@ -1045,7 +1045,7 @@
     width: 39px;
     height: 39px;
     place-items: center;
-    border-radius: 11px;
+    border-radius: 10px;
     color: #4c9567;
     background: #e0edde;
 }
@@ -1064,7 +1064,7 @@
 .analytics-footer p {
     margin: 4px 0 0;
     color: #718576;
-    font-size: 10px;
+    font-size: 12px;
 }
 
 .analytics-footer-completion {
@@ -1082,7 +1082,7 @@
 
 .analytics-footer-completion small {
     color: #718576;
-    font-size: 9px;
+    font-size: 12px;
 }
 
 
@@ -1140,7 +1140,7 @@
     width: 54px;
     height: 54px;
     place-items: center;
-    border-radius: 16px;
+    border-radius: 10px;
     color: #c76f62;
     background: #f8eae7;
 }
@@ -1192,7 +1192,7 @@
     padding: 13px 15px;
     margin-bottom: 22px;
     border: 1px solid #f0d5cf;
-    border-radius: 11px;
+    border-radius: 10px;
     color: #a65e52;
     background: #fcf3f0;
     font-size: 12px;
@@ -1214,7 +1214,7 @@
     border-radius: 7px;
     color: #995548;
     background: transparent;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     cursor: pointer;
     transition: background 0.2s ease;
@@ -1287,7 +1287,7 @@
     .analytics-refresh-button {
         min-height: 38px;
         padding: 0 11px;
-        font-size: 11px;
+        font-size: 12px;
     }
 
     .analytics-stat-grid {
@@ -1296,7 +1296,7 @@
 
     .analytics-stat-card {
         padding: 16px;
-        border-radius: 14px;
+        border-radius: 10px;
     }
 
     .analytics-stat-top {
@@ -1308,7 +1308,7 @@
     }
 
     .analytics-stat-caption {
-        font-size: 8px;
+        font-size: 12px;
     }
 
     .analytics-main-grid {
@@ -1318,7 +1318,7 @@
 
     .analytics-panel {
         padding: 18px;
-        border-radius: 15px;
+        border-radius: 10px;
     }
 
     .analytics-panel-heading h2 {
@@ -1363,7 +1363,7 @@
     .analytics-refresh-button {
         gap: 6px;
         padding: 0 10px;
-        font-size: 10px;
+        font-size: 12px;
     }
 
     .analytics-refresh-button svg {
@@ -1399,7 +1399,7 @@
 
     .analytics-priority-badge {
         min-width: 60px;
-        font-size: 9px;
+        font-size: 12px;
     }
 
     .analytics-footer-completion span {

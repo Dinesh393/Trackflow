@@ -26,7 +26,7 @@
     color: var(--ink, #173b2d);
 
     border: 1px solid var(--line, #dce5dc);
-    border-radius: 20px;
+    border-radius: 10px;
 
     box-shadow: 0 24px 70px rgba(20, 50, 35, 0.2);
 
@@ -70,7 +70,7 @@
 
     margin: 0 auto 19px;
 
-    border-radius: 17px;
+    border-radius: 10px;
 
     background: rgba(220, 83, 83, 0.1);
     color: #dc5353;

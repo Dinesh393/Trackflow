@@ -38,9 +38,9 @@ const STATUSES = [
 ];
 
 const PRIORITIES = [
-    { value: "LOW", label: "Low" },
-    { value: "MEDIUM", label: "Medium" },
-    { value: "HIGH", label: "High" },
+    { value: "LOW", label: "Minimal" },
+    { value: "MEDIUM", label: "Moderate" },
+    { value: "HIGH", label: "Immediate" },
     { value: "URGENT", label: "Urgent" }
 ];
 
@@ -626,7 +626,7 @@ function ProjectTasks({ workspaceId, projectId }) {
 
                                         <Flag size={14} />
 
-                                        {formatLabel(task.priority)}
+                                        {PRIORITIES.find((p) => p.value === task.priority)?.label || formatLabel(task.priority)}
 
                                     </span>
 
