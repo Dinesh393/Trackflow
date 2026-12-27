@@ -596,3 +596,10 @@
     }
 
 }
+.workspace-mode{border:0;padding:0;margin:0 0 16px;display:grid;gap:8px}
+.workspace-mode legend{font-weight:600;margin-bottom:8px}
+.workspace-mode label{display:flex;flex-direction:row;align-items:flex-start;gap:10px;padding:12px;border:1px solid var(--line,#cfdccf);border-radius:10px;cursor:pointer}
+.workspace-mode label.selected{border-color:var(--accent,#1f7a4d);box-shadow:0 0 0 1px var(--accent,#1f7a4d)}
+.workspace-mode input{width:auto;margin-top:3px;flex:none}
+.workspace-mode small,.workspace-mode strong{display:block}
+.workspace-mode-label{display:block;margin-bottom:6px;font-weight:600;color:var(--accent-ink,#1f7a4d)}

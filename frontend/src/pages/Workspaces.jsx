@@ -29,7 +29,8 @@ import "./Workspaces.css";
 const INITIAL_FORM = {
     workspaceName: "",
     description: "",
-    workspaceType: "PERSONAL"
+    workspaceType: "PERSONAL",
+    mode: ""
 };
 
 
@@ -167,7 +168,8 @@ function Workspaces() {
         setFormData({
             workspaceName: workspace.workspaceName || "",
             description: workspace.description || "",
-            workspaceType: workspace.workspaceType || "PERSONAL"
+            workspaceType: workspace.workspaceType || "PERSONAL",
+            mode: workspace.mode || "PROJECT_MANAGEMENT"
         });
 
         setFormError("");
@@ -235,7 +237,13 @@ function Workspaces() {
             return;
         }
 
+        if (!formData.mode) {
+            setFormError("Choose what this workspace is for.");
+            return;
+        }
+
         const payload = {
+            mode: formData.mode,
             workspaceName,
             description: formData.description.trim(),
             workspaceType: formData.workspaceType
@@ -666,6 +674,9 @@ function Workspaces() {
 
 
                                 <h3>{workspace.workspaceName}</h3>
+                                <small className="workspace-mode-label">
+                                    {workspace.mode === "DAILY_OPERATIONS" ? "Daily Operations" : "Project Management"}
+                                </small>
 
                                 <p className="workspace-description">
                                     {workspace.description ||
@@ -815,8 +826,28 @@ function Workspaces() {
                             </label>
 
 
+                            <fieldset className="workspace-mode">
+                                <legend>What is this workspace for?</legend>
+                                {[
+                                    ["DAILY_OPERATIONS", "Daily Operations", "Daily logs, calendar and monthly PDF reports."],
+                                    ["PROJECT_MANAGEMENT", "Project Management", "Projects, tasks, deadlines and progress."]
+                                ].map(([value, title, text]) => (
+                                    <label key={value} className={formData.mode === value ? "selected" : ""}>
+                                        <input
+                                            type="radio"
+                                            name="mode"
+                                            value={value}
+                                            checked={formData.mode === value}
+                                            onChange={handleChange}
+                                            disabled={Boolean(editingWorkspace)}
+                                        />
+                                        <span><strong>{title}</strong><small>{text}</small></span>
+                                    </label>
+                                ))}
+                            </fieldset>
+
                             <label>
-                                Workspace Type
+                                Category
 
                                 <select
                                     name="workspaceType"

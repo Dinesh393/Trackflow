@@ -4,7 +4,9 @@ import {
     useParams,
     useNavigate,
     NavLink,
-    Outlet
+    Outlet,
+    Navigate,
+    useLocation
 } from "react-router-dom";
 
 import {
@@ -15,16 +17,17 @@ import {
     CalendarDays,
     ChartNoAxesCombined,
     FileText,
-    Settings,
     LoaderCircle
 } from "lucide-react";
 
 import { apiRequest } from "../api/api";
+import DailyOpsOverview from "../components/DailyOpsOverview";
 
 function WorkspaceDetails() {
 
     const { workspaceId } = useParams();
     const navigate = useNavigate();
+    const { pathname } = useLocation();
 
     const [workspace, setWorkspace] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -52,49 +55,21 @@ function WorkspaceDetails() {
         }
     };
 
-    const navigation = [
-        {
-            label: "Overview",
-            path: `/dashboard/workspaces/${workspaceId}`,
-            icon: LayoutDashboard,
-            end: true
-        },
-        {
-            label: "Projects",
-            path: `/dashboard/workspaces/${workspaceId}/projects`,
-            icon: FolderKanban
-        },
-        {
-            label: "Tasks",
-            path: `/dashboard/workspaces/${workspaceId}/tasks`,
-            icon: ClipboardList
-        },
-        {
-            label: "Daily Logs",
-            path: `/dashboard/workspaces/${workspaceId}/daily-logs`,
-            icon: FileText
-        },
-        {
-            label: "Calendar",
-            path: `/dashboard/workspaces/${workspaceId}/calendar`,
-            icon: CalendarDays
-        },
-        {
-            label: "Analytics",
-            path: `/dashboard/workspaces/${workspaceId}/analytics`,
-            icon: ChartNoAxesCombined
-        },
-        {
-            label: "Reports",
-            path: `/dashboard/workspaces/${workspaceId}/reports`,
-            icon: FileText
-        },
-        {
-            label: "Settings",
-            path: `/dashboard/workspaces/${workspaceId}/settings`,
-            icon: Settings
-        }
+    const base = `/dashboard/workspaces/${workspaceId}`;
+    const daily = workspace?.mode === "DAILY_OPERATIONS";
+
+    const navigation = daily ? [
+        { label: "Dashboard", path: base, icon: LayoutDashboard, end: true },
+        { label: "Daily Logs & Calendar", path: `${base}/daily-logs`, icon: CalendarDays },
+        { label: "Monthly Report", path: `/dashboard/reports?workspace=${workspaceId}`, icon: FileText }
+    ] : [
+        { label: "Overview", path: base, icon: LayoutDashboard, end: true },
+        { label: "Projects", path: `${base}/projects`, icon: FolderKanban },
+        { label: "All Tasks", path: "/dashboard/tasks", icon: ClipboardList },
+        { label: "Analytics", path: "/dashboard/analytics", icon: ChartNoAxesCombined }
     ];
+
+
 
     if (loading) {
         return (
@@ -103,6 +78,10 @@ function WorkspaceDetails() {
                 <p>Loading workspace...</p>
             </div>
         );
+    }
+
+    if (!error && workspace && String(workspace.workspaceId) !== workspaceId) {
+        return null;
     }
 
     if (error || !workspace) {
@@ -118,6 +97,12 @@ function WorkspaceDetails() {
             </div>
         );
     }
+
+    const wrongSection = daily
+        ? pathname.startsWith(`${base}/projects`)
+        : pathname.startsWith(`${base}/daily-logs`);
+
+    if (wrongSection) return <Navigate to={base} replace />;
 
     return (
         <div className="workspace-details-page">
@@ -147,21 +132,7 @@ function WorkspaceDetails() {
 
                 </div>
 
-                <div className="workspace-header-actions">
 
-                    <button
-                        className="workspace-settings-button"
-                        onClick={() =>
-                            navigate(
-                                `/dashboard/workspaces/${workspaceId}/settings`
-                            )
-                        }
-                    >
-                        <Settings size={17} />
-                        Workspace Settings
-                    </button>
-
-                </div>
 
             </header>
 
@@ -188,7 +159,9 @@ function WorkspaceDetails() {
             </nav>
 
             <section className="workspace-section-content">
-                <Outlet context={{ workspace, refreshWorkspace: fetchWorkspace }} />
+                {daily && pathname.replace(/\/$/, "") === base
+                    ? <DailyOpsOverview workspaceId={workspaceId} />
+                    : <Outlet context={{ workspace, refreshWorkspace: fetchWorkspace }} />}
             </section>
 
         </div>

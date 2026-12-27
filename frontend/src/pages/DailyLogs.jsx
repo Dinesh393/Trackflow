@@ -4,6 +4,7 @@ import {
     useMemo,
     useState
 } from "react";
+import { useParams } from "react-router-dom";
 
 import {
     Plus,
@@ -60,6 +61,9 @@ const monthLabel = monthKey =>
 
 function DailyLogs() {
     const { showToast } = useToast();
+    // Set inside a Daily Operations workspace, absent on the general page.
+    const { workspaceId } = useParams();
+    const [workspaces, setWorkspaces] = useState([]);
 
     const today = toKey(new Date());
     const earliest = addDays(today, -BACKDATE_DAYS);
@@ -84,18 +88,78 @@ function DailyLogs() {
         try {
             setLoading(true);
             setError("");
-            const data = await apiRequest("/api/activities");
-            setActivities(Array.isArray(data) ? data : []);
+            const data = await apiRequest(workspaceId
+                ? `/api/activities?workspaceId=${workspaceId}`
+                : "/api/activities");
+            const rows = Array.isArray(data) ? data : [];
+            // The general page lists only logs that belong to no workspace.
+            setActivities(workspaceId ? rows : rows.filter(row => !row.workspaceId));
         } catch (err) {
             setError(err.message || "Unable to load daily logs.");
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [workspaceId]);
 
     useEffect(() => {
         fetchActivities();
     }, [fetchActivities]);
+
+    useEffect(() => {
+        if (workspaceId) return;
+        apiRequest("/api/workspaces")
+            .then(data => setWorkspaces(
+                (data || []).filter(item => item.mode === "DAILY_OPERATIONS")))
+            .catch(() => setWorkspaces([]));
+    }, [workspaceId]);
+
+    const moveLog = async (activity, targetId) => {
+        try {
+            await apiRequest(`/api/activities/${activity.activityId}`, {
+                method: "PUT",
+                body: JSON.stringify({
+                    title: activity.title,
+                    description: activity.description,
+                    activityDate: activity.activityDate,
+                    notes: activity.notes,
+                    workspaceId: Number(targetId)
+                })
+            });
+            setActivities(previous =>
+                previous.filter(item => item.activityId !== activity.activityId));
+            showToast("Log moved to the workspace.", "success");
+        } catch (err) {
+            showToast(err.message || "Unable to move the log.", "error");
+        }
+    };
+
+    // Turns the description into numbered or bulleted lines.
+    const formatList = numbered => setForm(previous => {
+        const lines = previous.description.split("\n")
+            .map(line => line.replace(/^\s*([-*•]|\d{1,2}[.)])\s+/, ""));
+        return {
+            ...previous,
+            description: lines.map((line, i) => `${numbered ? `${i + 1}.` : "•"} ${line}`).join("\n")
+        };
+    });
+
+    // Enter continues the list; Enter on an empty item ends it.
+    const continueList = event => {
+        const { value, selectionStart, selectionEnd } = event.target;
+        if (event.key !== "Enter" || event.shiftKey || selectionStart !== selectionEnd) return;
+        const start = value.lastIndexOf("\n", selectionStart - 1) + 1;
+        const match = value.slice(start, selectionStart).match(/^(\d{1,2}\.|•) (.*)$/);
+        if (!match) return;
+        event.preventDefault();
+        const marker = match[1] === "•" ? "•" : `${parseInt(match[1], 10) + 1}.`;
+        const next = match[2]
+            ? `${value.slice(0, selectionStart)}\n${marker} ${value.slice(selectionStart)}`
+            : value.slice(0, start) + value.slice(selectionStart);
+        const caret = match[2] ? selectionStart + marker.length + 2 : start;
+        const field = event.target;
+        setForm(previous => ({ ...previous, description: next }));
+        requestAnimationFrame(() => field.setSelectionRange(caret, caret));
+    };
 
     const logsByDate = useMemo(() => {
         const groups = {};
@@ -237,6 +301,7 @@ function DailyLogs() {
                         description: form.description.trim() || null,
                         activityDate: form.activityDate,
                         notes: form.notes.trim() || null,
+                        workspaceId: workspaceId ? Number(workspaceId) : null,
                         timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone
                     })
                 }
@@ -289,7 +354,9 @@ function DailyLogs() {
                 <div>
                     <span className="daily-logs-eyebrow">YOUR PERSONAL JOURNAL</span>
                     <h1>Daily Logs</h1>
-                    <p>Select a date to read or add your logs.</p>
+                    <p>{workspaceId
+                        ? "Logs of this workspace. Select a date to read or add."
+                        : "Logs that are not linked to a workspace. Select a date to read or add."}</p>
                 </div>
 
                 <button
@@ -468,7 +535,12 @@ function DailyLogs() {
 
                                 <div className="daily-log-form-group">
                                     <label htmlFor="description">Description</label>
+                                    <div className="daily-log-list-tools">
+                                        <button type="button" onClick={() => formatList(true)}>1. Numbered</button>
+                                        <button type="button" onClick={() => formatList(false)}>• Bullets</button>
+                                    </div>
                                     <textarea
+                                        onKeyDown={continueList}
                                         id="description"
                                         name="description"
                                         placeholder="What did you work on? What did you accomplish?"
@@ -575,6 +647,22 @@ function DailyLogs() {
                                                 <strong>Notes</strong>
                                                 <p>{activity.notes}</p>
                                             </div>
+                                        )}
+
+                                        {!workspaceId && workspaces.length > 0 && (
+                                            <select
+                                                className="daily-log-move"
+                                                value=""
+                                                onChange={event => moveLog(activity, event.target.value)}
+                                                aria-label={`Move ${activity.title} to a workspace`}
+                                            >
+                                                <option value="" disabled>Move to workspace...</option>
+                                                {workspaces.map(item => (
+                                                    <option key={item.workspaceId} value={item.workspaceId}>
+                                                        {item.workspaceName}
+                                                    </option>
+                                                ))}
+                                            </select>
                                         )}
                                     </article>
                                 ))}

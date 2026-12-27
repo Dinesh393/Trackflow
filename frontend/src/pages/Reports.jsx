@@ -1,6 +1,6 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useOutletContext } from "react-router-dom";
+import { useOutletContext, useSearchParams } from "react-router-dom";
 
 import {
     CalendarDays,
@@ -31,6 +31,9 @@ import { useToast } from "../components/notifications/ToastContext";
 import "./Reports.css";
 
 const DEFAULT_PROMPTS = {
+    MONTHLY_WORKSPACE_REPORT:
+        "Keep the summary, observations and conclusion short and formal.",
+
     DAILY_LOG:
         "Create a professional monthly work report. Include an executive summary, key accomplishments, completed activities, learning outcomes, productivity insights, and areas for improvement. Use clear headings and concise bullet points.",
     WORKFLOW:
@@ -51,6 +54,13 @@ const REPORT_PROMPTS = {
 };
 
 const REPORT_TYPES = [
+    {
+        value: "MONTHLY_WORKSPACE_REPORT",
+        label: "Monthly Workspace Report",
+        description: "One PDF for your Daily Operations workspaces.",
+        icon: CalendarCheck,
+    },
+
     {
         value: "DAILY_LOG",
         label: "Daily Logs Report",
@@ -152,12 +162,18 @@ function Reports() {
     const [monthPickerOpen, setMonthPickerOpen] = useState(false);
     const [historyOpen, setHistoryOpen] = useState(false);
 
-    const [reportType, setReportType] = useState("DAILY_LOG");
+    const [reportType, setReportType] = useState(() =>
+        new URLSearchParams(window.location.search).get("workspace")
+            ? "MONTHLY_WORKSPACE_REPORT" : "DAILY_LOG");
+    const [searchParams] = useSearchParams();
+    const [opsWorkspaces, setOpsWorkspaces] = useState([]);
+    const [selectedWorkspaces, setSelectedWorkspaces] = useState(() =>
+        searchParams.get("workspace") ? [Number(searchParams.get("workspace"))] : []);
     const [selectedProjectId, setSelectedProjectId] = useState("");
     const [selectedTaskId, setSelectedTaskId] = useState("");
 
     const [reportPrompt, setReportPrompt] = useState(
-        DEFAULT_PROMPTS.DAILY_LOG
+        DEFAULT_PROMPTS[reportType]
     );
 
     // PDF look chosen with the controls; overrides anything in the instructions.
@@ -201,6 +217,20 @@ function Reports() {
             return currentMonth;
         });
     }, [availableMonths]);
+
+    useEffect(() => {
+        apiRequest("/api/workspaces")
+            .then(data => setOpsWorkspaces(
+                (data || []).filter(item => item.mode === "DAILY_OPERATIONS")))
+            .catch(error => showToast(error.message || "Unable to load workspaces.", "error"));
+    }, [showToast]);
+
+    function toggleWorkspace(id) {
+        clearGeneratedPDF();
+        setSelectedWorkspaces(previous => previous.includes(id)
+            ? previous.filter(item => item !== id)
+            : [...previous, id]);
+    }
 
     // Load report sources.
     useEffect(() => {
@@ -503,12 +533,16 @@ function Reports() {
     const isMonthlyReport =
         reportType === "DAILY_LOG" || reportType === "WORKFLOW";
 
+    const isWorkspaceReport = reportType === "MONTHLY_WORKSPACE_REPORT";
+
     const reportTypeInfo = REPORT_TYPES.find(
         (item) => item.value === reportType
     );
 
     const reportSourceReady =
-        reportType === "DAILY_LOG"
+        isWorkspaceReport
+            ? Boolean(selectedMonth && selectedWorkspaces.length)
+            : reportType === "DAILY_LOG"
             ? Boolean(selectedMonth && monthlyActivities.length)
             : reportType === "WORKFLOW"
               ? Boolean(selectedMonth && monthlyActivities.length)
@@ -585,6 +619,11 @@ function Reports() {
             return;
         }
 
+        if (isWorkspaceReport && !selectedWorkspaces.length) {
+            showToast("Please select at least one workspace.", "error");
+            return;
+        }
+
         if (reportType === "DAILY_LOG" && !monthlyActivities.length) {
             showToast("No daily logs available for this month.", "error");
             return;
@@ -622,7 +661,11 @@ function Reports() {
 
         let label = "";
 
-        if (reportType === "DAILY_LOG" || reportType === "WORKFLOW") {
+        if (isWorkspaceReport) {
+            payload.month = selectedMonth;
+            payload.workspaceIds = selectedWorkspaces;
+            label = `${reportTypeInfo.label} - ${formatMonth(selectedMonthDate)}`;
+        } else if (reportType === "DAILY_LOG" || reportType === "WORKFLOW") {
             payload.month = selectedMonth;
             label = `${reportTypeInfo.label} - ${formatMonth(selectedMonthDate)}`;
         } else if (reportType === "PROJECT") {
@@ -818,7 +861,7 @@ function Reports() {
                         </p>
                     </div>
 
-                    {isMonthlyReport && (
+                    {(isMonthlyReport || isWorkspaceReport) && (
                         <div className="reports-field reports-source-field">
                             <label>Report month</label>
 
@@ -908,6 +951,28 @@ function Reports() {
                                 </button>
                             </div>
                         </div>
+                    )}
+
+                    {isWorkspaceReport && (
+                        <fieldset className="reports-field reports-workspaces">
+                            <legend>Daily Operations workspaces</legend>
+                            {opsWorkspaces.map(item => (
+                                <label key={item.workspaceId}>
+                                    <input
+                                        type="checkbox"
+                                        checked={selectedWorkspaces.includes(item.workspaceId)}
+                                        onChange={() => toggleWorkspace(item.workspaceId)}
+                                        disabled={generatingPDF}
+                                    />
+                                    {item.workspaceName}
+                                </label>
+                            ))}
+                            {!opsWorkspaces.length && (
+                                <p className="reports-field-description">
+                                    Create a Daily Operations workspace first.
+                                </p>
+                            )}
+                        </fieldset>
                     )}
 
                     {reportType === "PROJECT" && (

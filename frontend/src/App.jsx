@@ -661,6 +661,11 @@ function AppContent() {
               element={<ProjectDetails />}
             />
 
+            <Route
+              path="daily-logs"
+              element={<DailyLogs />}
+            />
+
           </Route>
 
 
