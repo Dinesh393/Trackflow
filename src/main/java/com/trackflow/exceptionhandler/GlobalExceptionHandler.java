@@ -12,6 +12,7 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.server.ResponseStatusException;
 
 import jakarta.validation.ConstraintViolationException;
 
@@ -109,6 +110,22 @@ public class GlobalExceptionHandler {
                 .body(Map.of(
                         "error",
                         "This operation conflicts with existing database records"
+                ));
+    }
+
+    // ==========================================
+    // EXPLICIT HTTP STATUS EXCEPTIONS
+    // ==========================================
+
+    // Without this, the catch-all below would turn every 400/401/404 into a 500.
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<Map<String, String>> handleResponseStatus(
+            ResponseStatusException ex) {
+
+        return ResponseEntity.status(ex.getStatusCode())
+                .body(Map.of(
+                        "error",
+                        ex.getReason() != null ? ex.getReason() : "Request failed"
                 ));
     }
 

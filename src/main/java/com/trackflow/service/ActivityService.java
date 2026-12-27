@@ -1,11 +1,17 @@
 package com.trackflow.service;
 
+import java.time.DateTimeException;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.trackflow.dao.ActivityDAO;
 import com.trackflow.dto.ActivityRequest;
@@ -17,7 +23,13 @@ import com.trackflow.entity.User;
 @Transactional
 public class ActivityService {
 
+    /** Days before today on which a log may still be created (today is also allowed). */
+    static final int BACKDATE_DAYS = 15;
+
     private final ActivityDAO activityDAO;
+
+    @Value("${trackflow.timezone:Asia/Kolkata}")
+    private String defaultTimeZone;
 
     public ActivityService(ActivityDAO activityDAO) {
         this.activityDAO = activityDAO;
@@ -64,10 +76,43 @@ public class ActivityService {
         activity.setNotes(request.getNotes());
     }
 
+    // Rejects future dates and dates older than the back-dating window.
+    private void validateActivityDate(ActivityRequest request) {
+
+        String zone = request.getTimeZone();
+        if (zone == null || zone.isBlank()) {
+            zone = defaultTimeZone;
+        }
+
+        LocalDate today;
+        try {
+            today = LocalDate.now(ZoneId.of(zone));
+        } catch (DateTimeException exception) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Invalid time zone");
+        }
+
+        LocalDate date = request.getActivityDate();
+
+        if (date.isAfter(today)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Future dates are not allowed.");
+        }
+
+        if (date.isBefore(today.minusDays(BACKDATE_DAYS))) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Logs can only be added for today and the previous "
+                            + BACKDATE_DAYS + " days.");
+        }
+    }
+
     // Create Daily Log
     public ActivityResponse createActivity(ActivityRequest request) {
 
         User user = getAuthenticatedUser();
+
+        validateActivityDate(request);
 
         Activity activity = new Activity();
 
@@ -122,6 +167,11 @@ public class ActivityService {
                         user.getUserId())
                 .orElseThrow(() ->
                         new IllegalArgumentException("Activity not found"));
+
+        // Older entries stay editable; only moving an entry is restricted.
+        if (!request.getActivityDate().equals(activity.getActivityDate())) {
+            validateActivityDate(request);
+        }
 
         updateActivityFields(activity, request);
 

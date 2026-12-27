@@ -2,6 +2,8 @@ package com.trackflow.service;
 
 import java.util.List;
 
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -156,7 +158,8 @@ public class TaskService {
             try {
                 TaskPriority.valueOf(request.getPriority().toUpperCase());
             } catch (IllegalArgumentException e) {
-                throw new IllegalArgumentException("Invalid task priority");
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST, "Invalid task priority");
             }
         }
     }

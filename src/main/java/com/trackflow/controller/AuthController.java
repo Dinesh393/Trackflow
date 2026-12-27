@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 import jakarta.validation.Valid;
 
@@ -34,7 +35,6 @@ import com.trackflow.service.RefreshTokenService;
 public class AuthController {
 
     private static final String REFRESH_COOKIE = "TF_REFRESH";
-    private static final long REFRESH_COOKIE_SECONDS = 7L * 24 * 60 * 60;
 
     private final AuthService authService;
     private final EmailVerificationService emailVerificationService;
@@ -43,6 +43,9 @@ public class AuthController {
 
     @Value("${trackflow.refresh-token.cookie-secure:true}")
     private boolean secureCookie;
+
+    @Value("${trackflow.refresh-token.cookie-same-site:Lax}")
+    private String cookieSameSite;
 
     public AuthController(AuthService authService,
             EmailVerificationService emailVerificationService,
@@ -65,18 +68,26 @@ public class AuthController {
         AuthResponse response = authService.login(request);
         String refreshToken = refreshTokenService.issueForEmail(response.getUser().getEmail());
         return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, refreshCookie(refreshToken, REFRESH_COOKIE_SECONDS).toString())
+                .header(HttpHeaders.SET_COOKIE, refreshCookie(refreshToken, refreshTokenService.lifetime().toSeconds()).toString())
                 .body(response);
     }
 
+    /**
+     * Issues a new access token for a valid refresh cookie. The cookie itself is
+     * left untouched, so the session ends exactly seven days after login.
+     */
     @PostMapping("/refresh")
     public ResponseEntity<?> refresh(@CookieValue(name = REFRESH_COOKIE, required = false) String refreshToken) {
-        String rotatedToken = refreshTokenService.rotate(refreshToken);
-        User user = refreshTokenService.findUserForIssuedToken(rotatedToken);
-        AuthResponse response = authService.createAuthResponse(user);
-        return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, refreshCookie(rotatedToken, REFRESH_COOKIE_SECONDS).toString())
-                .body(response);
+        try {
+            User user = refreshTokenService.authenticate(refreshToken);
+            return ResponseEntity.ok()
+                    .header(HttpHeaders.CACHE_CONTROL, "no-store")
+                    .body(authService.createAuthResponse(user));
+        } catch (ResponseStatusException exception) {
+            return ResponseEntity.status(exception.getStatusCode())
+                    .header(HttpHeaders.SET_COOKIE, refreshCookie("", 0).toString())
+                    .body(Map.of("error", "Session expired. Please log in again."));
+        }
     }
 
     @PostMapping("/logout")
@@ -119,7 +130,7 @@ public class AuthController {
         return ResponseCookie.from(REFRESH_COOKIE, value)
                 .httpOnly(true)
                 .secure(secureCookie)
-                .sameSite(secureCookie ? "None" : "Lax")
+                .sameSite(cookieSameSite)
                 .path("/api/auth")
                 .maxAge(maxAgeSeconds)
                 .build();

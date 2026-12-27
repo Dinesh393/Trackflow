@@ -4,6 +4,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Base64;
 import java.util.HexFormat;
@@ -19,6 +20,12 @@ import com.trackflow.entity.RefreshToken;
 import com.trackflow.entity.User;
 import com.trackflow.repository.RefreshTokenRepository;
 
+/**
+ * Refresh sessions. A session lasts a fixed period from the moment of login.
+ * The refresh token is deliberately not rotated on each use: a tab closed
+ * mid-request, or two tabs refreshing together, would otherwise lose the session.
+ * Only a SHA-256 hash is stored, and every session can be revoked server side.
+ */
 @Service
 public class RefreshTokenService {
 
@@ -34,19 +41,40 @@ public class RefreshTokenService {
         this.userDAO = userDAO;
     }
 
+    public Duration lifetime() {
+        return Duration.ofMillis(expirationMs);
+    }
+
     @Transactional
     public String issueForEmail(String email) {
         User user = userDAO.findByEmail(email)
                 .orElseThrow(this::invalidSession);
-        return createToken(user);
+        if (!user.isAccountStatus() || !user.isEmailVerified()) throw invalidSession();
+
+        repository.deleteExpired(user.getUserId(), LocalDateTime.now());
+
+        byte[] bytes = new byte[48];
+        secureRandom.nextBytes(bytes);
+        String rawToken = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+
+        RefreshToken entity = new RefreshToken();
+        entity.setTokenHash(hash(rawToken));
+        entity.setUser(user);
+        entity.setTokenVersion(user.getTokenVersion());
+        entity.setExpiresAt(LocalDateTime.now().plus(lifetime()));
+        repository.save(entity);
+        return rawToken;
     }
 
-    @Transactional
-    public String rotate(String rawToken) {
+    /**
+     * Returns the fully loaded owner of a valid refresh token.
+     * An unusable token is removed; noRollbackFor keeps that removal.
+     */
+    @Transactional(noRollbackFor = ResponseStatusException.class)
+    public User authenticate(String rawToken) {
         if (rawToken == null || rawToken.isBlank()) throw invalidSession();
 
-        String tokenHash = hash(rawToken);
-        RefreshToken stored = repository.findByTokenHash(tokenHash)
+        RefreshToken stored = repository.findByTokenHash(hash(rawToken))
                 .orElseThrow(this::invalidSession);
         User user = stored.getUser();
 
@@ -57,19 +85,7 @@ public class RefreshTokenService {
             repository.delete(stored);
             throw invalidSession();
         }
-
-        // Remove the old credential before issuing its replacement.
-        repository.delete(stored);
-        repository.flush();
-        return createToken(user);
-    }
-
-    @Transactional(readOnly = true)
-    public User findUserForIssuedToken(String rawToken) {
-        if (rawToken == null || rawToken.isBlank()) throw invalidSession();
-        return repository.findByTokenHash(hash(rawToken))
-                .map(RefreshToken::getUser)
-                .orElseThrow(this::invalidSession);
+        return user;
     }
 
     @Transactional
@@ -82,22 +98,6 @@ public class RefreshTokenService {
     @Transactional
     public void revokeAllForUser(int userId) {
         repository.deleteAllByUserId(userId);
-    }
-
-    private String createToken(User user) {
-        if (!user.isAccountStatus() || !user.isEmailVerified()) throw invalidSession();
-
-        byte[] bytes = new byte[48];
-        secureRandom.nextBytes(bytes);
-        String rawToken = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
-
-        RefreshToken entity = new RefreshToken();
-        entity.setTokenHash(hash(rawToken));
-        entity.setUser(user);
-        entity.setTokenVersion(user.getTokenVersion());
-        entity.setExpiresAt(LocalDateTime.now().plusNanos(expirationMs * 1_000_000L));
-        repository.save(entity);
-        return rawToken;
     }
 
     private String hash(String value) {

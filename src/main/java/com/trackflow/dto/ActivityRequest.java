@@ -17,6 +17,10 @@ public class ActivityRequest {
 
 	private String notes;
 
+	// IANA zone of the browser, used to decide what "today" means for the user.
+	@Size(max = 64, message = "Time zone is too long")
+	private String timeZone;
+
     public ActivityRequest() {
     }
 
@@ -50,5 +54,13 @@ public class ActivityRequest {
 
     public void setNotes(String notes) {
         this.notes = notes;
+    }
+
+    public String getTimeZone() {
+        return timeZone;
+    }
+
+    public void setTimeZone(String timeZone) {
+        this.timeZone = timeZone;
     }
 }
