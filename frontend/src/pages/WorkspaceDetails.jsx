@@ -61,7 +61,7 @@ function WorkspaceDetails() {
     const navigation = daily ? [
         { label: "Dashboard", path: base, icon: LayoutDashboard, end: true },
         { label: "Daily Logs & Calendar", path: `${base}/daily-logs`, icon: CalendarDays },
-        { label: "Monthly Report", path: `${base}/reports`, icon: FileText }
+        { label: "Monthly Report", path: `/dashboard/reports?workspace=${workspaceId}`, icon: FileText }
     ] : [
         { label: "Overview", path: base, icon: LayoutDashboard, end: true },
         { label: "Projects", path: `${base}/projects`, icon: FolderKanban },
@@ -100,7 +100,7 @@ function WorkspaceDetails() {
 
     const wrongSection = daily
         ? pathname.startsWith(`${base}/projects`)
-        : pathname.startsWith(`${base}/daily-logs`) || pathname.startsWith(`${base}/reports`);
+        : pathname.startsWith(`${base}/daily-logs`);
 
     if (wrongSection) return <Navigate to={base} replace />;
 

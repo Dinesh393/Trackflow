@@ -42,7 +42,6 @@ import DashboardLayout from "./components/DashboardLayout";
 import Workspaces from "./pages/Workspaces";
 import Projects from "./pages/Projects";
 import Tasks from "./pages/Tasks";
-import MonthlyReport from "./pages/MonthlyReport";
 import DailyLogs from "./pages/DailyLogs";
 import Calendar from "./pages/Calendar";
 import Analytics from "./pages/Analytics";
@@ -665,11 +664,6 @@ function AppContent() {
             <Route
               path="daily-logs"
               element={<DailyLogs />}
-            />
-
-            <Route
-              path="reports"
-              element={<MonthlyReport />}
             />
 
           </Route>
