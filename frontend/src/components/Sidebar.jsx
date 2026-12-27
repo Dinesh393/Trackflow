@@ -3,6 +3,7 @@ import React from "react";
 import { NavLink } from "react-router-dom";
 import { ListTodo } from "lucide-react";
 import {
+    Layers3,
     LayoutDashboard,
     BriefcaseBusiness,
     FolderKanban,
@@ -93,8 +94,8 @@ function Sidebar({
         >
 
             <div className="dashboard-brand">
-                <div className="dashboard-brand-mark">T</div>
-                <span>TrackFlow</span>
+                <div className="dashboard-brand-mark"><Layers3 size={21} strokeWidth={2.5} /></div>
+                <span className="tf-wordmark">track<span>flow</span></span>
 
                 <button
                     type="button"

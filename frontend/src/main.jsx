@@ -6,6 +6,7 @@ import { BrowserRouter } from "react-router-dom";
 import { initAppearance } from "./utils/appearance";
 
 import "./index.css";
+import "./styles/enhancements.css";
 
 initAppearance();
 

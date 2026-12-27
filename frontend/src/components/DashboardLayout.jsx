@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
-import { Menu, X } from "lucide-react";
+import { Layers3, Menu, X } from "lucide-react";
 
 import Sidebar from "./Sidebar";
 import "./DashboardLayout.css";
@@ -46,7 +46,10 @@ function DashboardLayout({ user, logout }) {
                     {sidebarOpen ? <X size={23} /> : <Menu size={23} />}
                 </button>
 
-                <span>TrackFlow</span>
+                <span className="dashboard-mobile-brand">
+                    <span className="dashboard-brand-mark"><Layers3 size={19} strokeWidth={2.5} /></span>
+                    <span className="tf-wordmark">track<span>flow</span></span>
+                </span>
             </header>
 
             {/* MOBILE BACKDROP */}

@@ -881,6 +881,17 @@ const USER_TYPES = [
 // ==========================================
 
 function AuthForm({ mode, onSubmit }) {
+  const [busy, setBusy] = useState(false);
+  const [slow, setSlow] = useState(false);
+  const busyRef = useRef(false);
+
+  // After a few seconds, say why it is still working.
+  useEffect(() => {
+    if (!busy) return setSlow(false);
+    const timer = setTimeout(() => setSlow(true), 5000);
+    return () => clearTimeout(timer);
+  }, [busy]);
+
 
   const signup = mode === "signup";
 
@@ -924,9 +935,10 @@ function AuthForm({ mode, onSubmit }) {
 
   // FORM VALIDATION
 
-  const submit = (event) => {
+  const submit = async (event) => {
 
     event.preventDefault();
+    if (busyRef.current) return;
 
     const errors = {};
 
@@ -1000,7 +1012,10 @@ function AuthForm({ mode, onSubmit }) {
     if (Object.keys(errors).length) return;
 
 
-    onSubmit(
+    busyRef.current = true;
+    setBusy(true);
+    try {
+      await onSubmit(
 
       signup
         ? {
@@ -1024,6 +1039,10 @@ function AuthForm({ mode, onSubmit }) {
           }
 
     );
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
 
   };
 
@@ -1356,13 +1375,30 @@ function AuthForm({ mode, onSubmit }) {
       <button
         className="button button-primary auth-submit"
         type="submit"
+        disabled={busy}
+        aria-busy={busy}
       >
-
-        {signup ? "Create account" : "Log in"}
-
-        <ArrowRight size={16} />
-
+        {busy ? (
+          <>
+            <span className="tf-spinner" aria-hidden="true" />
+            {signup ? "Creating your account..." : "Logging you in..."}
+          </>
+        ) : (
+          <>
+            {signup ? "Create account" : "Log in"}
+            <ArrowRight size={16} />
+          </>
+        )}
       </button>
+
+      {busy && (
+        <p className="auth-wait" role="status">
+          <span className="auth-wait-bar" aria-hidden="true" />
+          {slow
+            ? "The server is taking a little longer. Please keep this window open."
+            : "Please wait, this can take a few seconds."}
+        </p>
+      )}
 
     </form>
 

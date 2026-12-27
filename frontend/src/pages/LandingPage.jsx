@@ -12,6 +12,9 @@ import {
   FileSpreadsheet, FileText, FolderKanban, Layers3,
   Menu, Sparkles, Target, Users, X, BarChart3, Play
 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+
+import HowItWorks from "../components/HowItWorks";
 
 const ReadyContext = createContext(false);
 
@@ -366,6 +369,7 @@ function LandingPage({
   ready
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const navigate = useNavigate();
 
   const now = new Date();
   const hour = now.getHours();
@@ -652,76 +656,7 @@ function LandingPage({
           </div>
         </section>
 
-        <section className="how-section" id="how-it-works">
-          <div className="section-wrap how-inner">
-
-            <Reveal className="section-heading align-left">
-              <div className="eyebrow">A SIMPLE DAILY ROUTINE</div>
-
-              <h2>
-                Capture today.<br />
-                <span>Understand your progress.</span>
-              </h2>
-
-              <p>
-                No complicated process. Just a clear place to record
-                what matters.
-              </p>
-            </Reveal>
-
-            <div className="steps">
-
-              <Reveal className="step" delay={0}>
-                <div className="step-number">01</div>
-
-                <div>
-                  <h3>Create your workspace</h3>
-                  <p>
-                    Set up a space for your job, a project, personal goals
-                    or your studies.
-                  </p>
-                </div>
-
-                <span className="step-symbol">
-                  <Layers3 size={21} />
-                </span>
-              </Reveal>
-
-              <Reveal className="step" delay={90}>
-                <div className="step-number">02</div>
-
-                <div>
-                  <h3>Select a date and add your work</h3>
-                  <p>
-                    Record activities, progress, time, challenges and
-                    what you plan to do next.
-                  </p>
-                </div>
-
-                <span className="step-symbol">
-                  <CalendarDays size={21} />
-                </span>
-              </Reveal>
-
-              <Reveal className="step" delay={180}>
-                <div className="step-number">03</div>
-
-                <div>
-                  <h3>Review and export your report</h3>
-                  <p>
-                    Filter by workspace, project or date range, then
-                    export your report.
-                  </p>
-                </div>
-
-                <span className="step-symbol">
-                  <FileSpreadsheet size={21} />
-                </span>
-              </Reveal>
-
-            </div>
-          </div>
-        </section>
+        <HowItWorks />
 
         <section className="section-wrap about-section" id="about">
 
@@ -796,12 +731,12 @@ function LandingPage({
 
             <div className="page-grid">
               {[
-                [CalendarDays, "Calendar", "Browse days, view entries and add work to a specific date.", "#calendar"],
-                [Layers3, "Workspaces", "Separate professional, personal and learning activities.", "#workspaces"],
-                [FolderKanban, "Projects & tasks", "Organize projects, priorities and pending work.", "#projects"],
-                [ClipboardList, "Daily reports", "Record activities, progress, resources and next steps.", "#daily-reports"],
-                [BarChart3, "Analytics", "See activity summaries and progress over time.", "#analytics"],
-                [FileSpreadsheet, "Report exports", "Generate monthly and custom-range PDF or Excel reports.", "#reports"]
+                [CalendarDays, "Calendar", "Browse days, view entries and add work to a specific date.", "/dashboard/calendar"],
+                [Layers3, "Workspaces", "Separate professional, personal and learning activities.", "/dashboard/workspaces"],
+                [FolderKanban, "Projects & tasks", "Organize projects, priorities and pending work.", "/dashboard/projects"],
+                [ClipboardList, "Daily reports", "Record activities, progress, resources and next steps.", "/dashboard/daily-logs"],
+                [BarChart3, "Analytics", "See activity summaries and progress over time.", "/dashboard/analytics"],
+                [FileSpreadsheet, "Report exports", "Generate monthly and custom-range PDF or Excel reports.", "/dashboard/reports"]
               ].map(([Icon, title, desc, href], i) => (
                 <Reveal
                   as="button"
@@ -809,7 +744,7 @@ function LandingPage({
                   className="page-card"
                   key={title}
                   delay={(i % 3) * 80}
-                  onClick={() => showToast(`${title} is coming soon. This homepage previews it.`)}
+                  onClick={() => signedIn ? navigate(href) : openAuth("login")}
                 >
                   <span className="page-icon">
                     <Icon size={20} />
@@ -818,7 +753,7 @@ function LandingPage({
                   <h3>{title}</h3>
                   <p>{desc}</p>
 
-                  <span className="chip">Coming soon</span>
+                  <span className="chip">{signedIn ? "Open" : "Log in to open"}</span>
 
                   <span className="page-arrow">
                     <ArrowUpRight size={17} />
@@ -850,7 +785,7 @@ function LandingPage({
               ],
               [
                 "Is this the full app?",
-                "The homepage is a preview of TrackFlow. Sign-in and registration are connected to the backend. The remaining app pages are being developed."
+                "Yes. Once you sign in, your dashboard has workspaces, projects, tasks, daily logs, calendar, analytics, reports and settings."
               ]
             ].map(([q, a]) => (
               <details key={q}>
@@ -931,7 +866,7 @@ function LandingPage({
               <button
                 type="button"
                 className="link-button"
-                onClick={() => showToast("Calendar page will be available in the full app.")}
+                onClick={() => signedIn ? navigate("/dashboard/calendar") : openAuth("login")}
               >
                 Calendar
               </button>
@@ -939,7 +874,7 @@ function LandingPage({
               <button
                 type="button"
                 className="link-button"
-                onClick={() => showToast("Projects page will be available in the full app.")}
+                onClick={() => signedIn ? navigate("/dashboard/projects") : openAuth("login")}
               >
                 Projects & tasks
               </button>
@@ -947,7 +882,7 @@ function LandingPage({
               <button
                 type="button"
                 className="link-button"
-                onClick={() => showToast("Reports page will be available in the full app.")}
+                onClick={() => signedIn ? navigate("/dashboard/reports") : openAuth("login")}
               >
                 Reports
               </button>
@@ -985,7 +920,7 @@ function LandingPage({
               <button
                 type="button"
                 className="link-button"
-                onClick={() => showToast("Privacy page will be added later.")}
+                onClick={() => navigate("/privacy")}
               >
                 Privacy
               </button>
@@ -993,7 +928,7 @@ function LandingPage({
               <button
                 type="button"
                 className="link-button"
-                onClick={() => showToast("Terms page will be added later.")}
+                onClick={() => navigate("/terms")}
               >
                 Terms
               </button>

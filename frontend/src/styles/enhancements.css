@@ -1,0 +1,43 @@
+/* ---------- Dropdowns ---------- */
+html body select, html body select option {
+  font-family: var(--font-body, "Figtree"), sans-serif;
+  font-weight: 600;
+}
+html body select { cursor: pointer; }
+html body select option { font-size: 14px; background: var(--surface, #fff); color: var(--ink, #12372a); }
+
+/* Fully styled open list in browsers that support it (Chrome and Edge) */
+@supports (appearance: base-select) {
+  html body select, html body select::picker(select) { appearance: base-select; }
+  html body select { display: inline-flex; align-items: center; justify-content: space-between; gap: 10px; }
+  html body select::picker-icon { font-size: 10px; color: var(--accent, #1f7a4d); transition: rotate .2s; }
+  html body select:open::picker-icon { rotate: 180deg; }
+  html body select::picker(select) {
+    margin-block: 6px; padding: 6px; max-height: 280px;
+    border: 1px solid var(--line, #cfdccf); border-radius: 12px;
+    background: var(--surface, #fff); box-shadow: 0 16px 40px -16px #0005;
+  }
+  html body select option { min-height: 38px; padding: 8px 12px; border-radius: 8px; }
+  html body select option:hover, html body select option:focus { background: var(--accent-soft, #dff1e6); }
+  html body select option:checked { color: var(--accent-ink, #1f7a4d); font-weight: 700; }
+}
+
+/* ---------- Popup messages at the bottom ---------- */
+html .tf-toast { top: auto; bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
+
+/* ---------- More space at the top of the dashboard ---------- */
+html .dashboard-layout .dashboard-sidebar { padding-top: calc(48px + env(safe-area-inset-top, 0px)); }
+html .dashboard-layout .dashboard-content { padding-top: 56px; }
+@media (max-width: 768px) { html .dashboard-layout .dashboard-content { padding-top: 32px; } }
+@media (max-height: 660px) { html .dashboard-layout .dashboard-sidebar { padding-top: 24px; } }
+
+/* ---------- Logo ---------- */
+.tf-wordmark > span { color: var(--accent-ink, #1f7a4d); }
+
+/* ---------- Login and register loading ---------- */
+.auth-submit:disabled { opacity: .85; cursor: wait; }
+.tf-spinner { width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: tf-spin .7s linear infinite; }
+.auth-wait { margin: 4px 0 0; text-align: center; font-size: 13px; color: var(--muted); }
+.auth-wait-bar { display: block; height: 3px; margin-bottom: 8px; border-radius: 3px; background: linear-gradient(90deg, transparent, var(--accent), transparent) 0 0 / 40% 100% no-repeat var(--line); animation: tf-slide 1.2s ease-in-out infinite; }
+@keyframes tf-spin { to { transform: rotate(360deg); } }
+@keyframes tf-slide { from { background-position: -60% 0; } to { background-position: 160% 0; } }
