@@ -320,3 +320,22 @@ html:has(.dashboard-layout) {
 .dashboard-layout .reports-eyebrow svg {
     display: none;
 }
+
+/* Pages start high, level with the sidebar brand. */
+@media screen {
+    .dashboard-layout .dashboard-content {
+        padding-top: 18px;
+    }
+}
+
+@media screen and (max-width: 768px) {
+    .dashboard-layout .dashboard-content {
+        padding-top: 10px;
+    }
+}
+
+/* Text size preference (Settings > Appearance) */
+@media screen {
+    html[data-text-size="small"] .dashboard-layout .dashboard-content > * { zoom: 0.92; }
+    html[data-text-size="large"] .dashboard-layout .dashboard-content > * { zoom: 1.1; }
+}

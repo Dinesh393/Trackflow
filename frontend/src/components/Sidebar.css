@@ -450,3 +450,30 @@
         padding-bottom: 5px;
     }
 }
+
+/* Settings follows Reports directly; only the profile stays at the bottom. */
+.dashboard-layout .sidebar-bottom {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    margin-top: 0;
+    padding-top: 6px;
+}
+
+.dashboard-layout .sidebar-bottom > .dashboard-nav-item {
+    margin-bottom: 12px;
+}
+
+.dashboard-layout .sidebar-user {
+    margin-top: auto;
+}
+
+.dashboard-layout .dashboard-sidebar {
+    padding-top: 18px;
+}
+
+@media (max-height: 780px) {
+    .dashboard-layout .sidebar-bottom {
+        padding-top: 2px;
+    }
+}

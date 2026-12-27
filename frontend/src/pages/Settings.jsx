@@ -11,11 +11,22 @@ import {
   AlertCircle,
   LoaderCircle,
   Mail,
+  Database,
+  Download,
+  LogOut,
   CalendarDays,
 } from "lucide-react";
 
 import { useOutletContext } from "react-router-dom";
-import { apiRequest } from "../api/api";
+import { apiRequest, clearSession } from "../api/api";
+import ConfirmDialog from "../components/notifications/ConfirmDialog";
+import {
+  getThemeChoice,
+  getTextSize,
+  setThemeChoice,
+  setTextSize,
+} from "../utils/appearance";
+import { downloadFile, toCsv } from "../utils/exportData";
 import { useToast } from "../components/notifications/ToastContext";
 
 import "./Settings.css";
@@ -50,9 +61,71 @@ function Settings() {
     confirm: false,
   });
 
-  const [theme, setTheme] = useState(
-    localStorage.getItem("trackflow-theme") || "light"
-  );
+  const [theme, setTheme] = useState(getThemeChoice);
+  const [textSize, setSize] = useState(getTextSize);
+
+  const [sessionCount, setSessionCount] = useState(null);
+  const [confirmLogoutAll, setConfirmLogoutAll] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [exporting, setExporting] = useState(false);
+
+  useEffect(() => {
+    if (activeSection !== "security") return;
+
+    apiRequest("/api/users/sessions")
+      .then((data) => setSessionCount(data?.activeSessions ?? null))
+      .catch(() => setSessionCount(null));
+  }, [activeSection]);
+
+  // The server has revoked this session, so sign out here too.
+  const endLocalSession = () => {
+    clearSession();
+    window.dispatchEvent(new Event("trackflow:session-expired"));
+  };
+
+  const handleLogoutAll = async () => {
+    setLoggingOut(true);
+    try {
+      await apiRequest("/api/users/logout-all", { method: "POST" });
+      showToast("Signed out of all devices.", "success");
+      endLocalSession();
+    } catch (error) {
+      showToast(error.message || "Unable to sign out all devices.", "error");
+      setLoggingOut(false);
+      setConfirmLogoutAll(false);
+    }
+  };
+
+  const handleExport = async (kind) => {
+    setExporting(true);
+    try {
+      const today = new Date().toLocaleDateString("en-CA");
+
+      if (kind === "all") {
+        const [workspaces, projects, tasks, dailyLogs] = await Promise.all(
+          ["/api/workspaces", "/api/projects", "/api/tasks", "/api/activities"].map((path) => apiRequest(path))
+        );
+        downloadFile(
+          `trackflow-data-${today}.json`,
+          JSON.stringify({ profile: user, workspaces, projects, tasks, dailyLogs }, null, 2),
+          "application/json"
+        );
+      } else {
+        const rows = await apiRequest(kind === "tasks" ? "/api/tasks" : "/api/activities");
+        if (!rows?.length) {
+          showToast("There is nothing to export yet.", "error");
+          return;
+        }
+        downloadFile(`trackflow-${kind}-${today}.csv`, toCsv(rows), "text/csv;charset=utf-8");
+      }
+
+      showToast("Export downloaded.", "success");
+    } catch (error) {
+      showToast(error.message || "Unable to export your data.", "error");
+    } finally {
+      setExporting(false);
+    }
+  };
 
   useEffect(() => {
     setProfile({
@@ -166,7 +239,9 @@ function Settings() {
         confirmPassword: "",
       });
 
-      showToast("Password changed successfully!", "success");
+      showToast("Password changed. Please log in again.", "success");
+      // Changing the password ends every session on the server.
+      endLocalSession();
     } catch (error) {
       showToast(error.message || "Unable to change password.", "error");
     } finally {
@@ -177,15 +252,7 @@ function Settings() {
   // Theme selection
   const handleThemeChange = (selectedTheme) => {
     setTheme(selectedTheme);
-
-    localStorage.setItem("trackflow-theme", selectedTheme);
-
-    document.documentElement.setAttribute("data-theme", selectedTheme);
-
-    showToast(
-      `${selectedTheme === "dark" ? "Dark" : "Light"} theme selected.`,
-      "success"
-    );
+    setThemeChoice(selectedTheme);
   };
 
   const togglePasswordVisibility = (field) => {
@@ -199,6 +266,7 @@ function Settings() {
     { id: "profile", label: "Profile", icon: UserRound },
     { id: "appearance", label: "Appearance", icon: Palette },
     { id: "security", label: "Security", icon: ShieldCheck },
+    { id: "data", label: "Your data", icon: Database },
   ];
 
   return (
@@ -437,6 +505,36 @@ function Settings() {
 
               </div>
 
+              <div className="settings-option-row">
+                <button
+                  type="button"
+                  className={theme === "system" ? "selected" : ""}
+                  onClick={() => handleThemeChange("system")}
+                >
+                  Match my device
+                </button>
+              </div>
+
+              <div className="settings-subsection">
+                <h3>Text size</h3>
+                <div className="settings-option-row">
+                  {[["small", "Small"], ["default", "Default"], ["large", "Large"]].map(([value, label]) => (
+                    <button
+                      key={value}
+                      type="button"
+                      className={textSize === value ? "selected" : ""}
+                      aria-pressed={textSize === value}
+                      onClick={() => {
+                        setSize(value);
+                        setTextSize(value);
+                      }}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               <div className="settings-info-box">
                 <AlertCircle size={18} />
 
@@ -549,11 +647,70 @@ function Settings() {
                 </button>
 
               </form>
+
+              <div className="settings-subsection">
+                <h3>Signed-in sessions</h3>
+                <p>
+                  {sessionCount === null
+                    ? "Sign out everywhere if you used a shared or lost device."
+                    : `${sessionCount} active ${sessionCount === 1 ? "session" : "sessions"}, including this one.`}
+                </p>
+                <button
+                  type="button"
+                  className="settings-action danger"
+                  onClick={() => setConfirmLogoutAll(true)}
+                >
+                  <LogOut size={16} />
+                  Sign out of all devices
+                </button>
+              </div>
+            </section>
+          )}
+
+          {/* DATA EXPORT */}
+          {activeSection === "data" && (
+            <section className="settings-panel">
+
+              <div className="settings-panel-heading">
+                <div className="settings-heading-icon">
+                  <Database size={21} />
+                </div>
+
+                <div>
+                  <h2>Your data</h2>
+                  <p>Download a copy of what you've saved in TrackFlow.</p>
+                </div>
+              </div>
+
+              <div className="settings-option-row">
+                {[["all", "Everything (JSON)"], ["tasks", "Tasks (CSV)"], ["daily-logs", "Daily logs (CSV)"]].map(([kind, label]) => (
+                  <button
+                    key={kind}
+                    type="button"
+                    disabled={exporting}
+                    onClick={() => handleExport(kind)}
+                  >
+                    <Download size={16} />
+                    {label}
+                  </button>
+                ))}
+              </div>
+
             </section>
           )}
 
         </main>
       </div>
+
+      <ConfirmDialog
+        isOpen={confirmLogoutAll}
+        title="Sign out of all devices?"
+        message="You will need to log in again here and on every other device."
+        confirmText="Sign out everywhere"
+        onCancel={() => setConfirmLogoutAll(false)}
+        onConfirm={handleLogoutAll}
+        loading={loggingOut}
+      />
     </div>
   );
 }

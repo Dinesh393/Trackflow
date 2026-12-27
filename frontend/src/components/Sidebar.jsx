@@ -133,10 +133,6 @@ function Sidebar({
 
             <div className="sidebar-bottom">
 
-                <div className="sidebar-section-label">
-                    PREFERENCES
-                </div>
-
                 <NavLink
                     to="/dashboard/settings"
                     onClick={handleNavigation}

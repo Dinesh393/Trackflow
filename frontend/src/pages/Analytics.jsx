@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useState } from "react";
 
 import {
@@ -20,6 +21,7 @@ import {
 
 import { apiRequest } from "../api/api";
 
+import AnalyticsHighlights from "../components/AnalyticsHighlights";
 import "./Analytics.css";
 
 
@@ -479,6 +481,13 @@ function Analytics() {
 
 
             {/* PERFORMANCE */}
+
+            <AnalyticsHighlights
+                deadlines={deadlines}
+                activeTasks={activeTasks}
+                refreshKey={analytics?.generatedAt}
+            />
+
 
             <section className="analytics-main-grid">
 

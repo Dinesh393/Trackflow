@@ -117,6 +117,8 @@ function formatDate(value) {
 
 function getAvailableMonths(startDate) {
     const start = parseLocalDate(startDate);
+    // Logs can be back-dated 15 days before the start date.
+    start?.setDate(start.getDate() - 15);
     const today = getToday();
 
     if (!start || start > today) return [];
@@ -157,6 +159,14 @@ function Reports() {
     const [reportPrompt, setReportPrompt] = useState(
         DEFAULT_PROMPTS.DAILY_LOG
     );
+
+    // PDF look chosen with the controls; overrides anything in the instructions.
+    const [useColors, setUseColors] = useState(false);
+    const [colors, setColors] = useState({ header: "#1f4e3c", row: "#ffffff", stripe: "#eef4ef" });
+    const [striped, setStriped] = useState(false);
+    const [orientation, setOrientation] = useState("");
+    const [fontFamily, setFontFamily] = useState("");
+    const [pageNumbers, setPageNumbers] = useState(false);
 
     const [generatingPDF, setGeneratingPDF] = useState(false);
     const [exportingExcel, setExportingExcel] = useState(false);
@@ -598,6 +608,16 @@ function Reports() {
         const payload = {
             reportType,
             prompt: reportPrompt.trim(),
+                style: {
+                    ...(useColors ? {
+                        tableHeaderColor: colors.header,
+                        rowColor: colors.row,
+                        alternateRowColor: striped ? colors.stripe : null,
+                    } : {}),
+                    orientation: orientation || null,
+                    fontFamily: fontFamily || null,
+                    showPageNumbers: pageNumbers || null,
+                },
         };
 
         let label = "";
@@ -990,6 +1010,76 @@ function Reports() {
                             <RotateCcw size={12} />
                             Reset instructions
                         </button>
+                    </div>
+
+                    <div
+                        className="reports-style"
+                        onChange={clearGeneratedPDF}
+                    >
+                        <strong>PDF style</strong>
+
+                        <label>
+                            <input type="checkbox" checked={useColors}
+                                onChange={(event) => setUseColors(event.target.checked)} />
+                            Pick table colors
+                        </label>
+
+                        {useColors && (
+                            <>
+                                <label>
+                                    Header
+                                    <input type="color" value={colors.header}
+                                        onChange={(event) => setColors({ ...colors, header: event.target.value })} />
+                                </label>
+                                <label>
+                                    Rows
+                                    <input type="color" value={colors.row}
+                                        onChange={(event) => setColors({ ...colors, row: event.target.value })} />
+                                </label>
+                                <label>
+                                    <input type="checkbox" checked={striped}
+                                        onChange={(event) => setStriped(event.target.checked)} />
+                                    Striped
+                                </label>
+                                {striped && (
+                                    <label>
+                                        Second row color
+                                        <input type="color" value={colors.stripe}
+                                            onChange={(event) => setColors({ ...colors, stripe: event.target.value })} />
+                                    </label>
+                                )}
+                            </>
+                        )}
+
+                        <label>
+                            Page
+                            <select value={orientation} onChange={(event) => setOrientation(event.target.value)}>
+                                <option value="">Auto</option>
+                                <option value="PORTRAIT">Portrait</option>
+                                <option value="LANDSCAPE">Landscape</option>
+                            </select>
+                        </label>
+
+                        <label>
+                            Font
+                            <select value={fontFamily} onChange={(event) => setFontFamily(event.target.value)}>
+                                <option value="">From instructions</option>
+                                <option value="HELVETICA">Helvetica</option>
+                                <option value="TIMES">Times</option>
+                                <option value="COURIER">Courier</option>
+                            </select>
+                        </label>
+
+                        <label>
+                            <input type="checkbox" checked={pageNumbers}
+                                onChange={(event) => setPageNumbers(event.target.checked)} />
+                            Page numbers
+                        </label>
+
+                        <p>
+                            You can also describe the look in your instructions, for example
+                            "plain white rows with a red header" or "highlight completed tasks in green".
+                        </p>
                     </div>
 
                     <div className="reports-ai-suggestions">

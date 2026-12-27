@@ -1464,3 +1464,55 @@
     }
 }
 
+
+/* =========================================
+   PDF STYLE CONTROLS
+========================================= */
+
+.reports-style {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+    margin-top: 14px;
+    padding: 14px;
+    border: 1px solid var(--line, #e2e9df);
+    border-radius: 10px;
+    color: var(--ink, #193b2b);
+    font-size: 13px;
+}
+
+.reports-style strong { width: 100%; }
+
+.reports-style label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.reports-style input[type="color"] {
+    width: 36px;
+    height: 28px;
+    min-height: 0;
+    padding: 2px;
+    border: 1px solid var(--line, #e2e9df);
+    border-radius: 6px;
+    background: none;
+    cursor: pointer;
+}
+
+.reports-style select {
+    padding: 6px 8px;
+    border: 1px solid var(--line, #e2e9df);
+    border-radius: 6px;
+    background: var(--surface, #fff);
+    color: inherit;
+    font: inherit;
+}
+
+.reports-style p {
+    width: 100%;
+    margin: 0;
+    color: var(--muted, #758579);
+    font-size: 12px;
+}

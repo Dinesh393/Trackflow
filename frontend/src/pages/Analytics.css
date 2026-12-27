@@ -1426,3 +1426,97 @@
     }
 
 }
+
+/* =========================================
+   HABIT AND FOCUS CARDS
+========================================= */
+
+.analytics-highlights {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.analytics-highlight-card {
+    padding: 20px;
+    border: 1px solid var(--line, #e2e9df);
+    border-radius: 12px;
+    background: var(--surface, #fff);
+}
+
+.analytics-highlight-card h2 {
+    margin: 4px 0 14px;
+    color: var(--ink, #193b2b);
+}
+
+.analytics-habit-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.analytics-habit-stats div {
+    display: flex;
+    flex-direction: column;
+}
+
+.analytics-habit-stats strong {
+    color: var(--ink, #193b2b);
+    font-size: 22px;
+}
+
+.analytics-habit-stats span,
+.analytics-highlight-note {
+    color: var(--muted, #758579);
+    font-size: 12px;
+}
+
+.analytics-highlight-note {
+    margin: 10px 0 0;
+}
+
+.analytics-heatmap {
+    display: grid;
+    grid-template-columns: repeat(15, 1fr);
+    gap: 5px;
+}
+
+.analytics-heatmap i {
+    aspect-ratio: 1;
+    border-radius: 4px;
+    background: var(--surface2, #edf0ec);
+}
+
+.analytics-heatmap i.level-1 { background: rgba(39, 122, 75, 0.4); }
+.analytics-heatmap i.level-2 { background: rgba(39, 122, 75, 0.7); }
+.analytics-heatmap i.level-3 { background: #277a4b; }
+
+.analytics-attention {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.analytics-attention li {
+    border-left: 3px solid #62a979;
+    padding: 6px 10px;
+}
+
+.analytics-attention li.warn { border-left-color: #d4a84b; }
+.analytics-attention li.alert { border-left-color: #d9534f; }
+
+.analytics-attention a {
+    color: var(--ink, #193b2b);
+    text-decoration: none;
+}
+
+.analytics-attention a:hover { text-decoration: underline; }
+
+@media (max-width: 900px) {
+    .analytics-highlights { grid-template-columns: 1fr; }
+}

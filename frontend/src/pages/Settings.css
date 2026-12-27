@@ -459,3 +459,39 @@
     width: 100%;
   }
 }
+.settings-option-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 18px 0;
+}
+
+.settings-option-row button,
+.settings-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 8px 16px;
+    border: 1px solid var(--line, #e2e9df);
+    border-radius: 8px;
+    background: var(--surface, #fff);
+    color: var(--ink, #193b2b);
+    font: inherit;
+    cursor: pointer;
+}
+
+.settings-option-row button.selected {
+    border-color: var(--accent, #207a4e);
+    background: var(--accent-soft, #edf4e9);
+    font-weight: 700;
+}
+
+.settings-action.danger { color: #c0392b; }
+.settings-action:disabled { opacity: 0.6; cursor: wait; }
+
+.settings-subsection {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line, #e2e9df);
+}
