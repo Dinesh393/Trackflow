@@ -59,3 +59,9 @@ form::-webkit-scrollbar, form *::-webkit-scrollbar, textarea::-webkit-scrollbar 
 html { background: var(--bg); }
 html:has(.dashboard-layout), html:has(.dashboard-layout) body { background: #f7f8f5; }
 html[data-theme="dark"]:has(.dashboard-layout), html[data-theme="dark"]:has(.dashboard-layout) body { background: #1c1f16; }
+
+/* ---------- Search bars: no green border or inner ring on focus ---------- */
+html .dashboard-layout [class$="-search"]:focus-within { border-color: var(--line); box-shadow: none; outline: none; }
+html .dashboard-layout [class$="-search"] input,
+html .dashboard-layout [class$="-search"] input:focus,
+html .dashboard-layout [class$="-search"] input:focus-visible { border: 0; outline: none; box-shadow: none; }
