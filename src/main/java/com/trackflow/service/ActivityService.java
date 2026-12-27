@@ -190,16 +190,13 @@ public class ActivityService {
 
         updateActivityFields(activity, request);
 
-        // An unassigned log may be moved into a workspace. A log that already
-        // belongs to one is never moved, so workspaces cannot get mixed.
+        // Daily Logs and workspace logs are independent, so a log never
+        // moves between them.
         Integer target = request.getWorkspaceId();
-        if (target != null) {
-            if (activity.getWorkspace() == null) {
-                activity.setWorkspace(getDailyWorkspace(target, user));
-            } else if (activity.getWorkspace().getWorkspaceId() != target) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                        "This log belongs to another workspace.");
-            }
+        if (target != null && (activity.getWorkspace() == null
+                || activity.getWorkspace().getWorkspaceId() != target)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "A log cannot be moved to another workspace.");
         }
 
         Activity updatedActivity = activityDAO.saveActivity(activity);

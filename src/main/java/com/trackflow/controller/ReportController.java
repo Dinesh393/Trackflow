@@ -200,6 +200,20 @@ public class ReportController {
     }
 
     // ==========================================
+    // ERRORS
+    // ==========================================
+
+    // Show the user why a report was rejected instead of a generic 500.
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<java.util.Map<String, String>> handleBadReportRequest(
+            IllegalArgumentException exception) {
+
+        return ResponseEntity.badRequest()
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(java.util.Map.of("error", exception.getMessage()));
+    }
+
+    // ==========================================
     // MONTH VALIDATION
     // ==========================================
 

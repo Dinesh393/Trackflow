@@ -67,7 +67,7 @@ public class ReportDataService {
         reportData.setMonth(month.toString());
 
         reportData.setActivities(
-                getActivitiesForMonth(user.getUserId(), month)
+                requireActivities(user.getUserId(), month)
         );
 
         return reportData;
@@ -86,7 +86,7 @@ public class ReportDataService {
         reportData.setMonth(month.toString());
 
         reportData.setActivities(
-                getActivitiesForMonth(user.getUserId(), month)
+                requireActivities(user.getUserId(), month)
         );
 
         return reportData;
@@ -184,8 +184,25 @@ public class ReportDataService {
                         endDate
                 )
                 .stream()
+                // Only Daily Logs page entries. Workspace logs belong to
+                // the Monthly Workspace Report alone.
+                .filter(activity -> activity.getWorkspace() == null)
                 .map(this::convertActivity)
                 .toList();
+    }
+
+    private List<ReportActivityData> requireActivities(
+            int userId,
+            YearMonth month) {
+
+        List<ReportActivityData> activities =
+                getActivitiesForMonth(userId, month);
+
+        if (activities.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "No daily logs for this month.");
+        }
+        return activities;
     }
 
     // MONTH VALIDATION

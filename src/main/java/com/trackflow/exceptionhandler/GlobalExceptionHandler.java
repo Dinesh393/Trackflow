@@ -7,6 +7,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
@@ -126,6 +127,7 @@ public class GlobalExceptionHandler {
             ResponseStatusException ex) {
 
         return ResponseEntity.status(ex.getStatusCode())
+                .contentType(MediaType.APPLICATION_JSON)
                 .body(Map.of(
                         "error",
                         ex.getReason() != null ? ex.getReason() : "Request failed"
@@ -144,6 +146,7 @@ public class GlobalExceptionHandler {
         log.error("Unhandled exception", ex);
 
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .contentType(MediaType.APPLICATION_JSON)
                 .body(Map.of(
                         "error",
                         "An unexpected error occurred. Please try again later."
