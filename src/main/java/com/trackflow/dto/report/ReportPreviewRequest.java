@@ -1,6 +1,7 @@
 
 package com.trackflow.dto.report;
 
+import java.util.List;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -16,7 +17,7 @@ public class ReportPreviewRequest {
 
     private Integer taskId;
 
-    @NotBlank(message = "Report instructions are required.")
+    
     @Size(max = 10000, message = "Instructions cannot exceed 2000 characters.")
     private String prompt;
 
@@ -72,5 +73,15 @@ public class ReportPreviewRequest {
 
     public void setPrompt(String prompt) {
         this.prompt = prompt;
+    }
+
+    private List<Integer> workspaceIds;
+
+    public List<Integer> getWorkspaceIds() {
+        return workspaceIds;
+    }
+
+    public void setWorkspaceIds(List<Integer> workspaceIds) {
+        this.workspaceIds = workspaceIds;
     }
 }

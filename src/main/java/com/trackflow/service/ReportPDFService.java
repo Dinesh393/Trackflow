@@ -222,7 +222,7 @@ public class ReportPDFService {
         table.setSpacingAfter(14);
         table.setHeaderRows(1);
         table.setSplitRows(true);
-        table.setSplitLate(false);
+        table.setSplitLate(block.isKeepRows());
         table.setWidths(widths(block.getColumnWidths(), columns.size()));
 
         Color headerFill = color(style.getTableHeaderColor(), HEADER_FILL);

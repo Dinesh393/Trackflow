@@ -1,5 +1,8 @@
 package com.trackflow.service;
 
+import com.trackflow.dao.WorkspaceDAO;
+import com.trackflow.entity.Workspace;
+import com.trackflow.entity.WorkspaceMode;
 import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -31,7 +34,10 @@ public class ActivityService {
     @Value("${trackflow.timezone:Asia/Kolkata}")
     private String defaultTimeZone;
 
-    public ActivityService(ActivityDAO activityDAO) {
+    private final WorkspaceDAO workspaceDAO;
+
+    public ActivityService(ActivityDAO activityDAO, WorkspaceDAO workspaceDAO) {
+        this.workspaceDAO = workspaceDAO;
         this.activityDAO = activityDAO;
     }
 
@@ -54,7 +60,7 @@ public class ActivityService {
     // Convert Entity to Response DTO
     private ActivityResponse convertToResponse(Activity activity) {
 
-        return new ActivityResponse(
+        ActivityResponse response = new ActivityResponse(
                 activity.getActivityId(),
                 activity.getTitle(),
                 activity.getDescription(),
@@ -63,6 +69,12 @@ public class ActivityService {
                 activity.getCreatedAt(),
                 activity.getUpdatedAt()
         );
+        Workspace workspace = activity.getWorkspace();
+        if (workspace != null) {
+            response.setWorkspace(
+                    workspace.getWorkspaceId(), workspace.getWorkspaceName());
+        }
+        return response;
     }
 
     // Apply request data to Activity
@@ -117,8 +129,11 @@ public class ActivityService {
         Activity activity = new Activity();
 
         updateActivityFields(activity, request);
-
         activity.setUser(user);
+        if (request.getWorkspaceId() != null) {
+            activity.setWorkspace(
+                    getDailyWorkspace(request.getWorkspaceId(), user));
+        }
 
         Activity savedActivity = activityDAO.saveActivity(activity);
 
@@ -175,6 +190,18 @@ public class ActivityService {
 
         updateActivityFields(activity, request);
 
+        // An unassigned log may be moved into a workspace. A log that already
+        // belongs to one is never moved, so workspaces cannot get mixed.
+        Integer target = request.getWorkspaceId();
+        if (target != null) {
+            if (activity.getWorkspace() == null) {
+                activity.setWorkspace(getDailyWorkspace(target, user));
+            } else if (activity.getWorkspace().getWorkspaceId() != target) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "This log belongs to another workspace.");
+            }
+        }
+
         Activity updatedActivity = activityDAO.saveActivity(activity);
 
         return convertToResponse(updatedActivity);
@@ -193,5 +220,29 @@ public class ActivityService {
                         new IllegalArgumentException("Activity not found"));
 
         activityDAO.deleteActivity(activity);
+    }
+
+    // Daily Logs of one Daily Operations workspace owned by the user
+    @Transactional(readOnly = true)
+    public List<ActivityResponse> getWorkspaceActivities(Integer workspaceId) {
+        User user = getAuthenticatedUser();
+        getDailyWorkspace(workspaceId, user);
+        return activityDAO
+                .getActivitiesByWorkspace(user.getUserId(), workspaceId)
+                .stream()
+                .map(this::convertToResponse)
+                .toList();
+    }
+
+    private Workspace getDailyWorkspace(Integer workspaceId, User user) {
+        Workspace workspace = workspaceDAO
+                .getWorkspaceByIdAndUserId(workspaceId, user.getUserId())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Workspace not found"));
+        if (workspace.getMode() != WorkspaceMode.DAILY_OPERATIONS) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Daily logs need a Daily Operations workspace.");
+        }
+        return workspace;
     }
 }

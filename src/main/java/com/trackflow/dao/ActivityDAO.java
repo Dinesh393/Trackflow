@@ -55,4 +55,17 @@ public class ActivityDAO {
                         endDate
                 );
     }
+
+    public List<Activity> getActivitiesByWorkspace(int userId, int workspaceId) {
+        return activityRepository
+                .findByUser_UserIdAndWorkspace_WorkspaceIdOrderByActivityDateDesc(
+                        userId, workspaceId);
+    }
+
+    public List<Activity> getWorkspaceActivitiesBetween(
+            int userId, int workspaceId, LocalDate startDate, LocalDate endDate) {
+        return activityRepository
+                .findByUser_UserIdAndWorkspace_WorkspaceIdAndActivityDateBetweenOrderByActivityDateAscActivityIdAsc(
+                        userId, workspaceId, startDate, endDate);
+    }
 }

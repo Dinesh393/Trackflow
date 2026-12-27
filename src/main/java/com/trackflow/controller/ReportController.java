@@ -1,6 +1,9 @@
 
 package com.trackflow.controller;
 
+import com.trackflow.service.MonthlyWorkspaceReportService;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import java.io.IOException;
 import java.time.YearMonth;
 
@@ -29,11 +32,15 @@ public class ReportController {
     private final ReportPDFService reportPDFService;
     private final DailyLogExcelService dailyLogExcelService;
 
+    private final MonthlyWorkspaceReportService monthlyReportService;
+
     public ReportController(
             ReportDataService reportDataService,
             ReportAIService reportAIService,
             ReportPDFService reportPDFService,
-            DailyLogExcelService dailyLogExcelService) {
+            DailyLogExcelService dailyLogExcelService,
+            MonthlyWorkspaceReportService monthlyReportService) {
+        this.monthlyReportService = monthlyReportService;
 
         this.reportDataService = reportDataService;
         this.reportAIService = reportAIService;
@@ -53,14 +60,27 @@ public class ReportController {
     public ResponseEntity<byte[]> previewReport(
             @Valid @RequestBody ReportPreviewRequest request) {
 
-        ReportSourceData sourceData = getReportSourceData(request);
+        GeneratedReport generatedReport;
 
-        GeneratedReport generatedReport =
-                reportAIService.generateReport(
-                        request.getReportType(),
-                        request.getPrompt(),
-                        sourceData
-                );
+        if (request.getReportType() == ReportType.MONTHLY_WORKSPACE_REPORT) {
+            YearMonth month = parseMonth(request.getMonth());
+            generatedReport = monthlyReportService.build(
+                    month,
+                    reportDataService.getMonthlyWorkspaceData(
+                            month, request.getWorkspaceIds()),
+                    request.getPrompt());
+        } else {
+            if (request.getPrompt() == null || request.getPrompt().isBlank()) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST, "Report instructions are required.");
+            }
+            generatedReport = reportAIService.generateReport(
+                    request.getReportType(),
+                    request.getPrompt(),
+                    getReportSourceData(request));
+        }
+
+
 
         byte[] pdf = reportPDFService.generatePDF(
                 generatedReport, request.getStyle());
@@ -160,6 +180,9 @@ public class ReportController {
                         request.getProjectId()
                 );
             }
+
+            case MONTHLY_WORKSPACE_REPORT -> throw new IllegalStateException(
+                    "Monthly reports are built separately.");
 
             case TASK -> {
 

@@ -1,5 +1,6 @@
 package com.trackflow.dto;
 
+import com.trackflow.entity.WorkspaceMode;
 import java.time.LocalDateTime;
 
 public class WorkspaceResponse {
@@ -73,5 +74,15 @@ public class WorkspaceResponse {
 
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    private WorkspaceMode mode;
+
+    public WorkspaceMode getMode() {
+        return mode;
+    }
+
+    public void setMode(WorkspaceMode mode) {
+        this.mode = mode;
     }
 }

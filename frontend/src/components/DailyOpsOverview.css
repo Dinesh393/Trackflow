@@ -1,6 +1,0 @@
-.ops-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:28px}
-.ops-stats article{padding:18px;border:1px solid var(--line,#cfdccf);border-radius:12px}
-.ops-stats strong{display:block;font-size:28px}
-.ops-overview ul{list-style:none;padding:0}
-.ops-overview li{display:flex;gap:16px;padding:12px 0;border-top:1px solid var(--line,#cfdccf)}
-.ops-overview li span{min-width:64px;font-weight:600}

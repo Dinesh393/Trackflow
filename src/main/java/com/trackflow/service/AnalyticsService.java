@@ -1,6 +1,7 @@
 
 package com.trackflow.service;
 
+import com.trackflow.entity.WorkspaceMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -219,7 +220,9 @@ public class AnalyticsService {
         );
 
         response.setWorkspaceInsights(
-                buildWorkspaceInsights(workspaces, projects, tasksByProject)
+                buildWorkspaceInsights(workspaces.stream()
+                        .filter(w -> w.getMode() == WorkspaceMode.PROJECT_MANAGEMENT)
+                        .toList(), projects, tasksByProject)
         );
 
         return response;

@@ -6,6 +6,7 @@ public enum ReportType {
     DAILY_LOG,
     PROJECT,
     TASK,
-    WORKFLOW
+    WORKFLOW,
+    MONTHLY_WORKSPACE_REPORT
 
 }

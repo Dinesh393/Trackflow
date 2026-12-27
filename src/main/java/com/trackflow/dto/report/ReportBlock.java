@@ -90,4 +90,15 @@ public class ReportBlock {
     public void setStyle(ReportStyle style) {
         this.style = style;
     }
+
+    // Move a whole table row to the next page instead of splitting it.
+    private boolean keepRows;
+
+    public boolean isKeepRows() {
+        return keepRows;
+    }
+
+    public void setKeepRows(boolean keepRows) {
+        this.keepRows = keepRows;
+    }
 }

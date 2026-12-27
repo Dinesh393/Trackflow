@@ -24,4 +24,14 @@ public interface ActivityRepository extends JpaRepository<Activity, Integer> {
     );
     
     
+
+    List<Activity> findByUser_UserIdAndWorkspace_WorkspaceIdOrderByActivityDateDesc(
+            int userId,
+            int workspaceId);
+
+    List<Activity> findByUser_UserIdAndWorkspace_WorkspaceIdAndActivityDateBetweenOrderByActivityDateAscActivityIdAsc(
+            int userId,
+            int workspaceId,
+            LocalDate startDate,
+            LocalDate endDate);
 }

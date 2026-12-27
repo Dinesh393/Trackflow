@@ -63,4 +63,14 @@ public class ActivityRequest {
     public void setTimeZone(String timeZone) {
         this.timeZone = timeZone;
     }
+
+    private Integer workspaceId;
+
+    public Integer getWorkspaceId() {
+        return workspaceId;
+    }
+
+    public void setWorkspaceId(Integer workspaceId) {
+        this.workspaceId = workspaceId;
+    }
 }

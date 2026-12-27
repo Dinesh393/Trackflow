@@ -1,6 +1,12 @@
 
 package com.trackflow.service;
 
+import com.trackflow.dao.WorkspaceDAO;
+import com.trackflow.entity.Workspace;
+import com.trackflow.entity.WorkspaceMode;
+import java.util.ArrayList;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
@@ -30,10 +36,18 @@ public class ReportDataService {
     private final ProjectDAO projectDAO;
     private final TaskDAO taskDAO;
 
+    private final WorkspaceDAO workspaceDAO;
+
+    /** The logs of one workspace for the chosen month, oldest first. */
+    public record WorkspaceLogs(String workspaceName, List<ReportActivityData> logs) {
+    }
+
     public ReportDataService(
             ActivityDAO activityDAO,
             ProjectDAO projectDAO,
-            TaskDAO taskDAO) {
+            TaskDAO taskDAO,
+            WorkspaceDAO workspaceDAO) {
+        this.workspaceDAO = workspaceDAO;
 
         this.activityDAO = activityDAO;
         this.projectDAO = projectDAO;
@@ -265,5 +279,43 @@ public class ReportDataService {
                 task.getStartDate(),
                 task.getDueDate()
         );
+    }
+
+    public List<WorkspaceLogs> getMonthlyWorkspaceData(
+            YearMonth month, List<Integer> workspaceIds) {
+        User user = getAuthenticatedUser();
+        validateMonth(month, user);
+
+        if (workspaceIds == null || workspaceIds.isEmpty()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Select at least one workspace.");
+        }
+
+        List<WorkspaceLogs> result = new ArrayList<>();
+        for (Integer id : workspaceIds.stream().distinct().toList()) {
+            // Ownership and type are checked for every selected workspace
+            Workspace workspace = workspaceDAO
+                    .getWorkspaceByIdAndUserId(id, user.getUserId())
+                    .orElseThrow(() -> new ResponseStatusException(
+                            HttpStatus.NOT_FOUND, "Workspace not found"));
+            if (workspace.getMode() != WorkspaceMode.DAILY_OPERATIONS) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "Only Daily Operations workspaces can be included.");
+            }
+            result.add(new WorkspaceLogs(
+                    workspace.getWorkspaceName(),
+                    activityDAO.getWorkspaceActivitiesBetween(
+                                    user.getUserId(), id,
+                                    month.atDay(1), month.atEndOfMonth())
+                            .stream()
+                            .map(this::convertActivity)
+                            .toList()));
+        }
+
+        if (result.stream().allMatch(item -> item.logs().isEmpty())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "No daily logs in the selected workspaces for this month.");
+        }
+        return result;
     }
 }

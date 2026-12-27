@@ -1,5 +1,7 @@
 package com.trackflow.entity;
 
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -98,5 +100,18 @@ public class Workspace {
 
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
+    }
+
+    // Nullable so existing rows stay valid. No value means Project Management.
+    @Enumerated(EnumType.STRING)
+    @Column(name = "workspace_mode", columnDefinition = "varchar(30)")
+    private WorkspaceMode mode;
+
+    public WorkspaceMode getMode() {
+        return mode != null ? mode : WorkspaceMode.PROJECT_MANAGEMENT;
+    }
+
+    public void setMode(WorkspaceMode mode) {
+        this.mode = mode;
     }
 }

@@ -98,4 +98,17 @@ public class Activity {
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
     }
+
+    // Null for logs created outside a workspace (including all older logs).
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "workspace_id")
+    private Workspace workspace;
+
+    public Workspace getWorkspace() {
+        return workspace;
+    }
+
+    public void setWorkspace(Workspace workspace) {
+        this.workspace = workspace;
+    }
 }

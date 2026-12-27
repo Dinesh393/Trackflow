@@ -1,5 +1,9 @@
 package com.trackflow.service;
 
+import com.trackflow.entity.WorkspaceMode;
+import com.trackflow.dao.ActivityDAO;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
 
 import org.springframework.security.core.Authentication;
@@ -24,10 +28,14 @@ public class WorkspaceService {
     private final UserDAO userDAO;
     private final ProjectDAO projectDAO;
 
+    private final ActivityDAO activityDAO;
+
     public WorkspaceService(
             WorkspaceDAO workspaceDAO,
             UserDAO userDAO,
-            ProjectDAO projectDAO) {
+            ProjectDAO projectDAO,
+            ActivityDAO activityDAO) {
+        this.activityDAO = activityDAO;
 
         this.workspaceDAO = workspaceDAO;
         this.userDAO = userDAO;
@@ -53,7 +61,7 @@ public class WorkspaceService {
     // Convert Entity to Response DTO
     private WorkspaceResponse convertToResponse(Workspace workspace) {
 
-        return new WorkspaceResponse(
+        WorkspaceResponse response = new WorkspaceResponse(
                 workspace.getWorkspaceId(),
                 workspace.getWorkspaceName(),
                 workspace.getDescription(),
@@ -61,6 +69,8 @@ public class WorkspaceService {
                 workspace.getCreatedAt(),
                 workspace.getUpdatedAt()
         );
+        response.setMode(workspace.getMode());
+        return response;
     }
 
     // Create Workspace
@@ -68,7 +78,13 @@ public class WorkspaceService {
 
         User user = getAuthenticatedUser();
 
+        if (request.getMode() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Choose Daily Operations or Project Management.");
+        }
+
         Workspace workspace = new Workspace();
+        workspace.setMode(request.getMode());
 
         workspace.setWorkspaceName(request.getWorkspaceName());
         workspace.setDescription(request.getDescription());
@@ -117,6 +133,11 @@ public class WorkspaceService {
                 .orElseThrow(() ->
                         new IllegalArgumentException("Workspace not found"));
 
+        if (request.getMode() != null && request.getMode() != workspace.getMode()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "The workspace type cannot be changed after creation.");
+        }
+
         workspace.setWorkspaceName(request.getWorkspaceName());
         workspace.setDescription(request.getDescription());
         workspace.setWorkspaceType(request.getWorkspaceType());
@@ -148,6 +169,10 @@ public class WorkspaceService {
 
             projectDAO.saveProject(project);
         }
+
+        // Keep the daily logs: they go back to the unassigned list
+        activityDAO.getActivitiesByWorkspace(user.getUserId(), workspaceId)
+                .forEach(activity -> activity.setWorkspace(null));
 
         // Delete workspace after detaching its projects
         workspaceDAO.deleteWorkspace(workspace);

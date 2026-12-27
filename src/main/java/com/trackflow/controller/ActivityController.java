@@ -1,5 +1,6 @@
 package com.trackflow.controller;
 
+import org.springframework.web.bind.annotation.RequestParam;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -41,10 +42,12 @@ public class ActivityController {
 
     // Get all Daily Logs
     @GetMapping
-    public ResponseEntity<List<ActivityResponse>> getAllActivities() {
+    public ResponseEntity<List<ActivityResponse>> getAllActivities(
+            @RequestParam(required = false) Integer workspaceId) {
 
-        List<ActivityResponse> activities =
-                activityService.getAllActivities();
+        List<ActivityResponse> activities = workspaceId == null
+                ? activityService.getAllActivities()
+                : activityService.getWorkspaceActivities(workspaceId);
 
         return ResponseEntity.ok(activities);
     }

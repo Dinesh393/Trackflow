@@ -1,5 +1,6 @@
 package com.trackflow.dto;
 
+import com.trackflow.entity.WorkspaceMode;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
@@ -41,5 +42,15 @@ public class WorkspaceRequest {
 
     public void setWorkspaceType(String workspaceType) {
         this.workspaceType = workspaceType;
+    }
+
+    private WorkspaceMode mode;
+
+    public WorkspaceMode getMode() {
+        return mode;
+    }
+
+    public void setMode(WorkspaceMode mode) {
+        this.mode = mode;
     }
 }

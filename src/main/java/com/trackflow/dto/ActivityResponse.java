@@ -64,4 +64,20 @@ public class ActivityResponse {
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
     }
+
+    private Integer workspaceId;
+    private String workspaceName;
+
+    public Integer getWorkspaceId() {
+        return workspaceId;
+    }
+
+    public String getWorkspaceName() {
+        return workspaceName;
+    }
+
+    public void setWorkspace(Integer workspaceId, String workspaceName) {
+        this.workspaceId = workspaceId;
+        this.workspaceName = workspaceName;
+    }
 }

@@ -1,5 +1,8 @@
 package com.trackflow.service;
 
+import com.trackflow.entity.WorkspaceMode;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
 
 import org.springframework.security.core.Authentication;
@@ -51,10 +54,15 @@ public class ProjectService {
 
         User user = getAuthenticatedUser();
 
-        return workspaceDAO
+        Workspace found = workspaceDAO
                 .getWorkspaceByIdAndUserId(workspaceId, user.getUserId())
                 .orElseThrow(() ->
                         new IllegalArgumentException("Workspace not found"));
+        if (found.getMode() == WorkspaceMode.DAILY_OPERATIONS) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Projects are not available in a Daily Operations workspace.");
+        }
+        return found;
     }
 
     // Convert Project entity to response DTO
