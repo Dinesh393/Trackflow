@@ -893,8 +893,8 @@ function LandingPage({
             <div className="footer-col footer-contact">
               <b>Get in touch</b>
 
-              <a href="mailto:hello@trackflow.app">
-                hello@trackflow.app
+              <a href="mailto:hellotrackflow@gmail.com">
+                hellotrackflow@gmail.com
               </a>
 
               <span>
@@ -904,7 +904,7 @@ function LandingPage({
 
               <a
                 className="footer-contact-link"
-                href="mailto:hello@trackflow.app"
+                href="mailto:hellotrackflow@gmail.com"
               >
                 Send us a message <ArrowUpRight size={14} />
               </a>
