@@ -453,11 +453,6 @@
     background: #fbefe5;
 }
 
-.analytics-priority-badge.urgent {
-    color: #bd5f55;
-    background: #faecea;
-}
-
 .analytics-priority-track {
     height: 8px;
     overflow: hidden;
@@ -482,10 +477,6 @@
 
 .analytics-priority-fill.high {
     background: #d99a64;
-}
-
-.analytics-priority-fill.urgent {
-    background: #d97765;
 }
 
 .analytics-priority-percentage {

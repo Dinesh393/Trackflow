@@ -55,14 +55,26 @@ import {
 
 import "./pages/dashboard.css";
 
+import {
+  API_BASE_URL,
+  SESSION_HINT_KEY,
+  hasSessionHint,
+  refreshAccessToken,
+  startSession,
+  clearSession,
+  logoutSession
+} from "./api/api";
 
-// ==========================================
-// API CONFIGURATION
-// ==========================================
 
-const API_BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:8080"
-).replace(/\/+$/, "");
+// Pages that never need to wait for the session to be restored.
+const PUBLIC_PATHS = [
+  "/terms",
+  "/privacy",
+  "/forgot-password",
+  "/reset-password",
+  "/verify-email"
+];
+
 
 
 // ==========================================
@@ -123,55 +135,85 @@ function AppContent() {
   }, []);
 
 
-  // Restore a persistent session from the HttpOnly refresh cookie on every app load.
+  // "checking" while the session is restored, "offline" if the server cannot be reached.
+  const [authStatus, setAuthStatus] = useState(() =>
+    !sessionStorage.getItem("token") &&
+    (hasSessionHint() || window.location.pathname.startsWith("/dashboard"))
+      ? "checking"
+      : "ready"
+  );
+
+  const [restoreAttempt, setRestoreAttempt] = useState(0);
+
+
+  // Keep React state in step with the session, including changes from other tabs.
   useEffect(() => {
-    let active = true;
-
-    const restoreSession = async () => {
-      try {
-        const response = await fetch(`${API_BASE_URL}/api/auth/refresh`, {
-          method: "POST",
-          credentials: "include",
-          headers: { "Content-Type": "application/json" }
-        });
-        const data = await response.json().catch(() => null);
-        if (!response.ok || !data?.token || !data?.user) throw new Error("No active persistent session");
-        if (!active) return;
-        sessionStorage.setItem("token", data.token);
-        sessionStorage.setItem("user", JSON.stringify(data.user));
-        setCurrentUser(data.user);
-        setSignedIn(true);
-      } catch {
-        if (!active) return;
-        sessionStorage.removeItem("token");
-        sessionStorage.removeItem("user");
-        setCurrentUser(null);
-        setSignedIn(false);
-      }
-    };
-
-    const handleRefreshed = (event) => {
-      if (!active || !event.detail) return;
-      sessionStorage.setItem("user", JSON.stringify(event.detail));
-      setCurrentUser(event.detail);
+    const signIn = (user) => {
+      setCurrentUser(user);
       setSignedIn(true);
     };
-    const handleExpired = () => {
-      if (!active) return;
+    const signOut = () => {
       setCurrentUser(null);
       setSignedIn(false);
     };
 
+    const handleRefreshed = (event) => signIn(event.detail);
+    const handleStorage = (event) => {
+      if (event.key !== SESSION_HINT_KEY) return;
+      if (event.newValue === null) {
+        clearSession();
+        signOut();
+      } else {
+        refreshAccessToken().catch(() => {});
+      }
+    };
+
     window.addEventListener("trackflow:session-refreshed", handleRefreshed);
-    window.addEventListener("trackflow:session-expired", handleExpired);
-    restoreSession();
+    window.addEventListener("trackflow:session-expired", signOut);
+    window.addEventListener("storage", handleStorage);
+
+    return () => {
+      window.removeEventListener("trackflow:session-refreshed", handleRefreshed);
+      window.removeEventListener("trackflow:session-expired", signOut);
+      window.removeEventListener("storage", handleStorage);
+    };
+  }, []);
+
+
+  // Restore the session from the HttpOnly refresh cookie on every app load.
+  // Retries while the server is waking up; only a 401/403 signs the user out.
+  useEffect(() => {
+    let active = true;
+    let timer;
+    const delays = [1500, 4000, 8000];
+
+    const restore = async (attempt) => {
+      try {
+        await refreshAccessToken();
+        if (active) setAuthStatus("ready");
+      } catch (error) {
+        if (!active) return;
+
+        if (error.status === 401 || error.status === 403) {
+          setAuthStatus("ready");
+        } else if (attempt < delays.length) {
+          timer = setTimeout(() => restore(attempt + 1), delays[attempt]);
+        } else {
+          setAuthStatus((status) => (status === "checking" ? "offline" : status));
+        }
+      }
+    };
+
+    restore(0);
 
     return () => {
       active = false;
-      window.removeEventListener("trackflow:session-refreshed", handleRefreshed);
-      window.removeEventListener("trackflow:session-expired", handleExpired);
+      clearTimeout(timer);
     };
-  }, []);
+  }, [restoreAttempt]);
+
+  const isPublicPath = PUBLIC_PATHS.includes(authPath);
+  const waitingForSession = authStatus === "checking" && !isPublicPath;
 
   // ==========================================
   // PRELOADER
@@ -192,15 +234,15 @@ function AppContent() {
 
     document.documentElement.classList.toggle(
       "tf-loading",
-      phase === "loading"
+      phase === "loading" && authStatus !== "offline"
     );
 
-  }, [phase]);
+  }, [phase, authStatus]);
 
 
   useEffect(() => {
 
-    if (phase !== "loading") return;
+    if (phase !== "loading" || waitingForSession) return;
 
     const t0 = performance.now();
     let t1;
@@ -225,7 +267,7 @@ function AppContent() {
 
     return () => clearTimeout(t1);
 
-  }, []);
+  }, [waitingForSession]);
 
 
   useEffect(() => {
@@ -396,12 +438,9 @@ function AppContent() {
       }
 
 
-      sessionStorage.setItem("token", data.token);
+      startSession(data);
 
-      sessionStorage.setItem(
-        "user",
-        JSON.stringify(data.user)
-      );
+      setAuthStatus("ready");
 
       setCurrentUser(data.user);
 
@@ -436,18 +475,14 @@ function AppContent() {
   const logout = async () => {
 
     try {
-      await fetch(`${API_BASE_URL}/api/auth/logout`, {
-        method: "POST",
-        credentials: "include"
-      });
-    } catch (error) {
-      console.error("Logout request failed:", error);
-    } finally {
-      sessionStorage.removeItem("token");
-      sessionStorage.removeItem("user");
+      await logoutSession();
       setCurrentUser(null);
       setSignedIn(false);
       showToast("You have been logged out.", "success");
+    } catch (error) {
+      console.error("Logout request failed:", error);
+      // The refresh cookie is still valid, so do not pretend to be logged out.
+      showToast("Couldn't log out. Check your connection and try again.", "error");
     }
 
   };
@@ -467,7 +502,7 @@ function AppContent() {
 
       {/* PRELOADER */}
 
-      {phase !== "done" && (
+      {(phase !== "done" || waitingForSession) && authStatus !== "offline" && (
 
         <div
           className={`preloader ${
@@ -506,7 +541,36 @@ function AppContent() {
       )}
 
 
+      {/* SERVER UNREACHABLE WHILE RESTORING THE SESSION */}
+
+      {authStatus === "offline" && !isPublicPath && (
+
+        <div className="preloader" role="alert">
+
+          <div className="preloader-inner" style={{ textAlign: "center", padding: 24 }}>
+
+            <p>We couldn't reach TrackFlow. You have not been logged out.</p>
+
+            <button
+              className="button button-primary"
+              onClick={() => {
+                setAuthStatus("checking");
+                setRestoreAttempt((count) => count + 1);
+              }}
+            >
+              Try again
+            </button>
+
+          </div>
+
+        </div>
+
+      )}
+
+
       {/* APPLICATION ROUTES */}
+
+      {(authStatus === "ready" || isPublicPath) && (
 
       <Routes>
 
@@ -670,6 +734,8 @@ function AppContent() {
         />
 
       </Routes>
+
+      )}
 
 
       {/* ======================================

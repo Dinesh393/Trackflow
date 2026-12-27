@@ -421,13 +421,15 @@ function Projects() {
 
                 <div className="projects-heading">
 
-                    <button
-                        className="projects-back-btn"
-                        onClick={handleBack}
-                        aria-label={isWorkspacePage ? "Back to workspace" : "Back to dashboard"}
-                    >
-                        <ArrowLeft size={18} />
-                    </button>
+                    {isWorkspacePage && (
+                        <button
+                            className="projects-back-btn"
+                            onClick={handleBack}
+                            aria-label="Back to workspace"
+                        >
+                            <ArrowLeft size={18} />
+                        </button>
+                    )}
 
                     <div>
 

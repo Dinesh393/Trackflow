@@ -39,7 +39,6 @@
 :root[data-theme="dark"] .project-task-priority.low{color:#acc3b3}
 :root[data-theme="dark"] .project-task-priority.medium{color:#e1ca9e}
 :root[data-theme="dark"] .project-task-priority.high{color:#dfa780}
-:root[data-theme="dark"] .project-task-priority.urgent{color:#d78585}
 :root[data-theme="dark"] .project-task-actions button{border:1px solid var(--line);background:transparent;color:var(--muted)}
 :root[data-theme="dark"] .project-task-actions button:first-child:hover{border-color:#314435;background:#182319;color:#b9e0c6}
 :root[data-theme="dark"] .project-task-actions button:last-child:hover{border-color:#462f2f;background:#1f1616;color:#d78585}
@@ -140,12 +139,10 @@
 :root[data-theme="dark"] .analytics-priority-badge.low{color:#acc8b8;background:#19241b}
 :root[data-theme="dark"] .analytics-priority-badge.medium{color:#dac9a1;background:#3b311c}
 :root[data-theme="dark"] .analytics-priority-badge.high{color:#d7ae8e;background:#3e2a18}
-:root[data-theme="dark"] .analytics-priority-badge.urgent{color:#d19089;background:#3b1f1b}
 :root[data-theme="dark"] .analytics-priority-track{background:var(--background, #1d2419)}
 :root[data-theme="dark"] .analytics-priority-fill.low{background:#39523f}
 :root[data-theme="dark"] .analytics-priority-fill.medium{background:#3b321c}
 :root[data-theme="dark"] .analytics-priority-fill.high{background:#3b2a1c}
-:root[data-theme="dark"] .analytics-priority-fill.urgent{background:#3b211c}
 :root[data-theme="dark"] .analytics-priority-percentage{color:var(--muted, #b2bbb5)}
 :root[data-theme="dark"] .analytics-priority-note{color:#dcc8a7;background:#3d341a}
 :root[data-theme="dark"] .analytics-productivity-summary strong{color:var(--ink, #dcf0e8)}
@@ -854,7 +851,6 @@
 :root[data-theme="dark"] .priority-low{color:#b2c4b6;background:rgba(99, 129, 107, 0.10)}
 :root[data-theme="dark"] .priority-medium{color:#dfcfa6;background:rgba(148, 122, 54, 0.11)}
 :root[data-theme="dark"] .priority-high{color:#dbb18e;background:rgba(189, 119, 60, 0.11)}
-:root[data-theme="dark"] .priority-urgent{color:#d58383;background:rgba(196, 81, 81, 0.11)}
 :root[data-theme="dark"] .tasks-date{color:var(--muted)}
 :root[data-theme="dark"] .tasks-status-select select{border:1px solid transparent;outline:none}
 :root[data-theme="dark"] .status-todo{color:#d9ceac;background:rgba(183, 155, 74, 0.12)}

@@ -41,7 +41,6 @@ const PRIORITIES = [
     { value: "LOW", label: "Minimal" },
     { value: "MEDIUM", label: "Moderate" },
     { value: "HIGH", label: "Immediate" },
-    { value: "URGENT", label: "Urgent" }
 ];
 
 function ProjectTasks({ workspaceId, projectId }) {

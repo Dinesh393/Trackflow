@@ -57,10 +57,6 @@ const PRIORITY_CONFIG = {
         label: "Immediate",
         className: "high"
     },
-    URGENT: {
-        label: "Urgent",
-        className: "urgent"
-    }
 };
 
 
@@ -687,7 +683,7 @@ function Analytics() {
                         <Zap size={16} />
 
                         <span>
-                            Keep an eye on urgent and high-priority tasks.
+                            Keep an eye on high-priority tasks.
                         </span>
 
                     </div>

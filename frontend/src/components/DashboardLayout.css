@@ -267,3 +267,56 @@ backdrop-filter: none;
         animation-duration: 0.01ms !important;
     }
 }
+
+/* =========================================
+   UNIFORM PAGE ALIGNMENT
+   .dashboard-content alone sets the page spacing,
+   so every page starts at the same point.
+========================================= */
+
+/* Always reserve the scrollbar so short and long pages line up. */
+html:has(.dashboard-layout) {
+    overflow-y: scroll;
+}
+
+.dashboard-layout .dashboard-content > * {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+}
+
+/* Settings stays readable without moving its left edge. */
+.dashboard-layout .dashboard-content > .settings-page .settings-layout {
+    max-width: 1100px;
+}
+
+.dashboard-layout .workspace-details-page .projects-page,
+.dashboard-layout .workspace-details-page .project-details-page {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+@media print {
+    .dashboard-layout .dashboard-content {
+        max-width: none;
+        padding: 0;
+    }
+}
+
+/* Every page heading starts with an identical label line. */
+.dashboard-layout .dashboard-content > * :is(
+    .dashboard-eyebrow, .projects-eyebrow, .tasks-eyebrow, .daily-logs-eyebrow,
+    .calendar-eyebrow, .analytics-eyebrow, .reports-eyebrow, .settings-eyebrow
+):is(div, span) {
+    display: block;
+    margin: 0 0 8px;
+    padding: 0;
+    font-size: 12px;
+    line-height: 16px;
+}
+
+.dashboard-layout .analytics-eyebrow .analytics-eyebrow-dot,
+.dashboard-layout .reports-eyebrow svg {
+    display: none;
+}

@@ -8,10 +8,9 @@ import {
     Mail
 } from "lucide-react";
 
-import "./EmailVerification.css";
+import { API_BASE_URL } from "../api/api";
 
-const API_BASE_URL =
-    import.meta.env.VITE_API_BASE_URL || "http://localhost:8080";
+import "./EmailVerification.css";
 
 function EmailVerification() {
 

@@ -432,11 +432,6 @@
     background: rgba(189, 119, 60, 0.11);
 }
 
-.priority-urgent {
-    color: #c45151;
-    background: rgba(196, 81, 81, 0.11);
-}
-
 /* Due Date */
 
 .tasks-date {
