@@ -24,11 +24,11 @@ function LegalLayout({
     return (
         <main className="legal-page">
 
-            <header className="legal-header">
+            <header className="site-header">
 
-                <Link to="/" className="legal-brand">
-                    <span className="legal-brand-icon">
-                        <Layers3 size={21} />
+                <Link to="/" className="brand">
+                    <span className="brand-mark">
+                        <Layers3 size={20} strokeWidth={2.5} />
                     </span>
 
                     <span>

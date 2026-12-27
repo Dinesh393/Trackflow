@@ -41,3 +41,21 @@ html .dashboard-layout .dashboard-content { padding-top: 56px; }
 .auth-wait-bar { display: block; height: 3px; margin-bottom: 8px; border-radius: 3px; background: linear-gradient(90deg, transparent, var(--accent), transparent) 0 0 / 40% 100% no-repeat var(--line); animation: tf-slide 1.2s ease-in-out infinite; }
 @keyframes tf-spin { to { transform: rotate(360deg); } }
 @keyframes tf-slide { from { background-position: -60% 0; } to { background-position: 160% 0; } }
+
+/* ---------- No visible scrollbars in forms and popups (scrolling still works) ---------- */
+:is(.calendar-modal, .calendar-modal-overlay, .daily-log-modal, .daily-log-modal-overlay,
+    .project-task-modal, .project-task-modal-overlay, .projects-modal, .projects-modal-overlay,
+    .tasks-modal, .tasks-modal-overlay, .workspace-modal, .workspace-modal-overlay,
+    .auth-modal, .modal-backdrop, .tf-confirm-dialog),
+form, form *, textarea { scrollbar-width: none; }
+:is(.calendar-modal, .calendar-modal-overlay, .daily-log-modal, .daily-log-modal-overlay,
+    .project-task-modal, .project-task-modal-overlay, .projects-modal, .projects-modal-overlay,
+    .tasks-modal, .tasks-modal-overlay, .workspace-modal, .workspace-modal-overlay,
+    .auth-modal, .modal-backdrop, .tf-confirm-dialog)::-webkit-scrollbar,
+form::-webkit-scrollbar, form *::-webkit-scrollbar, textarea::-webkit-scrollbar { display: none; }
+
+/* ---------- Same colour behind every page, no bounce when over-scrolling ---------- */
+html, body { overscroll-behavior: none; }
+html { background: var(--bg); }
+html:has(.dashboard-layout), html:has(.dashboard-layout) body { background: #f7f8f5; }
+html[data-theme="dark"]:has(.dashboard-layout), html[data-theme="dark"]:has(.dashboard-layout) body { background: #1c1f16; }
