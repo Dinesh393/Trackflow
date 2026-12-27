@@ -127,7 +127,9 @@ function WorkspaceDetails() {
 
                     <p>
                         {workspace.description ||
-                            "Your workspace for organizing projects and tracking progress."}
+                            (workspace.mode === "DAILY_OPERATIONS"
+                                ? "Your daily work records and monthly reports."
+                                : "Your workspace for organizing projects and tracking progress.")}
                     </p>
 
                 </div>
