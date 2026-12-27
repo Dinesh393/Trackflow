@@ -4,21 +4,20 @@ FROM maven:3.9-eclipse-temurin-25 AS build
 
 WORKDIR /app
 
-# Copy Maven configuration first
+# Configure Maven mirror
+COPY settings.xml /root/.m2/settings.xml
+
+# Copy Maven configuration
 COPY pom.xml .
 
-# Download and cache dependencies
-RUN mvn -B -ntp \
-    -Dmaven.wagon.http.retryHandler.count=5 \
-    dependency:go-offline
+# Download dependencies
+RUN mvn -B -ntp -s /root/.m2/settings.xml dependency:go-offline
 
-# Copy source code after dependencies
+# Copy source
 COPY src ./src
 
 # Build application
-RUN mvn -B -ntp \
-    -Dmaven.wagon.http.retryHandler.count=5 \
-    clean package -DskipTests
+RUN mvn -B -ntp -s /root/.m2/settings.xml clean package -DskipTests
 
 # Runtime stage
 FROM eclipse-temurin:25-jre
