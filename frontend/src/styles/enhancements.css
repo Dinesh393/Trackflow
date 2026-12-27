@@ -54,8 +54,8 @@ form, form *, textarea { scrollbar-width: none; }
     .auth-modal, .modal-backdrop, .tf-confirm-dialog)::-webkit-scrollbar,
 form::-webkit-scrollbar, form *::-webkit-scrollbar, textarea::-webkit-scrollbar { display: none; }
 
-/* ---------- Same colour behind every page, no bounce when over-scrolling ---------- */
-html, body { overscroll-behavior: none; }
+/* ---------- Same colour behind every page ---------- */
+
 html { background: var(--bg); }
 html:has(.dashboard-layout), html:has(.dashboard-layout) body { background: #f7f8f5; }
 html[data-theme="dark"]:has(.dashboard-layout), html[data-theme="dark"]:has(.dashboard-layout) body { background: #1c1f16; }

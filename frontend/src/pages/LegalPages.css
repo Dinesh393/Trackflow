@@ -7,7 +7,6 @@
     background: var(--bg);
     color: var(--ink);
     font-family: var(--font-body);
-    padding-top: 72px; /* room for the fixed header shared with the landing page */
 }
 
 
@@ -39,7 +38,7 @@
 .legal-hero {
     max-width: 850px;
     margin: auto;
-    padding: 85px 24px 65px;
+    padding: 32px 24px 48px;
     text-align: center;
 }
 
@@ -355,10 +354,6 @@
 
 }
 
-@media (max-width: 700px) {
-    .legal-page { padding-top: 64px; }
-}
-
 @media (max-width: 550px) {
 
     .legal-back-button {
@@ -367,7 +362,7 @@
     }
 
     .legal-hero {
-        padding: 65px 20px 45px;
+        padding: 28px 20px 36px;
     }
 
     .legal-hero h1 {
