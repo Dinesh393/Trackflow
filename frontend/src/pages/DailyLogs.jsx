@@ -64,6 +64,8 @@ function DailyLogs() {
     // Set inside a Daily Operations workspace, absent on the general page.
     const { workspaceId } = useParams();
     const [workspaces, setWorkspaces] = useState([]);
+    // Used to pre-fill the title of new logs inside a workspace.
+    const [workspace, setWorkspace] = useState(null);
 
     const today = toKey(new Date());
     const earliest = addDays(today, -BACKDATE_DAYS);
@@ -106,12 +108,27 @@ function DailyLogs() {
     }, [fetchActivities]);
 
     useEffect(() => {
-        if (workspaceId) return;
         apiRequest("/api/workspaces")
-            .then(data => setWorkspaces(
-                (data || []).filter(item => item.mode === "DAILY_OPERATIONS")))
+            .then(data => {
+                const list = data || [];
+                setWorkspaces(list.filter(item => item.mode === "DAILY_OPERATIONS"));
+                setWorkspace(list.find(item => String(item.workspaceId) === workspaceId) || null);
+            })
             .catch(() => setWorkspaces([]));
     }, [workspaceId]);
+
+    // Ignore a name left over from a previously opened workspace.
+    const workspaceName = workspaceId && String(workspace?.workspaceId) === workspaceId
+        ? workspace.workspaceName
+        : "";
+
+    // Covers a form opened before the workspace name has loaded.
+    useEffect(() => {
+        if (!workspaceName) return;
+        setForm(previous => previous && !previous.id && !previous.title
+            ? { ...previous, title: workspaceName }
+            : previous);
+    }, [workspaceName]);
 
     const moveLog = async (activity, targetId) => {
         try {
@@ -193,7 +210,7 @@ function DailyLogs() {
     const blankForm = date => ({
         id: null,
         originalDate: null,
-        title: "",
+        title: workspaceName,
         description: "",
         activityDate: date,
         notes: ""
@@ -704,5 +721,5 @@ function DailyLogs() {
         </section>
     );
 }
-
 export default DailyLogs;
+
