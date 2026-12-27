@@ -477,3 +477,8 @@
         padding-top: 2px;
     }
 }
+
+
+.sidebar-bottom > .dashboard-nav-item.sidebar-contact {
+    margin-bottom: 6px;
+}

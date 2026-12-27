@@ -13,6 +13,7 @@ import {
     FileText,
     Settings,
     LogOut,
+    Mail,
     X
 } from "lucide-react";
 
@@ -133,6 +134,19 @@ function Sidebar({
             </nav>
 
             <div className="sidebar-bottom">
+
+                <NavLink
+                    to="/dashboard/contact"
+                    onClick={handleNavigation}
+                    className={({ isActive }) =>
+                        `dashboard-nav-item sidebar-contact ${
+                            isActive ? "active" : ""
+                        }`
+                    }
+                >
+                    <Mail size={19} strokeWidth={1.8} />
+                    <span>Contact Us</span>
+                </NavLink>
 
                 <NavLink
                     to="/dashboard/settings"

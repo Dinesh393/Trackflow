@@ -47,6 +47,7 @@ import Calendar from "./pages/Calendar";
 import Analytics from "./pages/Analytics";
 import Reports from "./pages/Reports";
 import Settings from "./pages/Settings";
+import Contact from "./pages/Contact";
 
 import {
   ToastProvider,
@@ -709,6 +710,11 @@ function AppContent() {
           <Route
             path="settings"
             element={<Settings />}
+          />
+
+          <Route
+            path="contact"
+            element={<Contact />}
           />
 
         </Route>

@@ -1,0 +1,74 @@
+.contact-page {
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 36px 20px 60px;
+    box-sizing: border-box;
+    color: var(--ink);
+}
+
+.contact-eyebrow {
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.7px;
+}
+
+.contact-page h1 {
+    margin: 10px 0 0;
+    font-family: var(--font-display);
+    font-size: clamp(30px, 4vw, 42px);
+    font-weight: 500;
+}
+
+.contact-page header p,
+.contact-label,
+.contact-tip {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.contact-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 28px;
+    padding: 24px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+}
+
+.contact-card strong {
+    font-size: 18px;
+    overflow-wrap: anywhere;
+}
+
+.contact-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.contact-actions a,
+.contact-actions button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.contact-actions .contact-primary {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #fff;
+}
