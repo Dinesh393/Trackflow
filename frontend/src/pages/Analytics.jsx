@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useState } from "react";
 
 import {
@@ -197,7 +196,7 @@ function Analytics() {
         : [];
 
     const priorityData = Array.isArray(analytics?.priorityBreakdown)
-        ? analytics.priorityBreakdown
+        ? analytics.priorityBreakdown.filter(item => item.priority in PRIORITY_CONFIG)
         : [];
 
     const productivityData = Array.isArray(analytics?.productivityTrend)
