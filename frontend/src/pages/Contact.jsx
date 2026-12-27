@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { useOutletContext } from "react-router-dom";
-import { Copy, Mail, Send } from "lucide-react";
+import { Copy, Send } from "lucide-react";
 
+import { apiRequest } from "../api/api";
 import { useToast } from "../components/notifications/ToastContext";
 import "./Contact.css";
 
@@ -10,15 +12,35 @@ function Contact() {
     const { user } = useOutletContext() || {};
     const { showToast } = useToast();
 
-    const subject = encodeURIComponent("TrackFlow support");
-    const name = [user?.firstName, user?.lastName].filter(Boolean).join(" ");
-    const body = encodeURIComponent(
-        `Hi TrackFlow team,\n\n(Describe your problem here)\n\nName: ${name}\nAccount email: ${user?.email || ""}`
-    );
+    const [subject, setSubject] = useState("");
+    const [message, setMessage] = useState("");
+    const [sending, setSending] = useState(false);
 
-    // Gmail in the browser works even when no mail app is set up.
-    const gmailLink = `https://mail.google.com/mail/?view=cm&fs=1&to=${SUPPORT_EMAIL}&su=${subject}&body=${body}`;
-    const mailLink = `mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${body}`;
+    const name = [user?.firstName, user?.lastName].filter(Boolean).join(" ");
+
+    const handleSubmit = async (event) => {
+        event.preventDefault();
+
+        if (!subject.trim() || !message.trim()) {
+            showToast("Please fill in the subject and message.", "error");
+            return;
+        }
+
+        try {
+            setSending(true);
+            await apiRequest("/api/contact", {
+                method: "POST",
+                body: JSON.stringify({ subject: subject.trim(), message: message.trim() })
+            });
+            setSubject("");
+            setMessage("");
+            showToast("Message sent. We'll reply to your email.", "success");
+        } catch (error) {
+            showToast(error.message || "Unable to send your message.", "error");
+        } finally {
+            setSending(false);
+        }
+    };
 
     const copyEmail = async () => {
         try {
@@ -37,28 +59,57 @@ function Contact() {
                 <p>Facing a problem or have an idea? Write to us.</p>
             </header>
 
-            <div className="contact-card">
-                <span className="contact-label">Support email</span>
-                <strong>{SUPPORT_EMAIL}</strong>
-
-                <div className="contact-actions">
-                    <a className="contact-primary" href={gmailLink} target="_blank" rel="noreferrer">
-                        <Send size={16} />
-                        Write in Gmail
-                    </a>
-                    <a href={mailLink}>
-                        <Mail size={16} />
-                        Open mail app
-                    </a>
-                    <button type="button" onClick={copyEmail}>
-                        <Copy size={16} />
-                        Copy email
-                    </button>
+            <form className="contact-card" onSubmit={handleSubmit}>
+                <div className="contact-row">
+                    <label>
+                        Name
+                        <input type="text" value={name} readOnly />
+                    </label>
+                    <label>
+                        Your email
+                        <input type="email" value={user?.email || ""} readOnly />
+                    </label>
                 </div>
 
-                <p className="contact-tip">
-                    Tell us which page you were on and what happened. A screenshot helps too.
-                </p>
+                <label>
+                    Subject
+                    <input
+                        type="text"
+                        value={subject}
+                        onChange={(event) => setSubject(event.target.value)}
+                        placeholder="What is this about?"
+                        maxLength={150}
+                        required
+                    />
+                </label>
+
+                <label>
+                    Message
+                    <textarea
+                        value={message}
+                        onChange={(event) => setMessage(event.target.value)}
+                        placeholder="Tell us which page you were on and what happened."
+                        maxLength={3000}
+                        rows={6}
+                        required
+                    />
+                    <span className="contact-count">{message.length}/3000</span>
+                </label>
+
+                <div className="contact-actions">
+                    <button type="submit" className="contact-primary" disabled={sending}>
+                        <Send size={16} />
+                        {sending ? "Sending..." : "Send message"}
+                    </button>
+                </div>
+            </form>
+
+            <div className="contact-direct">
+                <span>Or email us at <strong>{SUPPORT_EMAIL}</strong></span>
+                <button type="button" onClick={copyEmail}>
+                    <Copy size={14} />
+                    Copy
+                </button>
             </div>
         </section>
     );

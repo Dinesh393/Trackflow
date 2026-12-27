@@ -21,9 +21,7 @@
     font-weight: 500;
 }
 
-.contact-page header p,
-.contact-label,
-.contact-tip {
+.contact-page header p {
     color: var(--muted);
     font-size: 14px;
 }
@@ -31,7 +29,7 @@
 .contact-card {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 16px;
     margin-top: 28px;
     padding: 24px;
     border: 1px solid var(--line);
@@ -39,20 +37,52 @@
     background: var(--surface);
 }
 
-.contact-card strong {
-    font-size: 18px;
-    overflow-wrap: anywhere;
+.contact-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
 }
 
-.contact-actions {
+.contact-card label {
     display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 14px;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
 }
 
-.contact-actions a,
-.contact-actions button {
+.contact-card input,
+.contact-card textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 400;
+}
+
+.contact-card input[readonly] {
+    background: var(--surface2);
+    color: var(--muted);
+}
+
+.contact-card textarea {
+    resize: vertical;
+}
+
+.contact-count {
+    align-self: flex-end;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 400;
+}
+
+.contact-actions button,
+.contact-direct button {
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -63,7 +93,6 @@
     color: var(--ink);
     font: inherit;
     font-size: 14px;
-    text-decoration: none;
     cursor: pointer;
 }
 
@@ -71,4 +100,25 @@
     border-color: var(--accent);
     background: var(--accent);
     color: #fff;
+}
+
+.contact-actions button:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+.contact-direct {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 18px;
+    color: var(--muted);
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.contact-direct button {
+    padding: 6px 10px;
+    font-size: 12px;
 }
