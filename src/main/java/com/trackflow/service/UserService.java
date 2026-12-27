@@ -1,5 +1,7 @@
 package com.trackflow.service;
 
+import java.time.LocalDateTime;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -13,6 +15,7 @@ import com.trackflow.dto.ChangePasswordRequest;
 import com.trackflow.dto.ProfileUpdateRequest;
 import com.trackflow.dto.UserResponse;
 import com.trackflow.entity.User;
+import com.trackflow.repository.RefreshTokenRepository;
 
 @Service
 public class UserService {
@@ -20,9 +23,32 @@ public class UserService {
     private final UserDAO userDAO;
     private final PasswordEncoder passwordEncoder;
 
-    public UserService(UserDAO userDAO, PasswordEncoder passwordEncoder) {
+    private final RefreshTokenRepository refreshTokenRepository;
+
+    public UserService(UserDAO userDAO, PasswordEncoder passwordEncoder,
+            RefreshTokenRepository refreshTokenRepository) {
         this.userDAO = userDAO;
         this.passwordEncoder = passwordEncoder;
+        this.refreshTokenRepository = refreshTokenRepository;
+    }
+
+    @Transactional(readOnly = true)
+    public long countActiveSessions() {
+        User user = getAuthenticatedUser();
+
+        return refreshTokenRepository.countActive(
+                user.getUserId(), user.getTokenVersion(), LocalDateTime.now());
+    }
+
+    @Transactional
+    public void logoutAllDevices() {
+        User user = getAuthenticatedUser();
+
+        // Rejects every access token already issued.
+        user.setTokenVersion(user.getTokenVersion() + 1);
+        userDAO.updateUser(user);
+
+        refreshTokenRepository.deleteAllByUserId(user.getUserId());
     }
 
     // Get authenticated user

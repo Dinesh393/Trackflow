@@ -11,6 +11,10 @@ public class ReportBlock {
     private List<String> items;
     private List<String> columns;
     private List<List<String>> rows;
+    // Optional table extras
+    private List<String> rowColors;
+    private List<Integer> columnWidths;
+    private ReportStyle style;
 
     public ReportBlock() {
     }
@@ -61,5 +65,29 @@ public class ReportBlock {
 
     public void setRows(List<List<String>> rows) {
         this.rows = rows;
+    }
+
+    public List<String> getRowColors() {
+        return rowColors;
+    }
+
+    public void setRowColors(List<String> rowColors) {
+        this.rowColors = rowColors;
+    }
+
+    public List<Integer> getColumnWidths() {
+        return columnWidths;
+    }
+
+    public void setColumnWidths(List<Integer> columnWidths) {
+        this.columnWidths = columnWidths;
+    }
+
+    public ReportStyle getStyle() {
+        return style;
+    }
+
+    public void setStyle(ReportStyle style) {
+        this.style = style;
     }
 }

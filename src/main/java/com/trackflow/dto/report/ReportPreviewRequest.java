@@ -20,7 +20,18 @@ public class ReportPreviewRequest {
     @Size(max = 10000, message = "Instructions cannot exceed 2000 characters.")
     private String prompt;
 
+    // Choices made in the style controls. They override what the AI picked.
+    private ReportStyle style;
+
     public ReportPreviewRequest() {
+    }
+
+    public ReportStyle getStyle() {
+        return style;
+    }
+
+    public void setStyle(ReportStyle style) {
+        this.style = style;
     }
 
     public ReportType getReportType() {

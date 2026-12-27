@@ -16,6 +16,12 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Long
     @Query("select r from RefreshToken r join fetch r.user where r.tokenHash = :tokenHash")
     Optional<RefreshToken> findByTokenHash(@Param("tokenHash") String tokenHash);
 
+    @Query("select count(r) from RefreshToken r where r.user.userId = :userId "
+            + "and r.tokenVersion = :tokenVersion and r.expiresAt > :now")
+    long countActive(@Param("userId") int userId,
+            @Param("tokenVersion") int tokenVersion,
+            @Param("now") LocalDateTime now);
+
     @Modifying
     @Query("delete from RefreshToken r where r.tokenHash = :tokenHash")
     void deleteByTokenHash(@Param("tokenHash") String tokenHash);

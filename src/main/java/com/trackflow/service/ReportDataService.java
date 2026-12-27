@@ -190,8 +190,10 @@ public class ReportDataService {
             );
         }
 
-        YearMonth firstAvailableMonth =
-                YearMonth.from(user.getApplicationStartDate());
+        // Logs can be back-dated, so earlier months can hold data too.
+        YearMonth firstAvailableMonth = YearMonth.from(
+                user.getApplicationStartDate()
+                        .minusDays(ActivityService.BACKDATE_DAYS));
 
         YearMonth currentMonth = YearMonth.now();
 

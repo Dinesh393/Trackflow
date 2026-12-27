@@ -8,6 +8,7 @@ public class GeneratedReport {
     private String title;
     private String subtitle;
     private List<ReportBlock> blocks;
+    private ReportStyle style;
 
     public GeneratedReport() {
     }
@@ -26,6 +27,14 @@ public class GeneratedReport {
 
     public void setSubtitle(String subtitle) {
         this.subtitle = subtitle;
+    }
+
+    public ReportStyle getStyle() {
+        return style;
+    }
+
+    public void setStyle(ReportStyle style) {
+        this.style = style;
     }
 
     public List<ReportBlock> getBlocks() {

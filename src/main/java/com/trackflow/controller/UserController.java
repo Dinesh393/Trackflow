@@ -32,6 +32,26 @@ public class UserController {
         return ResponseEntity.ok(response);
     }
 
+    // Number of devices with a live refresh session
+    @GetMapping("/sessions")
+    public ResponseEntity<Map<String, Long>> sessions() {
+
+        return ResponseEntity.ok(
+                Map.of("activeSessions", userService.countActiveSessions())
+        );
+    }
+
+    // Sign out every device, including this one
+    @PostMapping("/logout-all")
+    public ResponseEntity<Map<String, String>> logoutAll() {
+
+        userService.logoutAllDevices();
+
+        return ResponseEntity.ok(
+                Map.of("message", "Signed out of all devices")
+        );
+    }
+
     // Change password
     @PutMapping("/change-password")
     public ResponseEntity<Map<String, String>> changePassword(

@@ -62,7 +62,8 @@ public class ReportController {
                         sourceData
                 );
 
-        byte[] pdf = reportPDFService.generatePDF(generatedReport);
+        byte[] pdf = reportPDFService.generatePDF(
+                generatedReport, request.getStyle());
 
         String filename = "TrackFlow-"
                 + request.getReportType()

@@ -11,7 +11,6 @@ import com.trackflow.dto.report.ReportBlock;
 import com.trackflow.dto.report.ReportSourceData;
 import com.trackflow.dto.report.ReportType;
 
-import java.util.List;
 import java.util.Set;
 
 @Service
@@ -124,6 +123,33 @@ public class ReportAIService {
                 6. SPACER
                    Use for visual separation.
 
+                7. PAGE_BREAK
+                   Use only when the user asks for a new page.
+
+                VISUAL STYLE (the "style" object):
+
+                - Set a style field ONLY when the user asks for
+                  that look. Leave every other field null.
+                - Write colors as #RRGGBB, converting any color
+                  name or shade the user mentions.
+                - Fields: tableHeaderColor, tableHeaderTextColor,
+                  rowColor, alternateRowColor, tableTextColor,
+                  borderColor, titleColor, headingColor, textColor,
+                  fontFamily (HELVETICA, TIMES or COURIER),
+                  fontSize (8 to 16), orientation (PORTRAIT or
+                  LANDSCAPE), titleAlignment (LEFT, CENTER or
+                  RIGHT), showBorders, showPageNumbers.
+                - A single-color table means rowColor set and
+                  alternateRowColor null. Set alternateRowColor
+                  only if the user wants striped rows.
+                - If different tables need different colors, put a
+                  style object on each TABLE block.
+                - To color particular rows (for example completed
+                  tasks in green), use rowColors on the TABLE
+                  block: one entry per row, "" for no color.
+                - columnWidths is an optional list of relative
+                  widths, one per column.
+
                 TABLE RULES:
 
                 - Provide actual column names.
@@ -161,7 +187,7 @@ public class ReportAIService {
 
                 OUTPUT LIMITS:
 
-                - Maximum 25 content blocks.
+                - Maximum 60 content blocks.
                 - Maximum 20 columns in a table.
                 - Maximum 500 rows in a table.
                 - Keep report content relevant and professional.
@@ -276,7 +302,7 @@ public class ReportAIService {
             );
         }
 
-        if (report.getBlocks().size() > 25) {
+        if (report.getBlocks().size() > 60) {
             throw new IllegalStateException(
                     "Generated report contains too many blocks."
             );
@@ -288,7 +314,8 @@ public class ReportAIService {
                 "BULLET_LIST",
                 "NUMBERED_LIST",
                 "TABLE",
-                "SPACER"
+                "SPACER",
+                "PAGE_BREAK"
         );
 
         for (ReportBlock block : report.getBlocks()) {
@@ -322,17 +349,6 @@ public class ReportAIService {
                     throw new IllegalStateException(
                             "Generated table exceeds allowed limits."
                     );
-                }
-
-                for (List<String> row : block.getRows()) {
-
-                    if (row == null
-                            || row.size() != block.getColumns().size()) {
-
-                        throw new IllegalStateException(
-                                "Generated table contains an invalid row."
-                        );
-                    }
                 }
             }
         }
