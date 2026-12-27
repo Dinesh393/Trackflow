@@ -65,11 +65,206 @@ function getTimeGreeting() {
     return "Good evening";
 }
 
+
 function getProfessionMessage(jobTitle, userType) {
     const title = (jobTitle || "").toLowerCase().trim();
     const role = (userType || "").toLowerCase().trim();
 
+    // Specific professions must be checked before general categories.
     const professionMessages = [
+        // DENTAL FIELD — SEPARATE WELCOMES
+        {
+            keywords: ["dental student", "dentistry student", "bds student", "dental intern"],
+            message: "Every smile you learn to care for brings you closer to becoming a great dental professional. Keep learning, practicing and growing!"
+        },
+        {
+            keywords: ["dentist", "dental surgeon", "oral dentist"],
+            message: "Every healthy smile makes a difference. Keep delivering excellent dental care and making a lasting impact, one patient at a time."
+        },
+        {
+            keywords: ["orthodontist"],
+            message: "Every confident smile begins with your expertise. Keep creating healthier, beautifully aligned smiles!"
+        },
+        {
+            keywords: ["endodontist"],
+            message: "Your precision helps preserve natural smiles. Keep making a difference through excellent endodontic care!"
+        },
+        {
+            keywords: ["periodontist"],
+            message: "Healthy gums are the foundation of healthy smiles. Keep advancing periodontal care with dedication and precision."
+        },
+        {
+            keywords: ["prosthodontist"],
+            message: "Your expertise restores function, confidence and smiles. Keep creating meaningful transformations!"
+        },
+        {
+            keywords: ["oral and maxillofacial surgeon", "maxillofacial surgeon"],
+            message: "Your skill and precision make a meaningful difference in complex surgical care. Keep moving forward!"
+        },
+        {
+            keywords: ["pedodontist", "pediatric dentist"],
+            message: "Building healthy smiles starts young. Keep making dental visits positive and brighter for every child!"
+        },
+        {
+            keywords: ["oral pathologist", "oral pathology"],
+            message: "Your knowledge helps uncover the details behind oral diseases. Keep contributing to better diagnosis and care!"
+        },
+
+        // MEDICAL STUDENTS
+        {
+            keywords: ["medical student", "mbbs student", "medical intern", "mbbs intern"],
+            message: "Every lecture, clinical posting and patient interaction is shaping your medical journey. Keep learning with curiosity and compassion!"
+        },
+        {
+            keywords: ["nursing student", "bsc nursing student", "gnm student"],
+            message: "Every skill you practice prepares you to care for someone who needs you. Keep learning with patience and compassion!"
+        },
+        {
+            keywords: ["pharmacy student", "bpharm student", "pharm d student", "pharmd student"],
+            message: "Every concept you master brings you closer to safer and smarter medication care. Keep learning and growing!"
+        },
+        {
+            keywords: ["physiotherapy student", "bpt student", "mpt student"],
+            message: "Every movement you understand brings someone closer to recovery. Keep building your knowledge and clinical skills!"
+        },
+        {
+            keywords: ["ayurveda student", "bams student"],
+            message: "Keep deepening your understanding of holistic healthcare and traditional medical knowledge. Every step matters!"
+        },
+        {
+            keywords: ["homeopathy student", "bhms student"],
+            message: "Every day of study strengthens your healthcare journey. Keep learning, questioning and developing your clinical understanding!"
+        },
+        {
+            keywords: ["veterinary student", "bvsc student"],
+            message: "Your learning today prepares you to protect animal health and improve lives. Keep growing as a future veterinary professional!"
+        },
+
+        // MEDICAL DOCTORS AND SPECIALISTS
+        {
+            keywords: ["cardiologist", "cardiology"],
+            message: "Every heartbeat matters. Keep advancing cardiovascular care with knowledge, precision and compassion."
+        },
+        {
+            keywords: ["neurologist", "neurology"],
+            message: "Your expertise helps make sense of the most complex system in the human body. Keep making a difference in neurological care!"
+        },
+        {
+            keywords: ["neurosurgeon"],
+            message: "Precision, knowledge and dedication matter in every procedure. Keep advancing your work in neurosurgical care!"
+        },
+        {
+            keywords: ["orthopedic surgeon", "orthopaedic surgeon", "orthopedist", "orthopaedist"],
+            message: "Helping people regain movement and independence is meaningful work. Keep building stronger outcomes for your patients!"
+        },
+        {
+            keywords: ["pediatrician", "paediatrician"],
+            message: "Every child deserves a healthier tomorrow. Keep bringing knowledge, patience and compassion to pediatric care!"
+        },
+        {
+            keywords: ["gynecologist", "gynaecologist", "obstetrician"],
+            message: "Your care supports women through important stages of life. Keep making every patient interaction count!"
+        },
+        {
+            keywords: ["dermatologist", "dermatology"],
+            message: "Healthy skin is more than appearance. Keep combining clinical knowledge and thoughtful care to make a difference!"
+        },
+        {
+            keywords: ["psychiatrist", "psychiatry"],
+            message: "Compassionate care can change lives. Keep supporting mental well-being with understanding and dedication!"
+        },
+        {
+            keywords: ["psychologist", "clinical psychologist"],
+            message: "Understanding the human mind can make a lasting difference. Keep supporting growth, resilience and well-being!"
+        },
+        {
+            keywords: ["radiologist", "radiology"],
+            message: "Every image can reveal an important answer. Keep bringing clarity and precision to medical diagnosis!"
+        },
+        {
+            keywords: ["anesthesiologist", "anaesthesiologist", "anesthetist", "anaesthetist"],
+            message: "Your vigilance and expertise help make safe procedures possible. Keep delivering attentive and reliable patient care!"
+        },
+        {
+            keywords: ["oncologist", "oncology"],
+            message: "Every step in cancer care matters. Keep combining medical expertise with hope, empathy and dedication!"
+        },
+        {
+            keywords: ["nephrologist", "nephrology"],
+            message: "Your work supports one of the body's essential systems. Keep advancing kidney care with precision and compassion!"
+        },
+        {
+            keywords: ["gastroenterologist", "gastroenterology"],
+            message: "Your expertise helps patients find answers and better digestive health. Keep making meaningful progress!"
+        },
+        {
+            keywords: ["pulmonologist", "pulmonology"],
+            message: "Every breath matters. Keep bringing knowledge and thoughtful care to respiratory health!"
+        },
+        {
+            keywords: ["endocrinologist", "endocrinology"],
+            message: "Balance makes a difference in health. Keep advancing endocrine care through knowledge and careful clinical work!"
+        },
+        {
+            keywords: ["urologist", "urology"],
+            message: "Your specialized care makes a meaningful difference in patients' quality of life. Keep moving forward!"
+        },
+        {
+            keywords: ["ophthalmologist", "ophthalmology"],
+            message: "Helping people protect their vision changes how they experience the world. Keep making every consultation count!"
+        },
+        {
+            keywords: ["ent specialist", "otolaryngologist"],
+            message: "Better hearing, breathing and communication improve everyday life. Keep making a difference through specialized care!"
+        },
+        {
+            keywords: ["general physician", "physician", "general medicine", "internal medicine"],
+            message: "Every diagnosis and patient interaction is an opportunity to make a difference. Keep delivering thoughtful, patient-centered care!"
+        },
+        {
+            keywords: ["surgeon", "surgery"],
+            message: "Skill, preparation and precision define excellent surgical care. Keep striving for the best possible patient outcomes!"
+        },
+
+        // OTHER HEALTHCARE PROFESSIONS
+        {
+            keywords: ["nurse", "nursing staff", "staff nurse"],
+            message: "Your dedication brings comfort and care to patients every day. Keep making a difference through every act of nursing!"
+        },
+        {
+            keywords: ["pharmacist", "clinical pharmacist"],
+            message: "Your knowledge supports safer medication use and better healthcare decisions. Keep making every prescription count!"
+        },
+        {
+            keywords: ["physiotherapist", "physical therapist"],
+            message: "Every recovery journey starts with progress. Keep helping people move better, feel stronger and regain independence!"
+        },
+        {
+            keywords: ["lab technician", "laboratory technician", "medical laboratory", "medical lab technologist", "mlt"],
+            message: "Accurate testing supports better medical decisions. Keep bringing precision and care to every laboratory task!"
+        },
+        {
+            keywords: ["radiographer", "radiology technician", "radiologic technologist"],
+            message: "Your technical skills help reveal important details in patient care. Keep delivering accuracy and excellence!"
+        },
+        {
+            keywords: ["dietitian", "nutritionist"],
+            message: "Better nutrition can transform health. Keep helping people build healthier habits through knowledge and guidance!"
+        },
+        {
+            keywords: ["paramedic", "emergency medical technician", "emt"],
+            message: "Your readiness and dedication matter when every moment counts. Keep serving with confidence and compassion!"
+        },
+        {
+            keywords: ["optometrist", "optometry"],
+            message: "Clearer vision starts with attentive care. Keep helping people protect and improve their eye health!"
+        },
+        {
+            keywords: ["veterinarian", "veterinary doctor"],
+            message: "Your care protects animal health and strengthens the bond between animals and people. Keep making a difference!"
+        },
+
+        // NON-MEDICAL PROFESSIONS
         {
             keywords: ["developer", "programmer", "software engineer", "java", "frontend", "backend"],
             message: "Ready to turn your ideas into working solutions? Let's build something great today."
@@ -140,6 +335,7 @@ function getProfessionMessage(jobTitle, userType) {
 
     return "Your goals deserve progress. Let's make today productive and meaningful.";
 }
+
 
 function normalizeStatus(status) {
     return (status || "").toUpperCase().replaceAll(" ", "_");
