@@ -311,6 +311,29 @@ function Dashboard() {
     }, [activities]);
 
     // --------------------------------------------------
+    // LINKS
+    // --------------------------------------------------
+
+    // Workspace items open inside their workspace, the rest in the main pages.
+    const projectPath = (projectId) => {
+        const project = projects.find(
+            item => Number(item.projectId) === Number(projectId)
+        );
+
+        return project?.workspaceId
+            ? `/dashboard/workspaces/${project.workspaceId}/projects/${projectId}`
+            : `/dashboard/projects/${projectId}`;
+    };
+
+    const activityPath = (activity) => {
+        const base = activity.workspaceId
+            ? `/dashboard/workspaces/${activity.workspaceId}`
+            : "/dashboard";
+
+        return `${base}/daily-logs?date=${activity.activityDate}`;
+    };
+
+    // --------------------------------------------------
     // DEADLINES
     // --------------------------------------------------
 
@@ -328,7 +351,8 @@ function Dashboard() {
                 id: `task-${task.taskId}`,
                 title: task.taskTitle,
                 type: "Task",
-                date: task.dueDate
+                date: task.dueDate,
+                projectId: task.projectId
             }));
 
         const projectDeadlines = projects
@@ -340,7 +364,8 @@ function Dashboard() {
                 id: `project-${project.projectId}`,
                 title: project.projectName,
                 type: "Project",
-                date: project.dueDate
+                date: project.dueDate,
+                projectId: project.projectId
             }));
 
         return [...taskDeadlines, ...projectDeadlines]
@@ -537,8 +562,9 @@ function Dashboard() {
 
                             {projectProgress.slice(0, 5).map(project => (
 
-                                <div
-                                    className="dashboard-project-item"
+                                <Link
+                                    to={projectPath(project.projectId)}
+                                    className="dashboard-project-item dashboard-item-link"
                                     key={project.projectId}
                                 >
 
@@ -575,7 +601,7 @@ function Dashboard() {
 
                                     </div>
 
-                                </div>
+                                </Link>
 
                             ))}
 
@@ -665,13 +691,6 @@ function Dashboard() {
                             <h2>Recent Activity</h2>
                         </div>
 
-                        <button
-                            className="dashboard-text-btn"
-                            onClick={() => navigate("/dashboard/daily-logs")}
-                        >
-                            View all <ArrowRight size={15} />
-                        </button>
-
                     </div>
 
                     {recentActivities.length === 0 ? (
@@ -687,8 +706,9 @@ function Dashboard() {
 
                             {recentActivities.map(activity => (
 
-                                <div
-                                    className="dashboard-activity-item"
+                                <Link
+                                    to={activityPath(activity)}
+                                    className="dashboard-activity-item dashboard-item-link"
                                     key={activity.activityId}
                                 >
 
@@ -709,7 +729,7 @@ function Dashboard() {
                                         </span>
                                     </div>
 
-                                </div>
+                                </Link>
 
                             ))}
 
@@ -758,8 +778,9 @@ function Dashboard() {
 
                                 return (
 
-                                    <div
-                                        className="dashboard-deadline-item"
+                                    <Link
+                                        to={projectPath(item.projectId)}
+                                        className="dashboard-deadline-item dashboard-item-link"
                                         key={item.id}
                                     >
 
@@ -790,7 +811,7 @@ function Dashboard() {
                                             {overdue ? "Overdue" : "Upcoming"}
                                         </span>
 
-                                    </div>
+                                    </Link>
 
                                 );
 

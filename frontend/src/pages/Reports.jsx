@@ -249,7 +249,10 @@ function Reports() {
 
                 if (!active) return;
 
-                setActivities(Array.isArray(activityResponse) ? activityResponse : []);
+                // Workspace logs are used only by the Monthly Workspace Report.
+                setActivities(Array.isArray(activityResponse)
+                    ? activityResponse.filter((activity) => !activity.workspaceId)
+                    : []);
                 setProjects(Array.isArray(projectResponse) ? projectResponse : []);
                 setTasks(Array.isArray(taskResponse) ? taskResponse : []);
             } catch (error) {
@@ -687,7 +690,7 @@ function Reports() {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json",
-                        Accept: "application/pdf",
+                        Accept: "application/pdf, application/json",
                     },
                     body: JSON.stringify(payload),
                 }

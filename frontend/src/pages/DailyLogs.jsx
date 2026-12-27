@@ -4,7 +4,7 @@ import {
     useMemo,
     useState
 } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 
 import {
     Plus,
@@ -63,7 +63,9 @@ function DailyLogs() {
     const { showToast } = useToast();
     // Set inside a Daily Operations workspace, absent on the general page.
     const { workspaceId } = useParams();
-    const [workspaces, setWorkspaces] = useState([]);
+    // A dashboard link passes ?date=YYYY-MM-DD to open that day.
+    const [searchParams, setSearchParams] = useSearchParams();
+    const linkedDate = searchParams.get("date");
     // Used to pre-fill the title of new logs inside a workspace.
     const [workspace, setWorkspace] = useState(null);
 
@@ -111,10 +113,9 @@ function DailyLogs() {
         apiRequest("/api/workspaces")
             .then(data => {
                 const list = data || [];
-                setWorkspaces(list.filter(item => item.mode === "DAILY_OPERATIONS"));
                 setWorkspace(list.find(item => String(item.workspaceId) === workspaceId) || null);
             })
-            .catch(() => setWorkspaces([]));
+            .catch(() => setWorkspace(null));
     }, [workspaceId]);
 
     // Ignore a name left over from a previously opened workspace.
@@ -129,26 +130,6 @@ function DailyLogs() {
             ? { ...previous, title: workspaceName }
             : previous);
     }, [workspaceName]);
-
-    const moveLog = async (activity, targetId) => {
-        try {
-            await apiRequest(`/api/activities/${activity.activityId}`, {
-                method: "PUT",
-                body: JSON.stringify({
-                    title: activity.title,
-                    description: activity.description,
-                    activityDate: activity.activityDate,
-                    notes: activity.notes,
-                    workspaceId: Number(targetId)
-                })
-            });
-            setActivities(previous =>
-                previous.filter(item => item.activityId !== activity.activityId));
-            showToast("Log moved to the workspace.", "success");
-        } catch (err) {
-            showToast(err.message || "Unable to move the log.", "error");
-        }
-    };
 
     // Turns the description into numbered or bulleted lines.
     const formatList = numbered => setForm(previous => {
@@ -361,6 +342,18 @@ function DailyLogs() {
             setDeletingId(null);
         }
     };
+
+    useEffect(() => {
+        if (loading || !linkedDate) return;
+
+        if (/^\d{4}-\d{2}-\d{2}$/.test(linkedDate) && logsByDate[linkedDate]) {
+            setViewMonth(linkedDate.slice(0, 7));
+            setOpenDate(linkedDate);
+            setForm(null);
+        }
+        // Opened once, so closing the popup or refreshing does not reopen it.
+        setSearchParams({}, { replace: true });
+    }, [loading, linkedDate, logsByDate, setSearchParams]);
 
     const dayLogs = openDate ? logsByDate[openDate] || [] : [];
 
@@ -664,22 +657,6 @@ function DailyLogs() {
                                                 <strong>Notes</strong>
                                                 <p>{activity.notes}</p>
                                             </div>
-                                        )}
-
-                                        {!workspaceId && workspaces.length > 0 && (
-                                            <select
-                                                className="daily-log-move"
-                                                value=""
-                                                onChange={event => moveLog(activity, event.target.value)}
-                                                aria-label={`Move ${activity.title} to a workspace`}
-                                            >
-                                                <option value="" disabled>Move to workspace...</option>
-                                                {workspaces.map(item => (
-                                                    <option key={item.workspaceId} value={item.workspaceId}>
-                                                        {item.workspaceName}
-                                                    </option>
-                                                ))}
-                                            </select>
                                         )}
                                     </article>
                                 ))}

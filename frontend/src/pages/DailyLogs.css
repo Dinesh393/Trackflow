@@ -895,4 +895,3 @@
 
 .daily-log-list-tools{display:flex;gap:8px;margin-bottom:8px}
 .daily-log-list-tools button{padding:6px 12px;border:1px solid var(--line,#cfdccf);border-radius:8px;background:transparent;color:inherit;cursor:pointer;font-weight:600}
-.daily-log-move{margin-top:12px;max-width:100%}
