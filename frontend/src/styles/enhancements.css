@@ -65,3 +65,18 @@ html .dashboard-layout [class$="-search"]:focus-within { border-color: var(--lin
 html .dashboard-layout [class$="-search"] input,
 html .dashboard-layout [class$="-search"] input:focus,
 html .dashboard-layout [class$="-search"] input:focus-visible { border: 0; outline: none; box-shadow: none; }
+
+/* ---------- Phones ---------- */
+@media (max-width: 600px) {
+    /* The workspace page already has side spacing, so don't add it twice. */
+    html .workspace-details-page .daily-logs-page { padding-left: 0; padding-right: 0; }
+    html .workspace-details-page .daily-logs-calendar { padding-left: 8px; padding-right: 8px; }
+
+    /* Keep the AI report button a normal size. */
+    html .dashboard-layout .reports-ai-actions { align-content: flex-start; }
+    html .dashboard-layout .reports-ai-actions .reports-ai-generate { flex: 0 0 auto; height: 48px; width: 100%; }
+
+    /* Full-width hero buttons, so their labels fit on one line. */
+    html .hero-actions { flex-direction: column; align-items: stretch; }
+    html .hero-actions .button { flex: 0 0 auto; width: 100%; height: auto; min-height: 48px; justify-content: center; white-space: nowrap; }
+}

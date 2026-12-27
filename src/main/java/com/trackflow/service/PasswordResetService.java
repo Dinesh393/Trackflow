@@ -1,4 +1,3 @@
-
 package com.trackflow.service;
 
 import java.nio.charset.StandardCharsets;
@@ -149,7 +148,8 @@ public class PasswordResetService {
         // Invalidate all previously issued JWTs.
         user.setTokenVersion(user.getTokenVersion() + 1);
 
-        userDAO.updateUser(user);
+        // No save() call needed: the user is managed by this transaction,
+        // so the changes are written when it commits.
 
         // Invalidate all outstanding reset links for this user.
         tokenRepository.deleteAllByUser_UserId(
