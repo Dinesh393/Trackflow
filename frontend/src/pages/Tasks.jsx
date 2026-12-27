@@ -72,7 +72,12 @@ function Tasks() {
     const [pageError, setPageError] = useState("");
 
     const [searchTerm, setSearchTerm] = useState("");
-    const [statusFilter, setStatusFilter] = useState("ALL");
+    // The dashboard can link here with ?status=COMPLETED.
+    const [statusFilter, setStatusFilter] = useState(
+        () => new URLSearchParams(window.location.search).get("status") === "COMPLETED"
+            ? "COMPLETED"
+            : "ALL"
+    );
     const [priorityFilter, setPriorityFilter] = useState("ALL");
 
     const [modalOpen, setModalOpen] = useState(false);

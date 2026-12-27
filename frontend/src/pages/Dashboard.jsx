@@ -471,7 +471,7 @@ function Dashboard() {
 
             <div className="dashboard-stats">
 
-                <div className="dashboard-stat-card">
+                <Link to="/dashboard/workspaces" className="dashboard-stat-card dashboard-stat-link">
                     <div className="dashboard-stat-icon">
                         <BriefcaseBusiness size={21} />
                     </div>
@@ -480,9 +480,9 @@ function Dashboard() {
                         <span>Workspaces</span>
                         <strong>{workspaces.length}</strong>
                     </div>
-                </div>
+                </Link>
 
-                <div className="dashboard-stat-card">
+                <Link to="/dashboard/projects" className="dashboard-stat-card dashboard-stat-link">
                     <div className="dashboard-stat-icon">
                         <FolderKanban size={21} />
                     </div>
@@ -491,9 +491,9 @@ function Dashboard() {
                         <span>Total Projects</span>
                         <strong>{projects.length}</strong>
                     </div>
-                </div>
+                </Link>
 
-                <div className="dashboard-stat-card">
+                <Link to="/dashboard/tasks" className="dashboard-stat-card dashboard-stat-link">
                     <div className="dashboard-stat-icon">
                         <ListTodo size={21} />
                     </div>
@@ -502,9 +502,9 @@ function Dashboard() {
                         <span>Total Tasks</span>
                         <strong>{tasks.length}</strong>
                     </div>
-                </div>
+                </Link>
 
-                <div className="dashboard-stat-card">
+                <Link to="/dashboard/tasks?status=COMPLETED" className="dashboard-stat-card dashboard-stat-link">
                     <div className="dashboard-stat-icon">
                         <CheckCircle2 size={21} />
                     </div>
@@ -513,7 +513,7 @@ function Dashboard() {
                         <span>Completed Tasks</span>
                         <strong>{completedTasks.length}</strong>
                     </div>
-                </div>
+                </Link>
 
             </div>
 
