@@ -52,27 +52,49 @@ The application includes a responsive interface, account and session management,
 
 ---
 
+---
+
 ## Screenshots
 
-Screenshots can be added later inside `screenshots/`. The image references below are placeholders for the suggested filenames. Add the images using these exact names, or update the paths in this section to match your filenames.
+### 1. Landing Page
 
-| Screen | Suggested image |
-|---|---|
-| Landing page | `screenshots/01-landing-page.png` |
-| Login and registration | `screenshots/02-authentication.png` |
-| Dashboard | `screenshots/03-dashboard.png` |
-| Workspaces | `screenshots/04-workspaces.png` |
-| Projects and tasks | `screenshots/05-projects-and-tasks.png` |
-| Daily logs | `screenshots/06-daily-logs.png` |
-| Calendar | `screenshots/07-calendar.png` |
-| Analytics | `screenshots/08-analytics.png` |
-| Report Studio | `screenshots/09-report-studio.png` |
-| Settings and profile | `screenshots/10-settings.png` |
+![TrackFlow Landing Page](./screenshots/01-landing-page.png)
 
-<!--
-When screenshots have been added, you can display them with:
-![TrackFlow dashboard](screenshots/03-dashboard.png)
--->
+### 2. Authentication
+
+![TrackFlow Authentication](./screenshots/02-authentication.png)
+
+### 3. Dashboard
+
+![TrackFlow Dashboard](./screenshots/03-dashboard.png)
+
+### 4. Workspaces
+
+![TrackFlow Workspaces](./screenshots/04-workspaces.png)
+
+### 5. Projects and Tasks
+
+![TrackFlow Projects and Tasks](./screenshots/05-projects-and-tasks.png)
+
+### 6. Daily Logs
+
+![TrackFlow Daily Logs](./screenshots/06-daily-logs.png)
+
+### 7. Calendar
+
+![TrackFlow Calendar](./screenshots/07-calendar.png)
+
+### 8. Analytics
+
+![TrackFlow Analytics](./screenshots/08-analytics.png)
+
+### 9. Report Studio
+
+![TrackFlow Report Studio](./screenshots/09-report-studio.png)
+
+### 10. Settings and Profile
+
+![TrackFlow Settings](./screenshots/10-settings.png)
 
 ---
 
