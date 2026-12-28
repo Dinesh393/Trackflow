@@ -15,6 +15,7 @@ import {
   Download,
   LogOut,
   CalendarDays,
+  Trash2,
 } from "lucide-react";
 
 import { useOutletContext } from "react-router-dom";
@@ -69,6 +70,10 @@ function Settings() {
   const [loggingOut, setLoggingOut] = useState(false);
   const [exporting, setExporting] = useState(false);
 
+  const [deletePassword, setDeletePassword] = useState("");
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
   useEffect(() => {
     if (activeSection !== "security") return;
 
@@ -93,6 +98,31 @@ function Settings() {
       showToast(error.message || "Unable to sign out all devices.", "error");
       setLoggingOut(false);
       setConfirmLogoutAll(false);
+    }
+  };
+
+  const handleDeleteRequest = (e) => {
+    e.preventDefault();
+    if (!deletePassword) {
+      showToast("Enter your password to continue.", "error");
+      return;
+    }
+    setConfirmDelete(true);
+  };
+
+  const handleDeleteAccount = async () => {
+    setDeleting(true);
+    try {
+      await apiRequest("/api/users/delete-account", {
+        method: "POST",
+        body: JSON.stringify({ password: deletePassword }),
+      });
+      showToast("Your account has been deleted.", "success");
+      endLocalSession();
+    } catch (error) {
+      showToast(error.message || "Unable to delete your account.", "error");
+      setDeleting(false);
+      setConfirmDelete(false);
     }
   };
 
@@ -267,6 +297,7 @@ function Settings() {
     { id: "appearance", label: "Appearance", icon: Palette },
     { id: "security", label: "Security", icon: ShieldCheck },
     { id: "data", label: "Your data", icon: Database },
+    { id: "delete", label: "Delete account", icon: Trash2 },
   ];
 
   return (
@@ -699,8 +730,71 @@ function Settings() {
             </section>
           )}
 
+          {/* DELETE ACCOUNT */}
+          {activeSection === "delete" && (
+            <section className="settings-panel">
+
+              <div className="settings-panel-heading">
+                <div className="settings-heading-icon settings-heading-danger">
+                  <Trash2 size={21} />
+                </div>
+
+                <div>
+                  <h2>Delete account</h2>
+                  <p>Permanently remove your account and everything in it.</p>
+                </div>
+              </div>
+
+              <div className="settings-info-box">
+                <AlertCircle size={18} />
+                <p>
+                  Your profile, workspaces, projects, tasks, daily logs and calendar
+                  events will be deleted. This cannot be undone. To keep a copy,
+                  download it first under Your data.
+                </p>
+              </div>
+
+              <form onSubmit={handleDeleteRequest}>
+                <div className="settings-form-group">
+                  <label htmlFor="deletePassword">Enter your password to confirm</label>
+                  <div className="settings-password-input">
+                    <LockKeyhole size={17} />
+                    <input
+                      id="deletePassword"
+                      type="password"
+                      autoComplete="current-password"
+                      value={deletePassword}
+                      onChange={(e) => setDeletePassword(e.target.value)}
+                      placeholder="Password"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  className="settings-action danger"
+                  disabled={!deletePassword || deleting}
+                >
+                  <Trash2 size={16} />
+                  Delete my account
+                </button>
+              </form>
+            </section>
+          )}
+
         </main>
       </div>
+
+      <ConfirmDialog
+        isOpen={confirmDelete}
+        title="Delete your account?"
+        message="All your data will be permanently deleted. This cannot be undone."
+        confirmText="Delete account"
+        onCancel={() => setConfirmDelete(false)}
+        onConfirm={handleDeleteAccount}
+        loading={deleting}
+      />
 
       <ConfirmDialog
         isOpen={confirmLogoutAll}

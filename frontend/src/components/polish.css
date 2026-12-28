@@ -28,8 +28,8 @@
   .dashboard-layout :is(input:not([type=checkbox], [type=radio]), select, textarea) { font-size: 16px; min-height: 44px; max-width: 100%; }
   .dashboard-layout :is(button, .dashboard-nav-item) { min-height: 40px; }
   .dashboard-layout .dashboard-menu-button { min-width: 44px; min-height: 44px; }
-  .dashboard-layout :is(.header-actions,.daily-log-modal-actions,.calendar-modal-actions,.project-task-modal-actions,.workspace-modal-actions,.workspace-header-actions,.reports-header-actions,.reports-ai-actions,.tf-confirm-actions) { display: flex; flex-wrap: wrap; gap: 8px; }
-  .dashboard-layout :is(.header-actions,.daily-log-modal-actions,.calendar-modal-actions,.project-task-modal-actions,.workspace-modal-actions,.workspace-header-actions,.reports-header-actions,.reports-ai-actions,.tf-confirm-actions) > * { flex: 1 1 140px; justify-content: center; }
+  .dashboard-layout :is(.header-actions,.workspace-header-actions,.reports-header-actions,.reports-ai-actions) { display: flex; flex-wrap: wrap; gap: 8px; }
+  .dashboard-layout :is(.header-actions,.workspace-header-actions,.reports-header-actions,.reports-ai-actions) > * { flex: 1 1 140px; justify-content: center; }
   .dashboard-layout :is(.calendar-toolbar,.daily-logs-toolbar,.project-tasks-toolbar,.projects-toolbar,.tasks-toolbar,.workspace-toolbar) { flex-wrap: wrap; gap: 8px; }
   .dashboard-layout :is(.calendar-modal-overlay,.daily-log-modal-overlay,.project-task-modal-overlay,.projects-modal-overlay,.tasks-modal-overlay,.workspace-modal-overlay,.modal-backdrop) { align-items: flex-end; padding: 0; }
   .dashboard-layout :is(.calendar-modal,.daily-log-modal,.project-task-modal,.projects-modal,.tasks-modal,.workspace-modal,.calendar-confirm-modal,.tf-confirm-dialog) { width: 100%; max-width: 100%; max-height: 92dvh; margin: 0; overflow-y: auto; border-radius: 14px 14px 0 0; padding-bottom: env(safe-area-inset-bottom); }
