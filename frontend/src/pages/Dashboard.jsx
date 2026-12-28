@@ -74,9 +74,14 @@ function getProfessionMessage(jobTitle, userType) {
     const professionMessages = [
         // DENTAL FIELD — SEPARATE WELCOMES
         {
-            keywords: ["dental student", "dentistry student", "bds student", "dental intern"],
-            message: "Every smile you learn to care for brings you closer to becoming a great dental professional. Keep learning, practicing and growing!"
-        },
+    keywords: [
+        "dental student",
+        "dentistry student",
+        "bds student",
+        "dental intern"
+    ],
+    message: "Every smile you help create begins with knowledge, patience and practice. Keep learning, growing and moving closer to becoming the dentist you aspire to be."
+},
         {
             keywords: ["dentist", "dental surgeon", "oral dentist"],
             message: "Every healthy smile makes a difference. Keep delivering excellent dental care and making a lasting impact, one patient at a time."
