@@ -1,5 +1,8 @@
 package com.trackflow.repository;
 
+import org.springframework.data.repository.query.Param;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.jpa.repository.Modifying;
 import java.util.List;
 import java.util.Optional;
 
@@ -29,4 +32,9 @@ public interface ProjectRepository extends JpaRepository<Project, Integer> {
     // Find a project belonging to a user within a specific workspace
     Optional<Project> findByProjectIdAndWorkspaceWorkspaceIdAndUserUserId(
             Integer projectId, Integer workspaceId, Integer userId);
+
+    // Used when a user deletes their account
+    @Modifying
+    @Query("delete from Project e where e.user.userId = :userId")
+    void deleteAllOfUser(@Param("userId") int userId);
 }

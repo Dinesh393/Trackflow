@@ -1,5 +1,6 @@
 package com.trackflow.repository;
 
+import org.springframework.data.jpa.repository.Modifying;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -21,4 +22,9 @@ public interface PasswordResetTokenRepository
     );
 
     void deleteAllByUser_UserId(Integer userId);
+
+    // Used when a user deletes their account
+    @Modifying
+    @Query("delete from PasswordResetToken e where e.user.userId = :userId")
+    void deleteAllOfUser(@Param("userId") int userId);
 }
