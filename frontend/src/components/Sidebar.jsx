@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Fragment } from "react";
 
 import { NavLink } from "react-router-dom";
 import { ListTodo } from "lucide-react";
@@ -22,11 +22,28 @@ import "./Sidebar.css";
 const navigation = [
     {
         label: "Overview",
+        group: "Today",
         path: "/dashboard",
         icon: LayoutDashboard
     },
     {
+        label: "Daily Logs",
+        path: "/dashboard/daily-logs",
+        icon: ClipboardList
+    },
+    {
+	    label: "All Tasks",
+	    path: "/dashboard/tasks",
+	    icon: ListTodo,
+	},
+    {
+        label: "Calendar",
+        path: "/dashboard/calendar",
+        icon: CalendarDays
+    },
+    {
         label: "Workspaces",
+        group: "Plan",
         path: "/dashboard/workspaces",
         icon: BriefcaseBusiness
     },
@@ -35,23 +52,9 @@ const navigation = [
         path: "/dashboard/projects",
         icon: FolderKanban
     },
-	{
-	    label: "All Tasks",
-	    path: "/dashboard/tasks",
-	    icon: ListTodo,
-	},
-    {
-        label: "Daily Logs",
-        path: "/dashboard/daily-logs",
-        icon: ClipboardList
-    },
-    {
-        label: "Calendar",
-        path: "/dashboard/calendar",
-        icon: CalendarDays
-    },
     {
         label: "Analytics",
+        group: "Review",
         path: "/dashboard/analytics",
         icon: ChartNoAxesCombined
     },
@@ -108,15 +111,12 @@ function Sidebar({
                 </button>
             </div>
 
-            <div className="sidebar-section-label">
-                WORKSPACE
-            </div>
-
             <nav className="dashboard-navigation">
 
-                {navigation.map(({ label, path, icon: Icon }) => (
+                {navigation.map(({ label, path, group, icon: Icon }) => (
+                    <Fragment key={path}>
+                    {group && <p className="nav-group">{group}</p>}
                     <NavLink
-                        key={path}
                         to={path}
                         end={path === "/dashboard"}
                         onClick={handleNavigation}
@@ -129,6 +129,7 @@ function Sidebar({
                         <Icon size={19} strokeWidth={1.8} />
                         <span>{label}</span>
                     </NavLink>
+                    </Fragment>
                 ))}
 
             </nav>

@@ -1,0 +1,46 @@
+/* TrackFlow work-journal design, shared by public and signed-in pages. */
+
+/* ---- paper background ---- */
+html :is(.app-shell:not(:has(.dashboard-layout)), .legal-page, .password-page, .verification-page) {
+  background-color: var(--bg);
+  background-image: repeating-linear-gradient(transparent 0 31px, color-mix(in srgb, var(--line) 35%, transparent) 31px 32px);
+}
+
+/* ---- landing ---- */
+html .site-header { box-shadow: 0 1px 0 var(--line), 0 8px 24px -20px #12372a66; }
+html .main-nav > a { padding: 6px 0; border-bottom: 2px solid transparent; }
+html .main-nav > a:hover { border-color: var(--accent); }
+html .hero-visual .ledger { border: 1px solid var(--line); border-left: 6px solid var(--accent); box-shadow: 10px 10px 0 var(--accent-soft); }
+html .mini-calendar { border: 1px solid var(--line); box-shadow: 6px 6px 0 var(--accent-soft); }
+html :is(.how-section, .analytics-highlights) { padding-block: clamp(56px, 8vw, 104px); }
+html :is(.hiw-stage, .analytics-highlight-card, .cta-card) { border: 1px solid var(--line); border-radius: 16px; }
+html .analytics-highlight-card { background: var(--surface); border-top: 4px solid var(--accent); }
+html .app-shell .button { min-height: 46px; font-weight: 600; }
+
+/* ---- sign-in, password, verification ---- */
+html :is(.auth-modal, .password-card, .verification-card) { background: var(--surface); border: 1px solid var(--line); border-top: 6px solid var(--accent); border-radius: 16px; box-shadow: 10px 10px 0 var(--accent-soft); }
+html :is(.password-submit, .verification-button, .auth-submit) { min-height: 48px; border-radius: 10px; background: var(--accent); color: #fff; }
+html :is(.auth-modal, .password-card) input { min-height: 46px; border-radius: 10px; }
+
+/* ---- legal ---- */
+html .legal-hero { border-bottom: 1px solid var(--line); }
+html .legal-document { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 6px 16px 16px 6px; line-height: 1.75; }
+html .legal-callout { background: var(--accent-soft); border-radius: 10px; }
+@media (min-width: 901px) { html .legal-sidebar { position: sticky; top: 24px; align-self: start; } }
+
+/* ---- every signed-in page header ---- */
+html .dashboard-layout :is(.dashboard-header, .workspaces-header, .projects-header, .tasks-header, .daily-logs-header, .calendar-header, .analytics-header, .reports-header, .settings-header, .project-details-heading, .workspace-overview-heading) {
+  padding: 22px 24px; margin-bottom: 20px; border: 1px solid var(--line); border-radius: 16px;
+  background: linear-gradient(110deg, var(--accent-soft), var(--surface) 60%);
+}
+
+/* ---- panels: settings, reports, contact, details, overview ---- */
+html .dashboard-layout :is(.settings-panel, .settings-navigation, .reports-ai-studio, .contact-card, .project-details-card, .workspace-panel) { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: none; }
+html .dashboard-layout :is(.workspace-project-row, .project-details-info-item) { border-bottom: 1px dashed var(--line); }
+html .dashboard-layout :is(.settings-save-button, .reports-export-button, .reports-ai-generate) { background: var(--accent); color: #fff; border-radius: 10px; min-height: 44px; }
+@media (min-width: 901px) { html .dashboard-layout .settings-navigation { position: sticky; top: 24px; align-self: start; } }
+
+@media (max-width: 600px) {
+  html :is(.auth-modal, .password-card, .verification-card, .hero-visual .ledger) { box-shadow: 5px 5px 0 var(--accent-soft); }
+  html .dashboard-layout :is([class$="-header"], .project-details-heading) { padding-inline: 16px; }
+}

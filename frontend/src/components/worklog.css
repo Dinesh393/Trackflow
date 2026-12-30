@@ -1,0 +1,42 @@
+/* Work-journal theme for all signed-in pages. Uses theme tokens, so dark mode follows. */
+html .dashboard-layout { background: var(--bg); }
+/* faint ruled-paper lines, like a daily notebook */
+html .dashboard-layout .dashboard-main { background-image: repeating-linear-gradient(transparent 0 31px, color-mix(in srgb, var(--line) 35%, transparent) 31px 32px); }
+html .dashboard-layout .dashboard-content { max-width: 1280px; padding-top: 28px; }
+
+.today-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px; margin-bottom: 28px; background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--accent); border-radius: 6px 16px 16px 6px; }
+.today-date { margin: 0; display: grid; line-height: 1.3; }
+.today-date strong { font: 600 24px var(--font-display), serif; color: var(--ink); }
+.today-date span { color: var(--muted); font-size: 14px; }
+.today-week { display: flex; gap: 4px; }
+.today-week span { display: grid; justify-items: center; width: 36px; padding: 6px 0; border-radius: 10px; color: var(--muted); }
+.today-week small { font-size: 11px; }
+.today-week b { font-size: 14px; color: var(--ink); }
+.today-week .is-today { background: #d8f26a; }
+.today-week .is-today :is(b, small) { color: #12372a; }
+.today-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.today-actions a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; font-weight: 600; color: var(--ink); }
+.today-actions a.today-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* page titles */
+html .dashboard-layout .dashboard-content h1 { font-family: var(--font-display), serif; font-size: clamp(26px, 3vw, 34px); font-weight: 600; }
+
+/* cards: flat paper with a clear edge */
+html .dashboard-layout :is([class$="-stat-card"], .project-task-stat, .ops-stats article, .workspace-card, .project-card, .daily-log-card, .project-task-card, .analytics-project-card, .ops-recent, .tasks-content-card, .calendar-main-card, .calendar-detail-card, .contact-card) { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: none; }
+html .dashboard-layout :is([class$="-stat-card"], .project-task-stat, .ops-stats article) { border-top: 3px solid var(--accent); }
+html .dashboard-layout :is([class$="-stat-card"], .ops-stats article) strong { font-family: var(--font-display), serif; font-size: 30px; font-variant-numeric: tabular-nums; }
+html .dashboard-layout :is(.workspace-card, .project-card, .daily-log-card, .project-task-card):hover { border-color: var(--accent); box-shadow: 4px 4px 0 var(--accent-soft); }
+
+/* controls */
+html .dashboard-layout :is(.calendar-primary-btn, .tasks-primary-btn, .contact-primary, .ops-add) { background: var(--accent); color: #fff; border-radius: 10px; min-height: 42px; }
+html .dashboard-layout :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { min-height: 42px; border-radius: 10px; }
+
+/* sidebar */
+html .dashboard-layout .dashboard-nav-item.active { box-shadow: inset 3px 0 0 var(--accent); }
+.nav-group { margin: 14px 12px 2px; font-size: 13px; font-weight: 600; color: var(--muted); }
+
+@media (max-width: 768px) {
+    .today-bar { padding: 14px; }
+    .today-week { width: 100%; justify-content: space-between; }
+    .today-actions, .today-actions a { flex: 1; justify-content: center; }
+}
