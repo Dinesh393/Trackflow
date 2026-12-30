@@ -6,8 +6,6 @@ import Sidebar from "./Sidebar";
 import "./DashboardLayout.css";
 import "./polish.css";
 import "./dark.css";
-import "./worklog.css";
-import TodayBar from "./TodayBar";
 
 function DashboardLayout({ user, logout }) {
     const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -73,7 +71,6 @@ function DashboardLayout({ user, logout }) {
             {/* MAIN CONTENT */}
             <main className="dashboard-main">
                 <div className="dashboard-content">
-                    <TodayBar />
                     <Outlet context={{ user }} />
                 </div>
             </main>

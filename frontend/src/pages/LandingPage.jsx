@@ -15,6 +15,7 @@ import {
 import { useNavigate } from "react-router-dom";
 
 import HowItWorks from "../components/HowItWorks";
+import "./TryLog.css";
 
 const ReadyContext = createContext(false);
 
@@ -154,103 +155,50 @@ function ProgressPreview() {
 }
 
 function Ledger({ greeting, todayLabel }) {
-  const ready = useContext(ReadyContext);
-
-  const [intro, setIntro] = useState(true);
-
-  useEffect(() => {
-    if (!ready) return;
-
-    const t = setTimeout(() => setIntro(false), 2600);
-
-    return () => clearTimeout(t);
-  }, [ready]);
-
-  const [rows, setRows] = useState([
-    {
-      t: "09:00",
-      title: "Project planning and review",
-      tag: "Product launch",
-      h: 1.5,
-      done: true
-    },
-    {
-      t: "11:30",
-      title: "Site inspection",
-      tag: "Solar installation",
-      h: 2.5,
-      done: true
-    },
-    {
-      t: "14:15",
-      title: "Progress update for the team",
-      tag: "Company work",
-      h: 1,
-      done: true
-    },
-    {
-      t: "16:00",
-      title: "Draft the monthly report",
-      tag: "Reports",
-      h: 1.5,
-      done: false
-    }
+  const [text, setText] = useState("");
+  const [hours, setHours] = useState(1);
+  const [entries, setEntries] = useState([
+    { id: 2, title: "Progress update for the team", h: 1 },
+    { id: 1, title: "Project planning and review", h: 1.5 }
   ]);
+  const total = entries.reduce((sum, e) => sum + e.h, 0);
 
-  const total = rows
-    .filter((r) => r.done)
-    .reduce((s, r) => s + r.h, 0);
-
-  const shown = useCountUp(total, ready, 900, 1150);
-
-  const toggle = (i) => {
-    setRows(rows.map((r, j) =>
-      j === i ? { ...r, done: !r.done } : r
-    ));
+  const add = (event) => {
+    event.preventDefault();
+    const title = text.trim();
+    if (!title) return;
+    setEntries([{ id: Date.now(), title, h: hours }, ...entries]);
+    setText("");
   };
 
   return (
-    <div
-      className="hero-visual rise"
-      style={{ "--d": "260ms" }}
-    >
-      <div className="ledger" aria-label="Daily log preview">
-
-        <div className="ledger-head">
-          <div>
-            <small>{greeting}, Alex</small>
-            <b>{todayLabel}</b>
+    <div className="hero-visual rise" style={{ "--d": "260ms" }}>
+      <div className="ledger try-log">
+        <form onSubmit={add}>
+          <small>{greeting}. {todayLabel}</small>
+          <label htmlFor="try-log-input">What did you work on today?</label>
+          <div className="try-log-row">
+            <input id="try-log-input" value={text} maxLength={80} autoComplete="off"
+              placeholder="e.g. Fixed the login page" onChange={(e) => setText(e.target.value)} />
+            <button type="submit" disabled={!text.trim()}>Add</button>
           </div>
-          <span>Tap an entry to log it</span>
-        </div>
+          <div className="try-log-hours" role="group" aria-label="Time spent">
+            {[0.5, 1, 2, 3].map((h) => (
+              <button type="button" key={h} aria-pressed={hours === h} onClick={() => setHours(h)}>{h}h</button>
+            ))}
+          </div>
+        </form>
 
-        {rows.map((r, i) => (
-          <button
-            type="button"
-            key={r.t}
-            style={{ "--d": `${560 + i * 110}ms` }}
-            className={`ledger-row ${r.done ? "done" : ""} ${intro ? "intro" : ""}`}
-            aria-pressed={r.done}
-            onClick={() => toggle(i)}
-          >
-            <span className="ledger-time">{r.t}</span>
+        <ul aria-live="polite">
+          {entries.map((e) => (
+            <li key={e.id}><Check size={16} strokeWidth={3} /><span>{e.title}</span><b>{fmt(e.h)}h</b></li>
+          ))}
+        </ul>
 
-            <span className="ledger-title">
-              <b>{r.title}</b>
-              <small>{r.tag} · {r.h}h</small>
-            </span>
-
-            <span className="ledger-check">
-              <Check size={15} strokeWidth={3} />
-            </span>
-          </button>
-        ))}
-
-        <div className="ledger-total" aria-live="polite">
+        <div className="ledger-total">
           <span>Logged today</span>
-          <b>{fmt(shown)}h</b>
+          <b>{fmt(total)}h</b>
         </div>
-
       </div>
     </div>
   );

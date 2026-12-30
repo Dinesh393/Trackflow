@@ -8,7 +8,6 @@ import { initAppearance } from "./utils/appearance";
 import "./index.css";
 import "./styles/enhancements.css";
 import "./styles/modals.css";
-import "./styles/sitewide.css";
 
 initAppearance();
 
