@@ -1,530 +1,96 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useEffect, useState } from "react";
 import {
-  ArrowRight, ArrowUpRight, CalendarDays, Check, ClipboardList,
-  FileSpreadsheet, FileText, FolderKanban, Layers3, Menu, Pause, Play, X
+  ArrowRight, ArrowUpRight, BarChart3, CalendarDays, Check,
+  CheckCircle2, ChevronRight, ClipboardList, FileText, FolderKanban,
+  Layers3, Menu, Sparkles, Target, Users, X, Clock3, ListTodo
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-
 import HowItWorks from "../components/HowItWorks";
-import "./Landing.css";
+import "./LandingPage.css";
 
-const NOTE = "Fixed the login page";
-
-const STAGES = [
-  { title: "You write it down", icon: ClipboardList },
-  { title: "Your project moves", icon: FolderKanban },
-  { title: "Your report is ready", icon: FileText }
-];
-
-const AUDIENCES = [
-  {
-    name: "Students",
-    line: "Keep a record of what you learn and build, so your mentor review or interview has real examples.",
-    spaces: ["College", "Placement prep", "Mini project"],
-    log: "Practised SQL joins and finished the ER diagram"
-  },
-  {
-    name: "Working professionals",
-    line: "Answer “what did you do this month?” from your records instead of from memory.",
-    spaces: ["Office", "Upskilling", "Personal"],
-    log: "Reviewed two pull requests and fixed the export bug"
-  },
-  {
-    name: "Freelancers",
-    line: "Give every client a separate space and send them a clear summary of the work done.",
-    spaces: ["Client website", "Client app", "My portfolio"],
-    log: "Delivered the homepage draft and noted the feedback"
-  }
-];
-
-const FAQS = [
-  ["What can I record in TrackFlow?", "Daily activities, progress, challenges and next steps, grouped by workspace and project."],
-  ["Can I keep work and personal goals apart?", "Yes. Each workspace has its own projects, so company work, personal goals and learning never mix."],
-  ["How do reports work?", "Choose the records you want, then download them as a PDF or Excel file. You can also generate an AI summary."],
-  ["What do I get after signing in?", "Workspaces, projects, tasks, daily logs, a calendar, analytics, reports and settings."]
-];
-
-const reducedMotion = () =>
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-/* Loops through: daily log -> project progress -> report. */
-function WorkFlow({ ready }) {
-  const [still] = useState(reducedMotion);
-  const [stage, setStage] = useState(still ? 2 : 0);
-  const [typed, setTyped] = useState(still ? NOTE.length : 0);
-  const [playing, setPlaying] = useState(!still);
-
+function FlowPreview() {
+  const [active, setActive] = useState(0);
   useEffect(() => {
-    if (!ready || !playing) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => setActive((v) => (v + 1) % 3), 2600);
+    return () => window.clearInterval(timer);
+  }, []);
 
-    if (stage === 0 && typed < NOTE.length) {
-      const t = setTimeout(() => setTyped(typed + 1), 60);
-      return () => clearTimeout(t);
-    }
-
-    const t = setTimeout(() => {
-      const next = (stage + 1) % STAGES.length;
-      if (next === 0) setTyped(0);
-      setStage(next);
-    }, stage === 2 ? 4200 : stage === 1 ? 2600 : 1100);
-
-    return () => clearTimeout(t);
-  }, [ready, playing, stage, typed]);
-
-  const jump = (i) => {
-    setPlaying(false);
-    setTyped(NOTE.length);
-    setStage(i);
-  };
-
-  const state = (i) => (i === stage ? "is-now" : i < stage ? "is-done" : "is-next");
-  const logged = stage > 0;
+  const steps = [
+    { icon: ClipboardList, title: "Daily work captured", detail: "A clear record of what moved forward today.", tag: "DAILY LOG", color: "mint" },
+    { icon: FolderKanban, title: "Projects stay organised", detail: "Tasks and priorities stay connected to the right work.", tag: "PROJECTS", color: "lime" },
+    { icon: BarChart3, title: "Progress becomes visible", detail: "Turn consistent updates into useful insights.", tag: "INSIGHTS", color: "blue" }
+  ];
+  const current = steps[active];
+  const Icon = current.icon;
 
   return (
-    <div className="lp-flow">
-      <div className="lp-flow-top">
-        <b>From a note to a report</b>
-        <button type="button" onClick={() => setPlaying(!playing)}
-          aria-label={playing ? "Pause animation" : "Play animation"}>
-          {playing ? <Pause size={14} /> : <Play size={14} />}
-        </button>
-      </div>
-
-      <ol>
-        {STAGES.map(({ title, icon: Icon }, i) => (
-          <li key={title} className={state(i)}>
-            <button type="button" className="lp-node" onClick={() => jump(i)}
-              aria-label={`Show step: ${title}`}>
-              {i < stage ? <Check size={17} strokeWidth={3} /> : <Icon size={17} />}
-            </button>
-
-            <div className="lp-step">
-              <h3>{title}</h3>
-
-              {i === 0 && (
-                <p className="lp-note">
-                  {NOTE.slice(0, typed)}
-                  {stage === 0 && <i className="lp-caret" />}
-                </p>
-              )}
-
-              {i === 1 && (
-                <div className="lp-project">
-                  <div>
-                    <span>Website redesign</span>
-                    <b>{logged ? "3 of 4 tasks" : "2 of 4 tasks"}</b>
-                  </div>
-                  <div className="lp-track">
-                    <i style={{ transform: `scaleX(${logged ? 0.75 : 0.5})` }} />
-                  </div>
-                </div>
-              )}
-
-              {i === 2 && (
-                <div className="lp-report">
-                  <div className="lp-lines" aria-hidden="true"><i /><i /><i /></div>
-                  <span><FileText size={15} /> PDF</span>
-                  <span><FileSpreadsheet size={15} /> Excel</span>
-                </div>
-              )}
+    <div className="flow-stage" aria-label="Animated preview of the TrackFlow workflow">
+      <div className="flow-stage-top"><span className="window-dots"><i/><i/><i/></span><span>YOUR WORK, IN ONE VIEW</span><span className="flow-live"><i/> LIVE PREVIEW</span></div>
+      <div className="flow-board">
+        <div className="flow-sidebar"><div className="flow-mini-brand"><Layers3 size={17}/></div><span className="side-active"><CalendarDays size={16}/></span><span><FolderKanban size={16}/></span><span><ListTodo size={16}/></span><span><BarChart3 size={16}/></span></div>
+        <div className="flow-main">
+          <div className="flow-greeting"><div><small>WEDNESDAY · YOUR WORKSPACE</small><h3>A little progress, every day.</h3></div><span className="flow-avatar">D</span></div>
+          <div className="flow-stats"><div><small>PROJECTS</small><b>04</b><span>Across your workspaces</span></div><div><small>TASKS COMPLETED</small><b>18</b><span className="positive"><Check size={12}/> Moving forward</span></div><div><small>ACTIVITY</small><b>12</b><span>This month</span></div></div>
+          <div className="flow-lower">
+            <div className="flow-timeline"><div className="flow-block-title">Recent activity <span>View all <ChevronRight size={13}/></span></div>
+              {steps.map((step, i) => { const StepIcon = step.icon; return <div className={`flow-item ${active === i ? "is-current" : ""}`} key={step.tag}><span className="flow-item-icon"><StepIcon size={15}/></span><div><b>{step.title}</b><small>{i === 0 ? "Today · Daily log" : i === 1 ? "Website refresh · Project" : "Weekly overview · Analytics"}</small></div><CheckCircle2 size={15} className="flow-done"/></div>; })}
             </div>
-          </li>
-        ))}
-      </ol>
-
-      <small>Example preview</small>
+            <div className="flow-focus"><span className={`focus-icon ${current.color}`}><Icon size={19}/></span><small>THE TRACKFLOW FLOW</small><b key={current.title} className="focus-title">{current.title}</b><p>{current.detail}</p><div className="focus-progress"><i style={{ width: `${(active + 1) * 33.333}%` }}/></div><div className="focus-foot"><span>{current.tag}</span><span>0{active + 1} / 03</span></div></div>
+          </div>
+        </div>
+      </div>
+      <div className="flow-float float-note"><span><CheckCircle2 size={17}/></span><div><b>Small steps add up.</b><small>Your progress stays in view.</small></div></div>
+      <div className="flow-float float-report"><span><FileText size={17}/></span><div><b>Ready when you are</b><small>Clear reports from your work.</small></div></div>
+      <div className="flow-pagination" aria-label="Preview stage"><span className="flow-pips">{steps.map((s, i) => <button key={s.tag} aria-label={`Show ${s.tag.toLowerCase()} preview`} aria-pressed={active === i} onClick={() => setActive(i)}/>)}</span><span>{current.tag}</span></div>
     </div>
   );
 }
 
-/* Adds .is-seen once a section scrolls into view. */
-function useReveal(rootRef, ready) {
-  useEffect(() => {
-    if (!ready || !rootRef.current) return;
-
-    const items = rootRef.current.querySelectorAll("[data-reveal]");
-    if (!("IntersectionObserver" in window)) {
-      items.forEach((el) => el.classList.add("is-seen"));
-      return;
-    }
-
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => {
-        if (!e.isIntersecting) return;
-        e.target.classList.add("is-seen");
-        io.unobserve(e.target);
-      });
-    }, { threshold: 0.25 });
-
-    items.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, [rootRef, ready]);
+function MiniCalendar() {
+  const days = ["M", "T", "W", "T", "F", "S", "S"];
+  const dates = [null, null, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31];
+  return <div className="feature-calendar"><div className="feature-calendar-head"><b>December 2026</b><span>Activity view</span></div><div className="feature-calendar-grid">{days.map((d, i) => <small key={i}>{d}</small>)}{dates.map((d, i) => <span key={i} className={`${d === 30 ? "today" : ""} ${[2, 7, 11, 15, 18, 22, 26, 30].includes(d) ? "has-work" : ""}`}>{d || ""}</span>)}</div><div className="calendar-key"><i/> Days with activity <b>·</b> Select a date to review your work</div></div>;
 }
 
-function LandingPage({ openAuth, signedIn, logout, ready }) {
+export default function LandingPage({ openAuth, signedIn, logout, ready }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [audience, setAudience] = useState(0);
   const navigate = useNavigate();
-  const mainRef = useRef(null);
-  useReveal(mainRef, ready);
+  const go = (path) => signedIn ? navigate(path) : openAuth("login");
+  const navItems = [["Features", "#features"], ["How it works", "#how-it-works"], ["Why TrackFlow", "#about"], ["FAQ", "#faq"]];
+  return <div className={`landing-page ${ready ? "landing-ready" : ""}`}>
+    <a className="landing-skip" href="#landing-main">Skip to content</a>
+    <header className="landing-header">
+      <a className="landing-brand" href="#home" aria-label="TrackFlow home"><span><Layers3 size={20}/></span>track<span>flow</span></a>
+      <button className="landing-menu" aria-label="Toggle navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(v => !v)}>{menuOpen ? <X/> : <Menu/>}</button>
+      <nav className={menuOpen ? "is-open" : ""} aria-label="Main navigation">{navItems.map(([label, href]) => <a key={label} href={href} onClick={() => setMenuOpen(false)}>{label}</a>)}</nav>
+      <div className="landing-header-actions">{signedIn ? <button className="landing-login" onClick={logout}>Log out</button> : <button className="landing-login" onClick={() => openAuth("login")}>Log in</button>}<button className="landing-header-cta" onClick={() => signedIn ? navigate("/dashboard") : openAuth("signup")}>{signedIn ? "Open dashboard" : "Get started"}<ArrowUpRight size={16}/></button></div>
+    </header>
 
-  const who = AUDIENCES[audience];
+    <main id="landing-main">
+      <section className="landing-hero" id="home"><div className="landing-hero-inner">
+        <div className="hero-content"><div className="landing-eyebrow"><i/> A CLEARER WAY TO MOVE FORWARD</div><h1>Make your work<br/> <em>count.</em></h1><p className="landing-lead">Your projects, daily work and progress — brought together in one calm, organised space. Spend less time chasing updates and more time moving things forward.</p><div className="landing-hero-actions"><button className="landing-primary" onClick={() => openAuth("signup")}>Start tracking for free <ArrowRight size={17}/></button><a className="landing-secondary" href="#how-it-works">Explore how it works <span>↘</span></a></div><div className="hero-assurance"><span><CheckCircle2 size={16}/> Keep your work organised</span><span><CheckCircle2 size={16}/> See progress clearly</span></div></div>
+        <FlowPreview/>
+      </div><div className="hero-bottom-line"><span>ONE PLACE FOR THE WORK THAT MATTERS</span><div><span><Users size={16}/> Individuals & teams</span><span><Target size={16}/> Goals & projects</span><span><Clock3 size={16}/> Everyday progress</span></div></div></section>
 
-  const navItems = [
-    ["Features", "#features"],
-    ["How it works", "#how-it-works"],
-    ["About", "#about"]
-  ];
-
-  return (
-    <>
-
-      <a className="skip-link" href="#main">
-        Skip to content
-      </a>
-
-      <header className="site-header">
-
-        <a className="brand" href="#home" aria-label="TrackFlow home">
-          <span className="brand-mark">
-            <Layers3 size={20} strokeWidth={2.5} />
-          </span>
-          <span>track<span>flow</span></span>
-        </a>
-
-        <button
-          className="mobile-menu"
-          aria-label="Toggle navigation"
-          aria-expanded={menuOpen}
-          aria-controls="main-nav"
-          onClick={() => setMenuOpen(!menuOpen)}
-        >
-          {menuOpen ? <X size={21} /> : <Menu size={21} />}
-        </button>
-
-        <nav
-          id="main-nav"
-          aria-label="Primary"
-          className={`main-nav ${menuOpen ? "open" : ""}`}
-        >
-          {navItems.map(([label, href]) => (
-            <a
-              key={label}
-              href={href}
-              onClick={() => setMenuOpen(false)}
-            >
-              {label}
-            </a>
-          ))}
-
-          <a
-            className="mobile-nav-link"
-            href="#contact"
-            onClick={() => setMenuOpen(false)}
-          >
-            Contact
-          </a>
-
-          <div className="mobile-auth">
-            {signedIn ? (
-              <button
-                className="button button-outline"
-                onClick={logout}
-              >
-                Log out
-              </button>
-            ) : (
-              <button
-                className="button button-outline"
-                onClick={() => openAuth("login")}
-              >
-                Log in
-              </button>
-            )}
-
-            <button
-              className="button button-dark"
-              onClick={() => openAuth("signup")}
-            >
-              Get started <ArrowUpRight size={16} />
-            </button>
-          </div>
-        </nav>
-
-        <div className="header-actions">
-          {signedIn ? (
-            <button className="text-button" onClick={logout}>
-              Log out
-            </button>
-          ) : (
-            <button
-              className="text-button"
-              onClick={() => openAuth("login")}
-            >
-              Log in
-            </button>
-          )}
-
-          <button
-            className="button button-dark header-cta"
-            onClick={() => openAuth("signup")}
-          >
-            Get started <ArrowUpRight size={16} />
-          </button>
+      <section className="landing-features" id="features"><div className="landing-section-heading"><span className="landing-kicker">BUILT AROUND YOUR EVERYDAY WORK</span><h2>From busy days to<br/><em>clear progress.</em></h2><p>TrackFlow gives every part of your work a place — and helps you understand how it all adds up.</p></div>
+        <div className="landing-feature-grid">
+          <article className="landing-feature feature-calendar-card"><span className="landing-feature-icon"><CalendarDays size={21}/></span><span className="feature-number">01 / DAILY LOGS</span><h3>Remember what you did.</h3><p>Capture daily activities by date. Add more than one entry, then return to any day to see the work behind your progress.</p><MiniCalendar/></article>
+          <article className="landing-feature"><span className="landing-feature-icon icon-green"><FolderKanban size={21}/></span><span className="feature-number">02 / WORKSPACES</span><h3>Give every project a home.</h3><p>Separate different areas of work into workspaces. Organise projects, tasks, priorities and status without losing the bigger picture.</p><div className="workspace-stack"><div><span className="workspace-dot dot-one"/> Product development <b>03 projects</b></div><div><span className="workspace-dot dot-two"/> Learning & growth <b>02 projects</b></div><div><span className="workspace-dot dot-three"/> Personal goals <b>04 projects</b></div></div></article>
+          <article className="landing-feature"><span className="landing-feature-icon icon-blue"><BarChart3 size={21}/></span><span className="feature-number">03 / ANALYTICS</span><h3>Make progress visible.</h3><p>See task distribution, project progress, upcoming deadlines and activity trends in one useful overview.</p><div className="mini-bars"><div><span>Mon</span><i style={{height:"36%"}}/></div><div><span>Tue</span><i style={{height:"58%"}}/></div><div><span>Wed</span><i style={{height:"78%"}}/></div><div><span>Thu</span><i style={{height:"48%"}}/></div><div><span>Fri</span><i style={{height:"92%"}}/></div><div><span>Sat</span><i style={{height:"65%"}}/></div><div><span>Sun</span><i style={{height:"32%"}}/></div></div><small className="chart-caption">A simple view of your activity over time</small></article>
+          <article className="landing-feature report-feature"><span className="landing-feature-icon icon-lime"><FileText size={21}/></span><span className="feature-number">04 / REPORTS</span><h3>Turn updates into a story.</h3><p>Create focused reports from your daily logs, workflow, projects or tasks. Keep the important details ready to review and share.</p><div className="report-sheet"><div className="report-sheet-mark"><FileText size={18}/></div><div><b>Progress summary</b><small>Your selected work, clearly presented</small></div><span>PDF</span></div></article>
         </div>
+      </section>
 
-      </header>
+      <HowItWorks/>
 
-      <main id="main" ref={mainRef}>
+      <section className="landing-about" id="about"><div className="about-inner"><div className="about-visual"><div className="about-ring ring-a"/><div className="about-ring ring-b"/><div className="about-logo"><Layers3 size={31}/><b>trackflow</b><small>Make every day count.</small></div><span className="about-chip chip-top"><Check size={14}/> Work captured</span><span className="about-chip chip-bottom"><BarChart3 size={15}/> Progress in view</span></div><div className="about-copy"><span className="landing-kicker">WHY TRACKFLOW</span><h2>Good work deserves<br/><em>to be remembered.</em></h2><p>Progress is often made in small pieces: a task completed, a problem solved, a new skill practised, a project moved forward.</p><p>TrackFlow brings those pieces together. It helps you keep a record of your effort, stay on top of what matters and look back at how far you have come.</p><button className="landing-text-link" onClick={() => openAuth("signup")}>Build your progress trail <ArrowRight size={16}/></button></div></div></section>
 
-        <section className="section-wrap lp-hero" id="home">
-          <div className="lp-hero-copy">
-            <h1>Make every day <span>count.</span></h1>
+      <section className="landing-faq" id="faq"><div className="landing-section-heading"><span className="landing-kicker">GOOD TO KNOW</span><h2>A few things you<br/><em>might be wondering.</em></h2></div><div className="landing-faq-list"><details><summary>What can I manage with TrackFlow?<span>+</span></summary><p>You can organise workspaces, projects and tasks, record daily activities, use a calendar, review analytics and generate reports.</p></details><details><summary>Can I keep different areas of work separate?<span>+</span></summary><p>Yes. Create separate workspaces for different teams, roles, personal goals or learning, then organise each one with its own projects.</p></details><details><summary>Can I record more than one activity in a day?<span>+</span></summary><p>Yes. Daily logs are date-based, and you can add multiple entries for the same day.</p></details><details><summary>What can I include in a report?<span>+</span></summary><p>TrackFlow supports Daily Logs, Workflow, Project and Task reports, so you can focus on the source of information you want to review.</p></details><details><summary>How do I get started?<span>+</span></summary><p>Create an account, set up a workspace and add your first project or daily activity. You can build from there at your own pace.</p></details></div></section>
 
-            <p>
-              Write down what you did today. TrackFlow keeps it with the right
-              project and turns it into a report when someone asks.
-            </p>
+      <section className="landing-cta"><div className="landing-cta-inner"><div className="cta-decoration"><span/><span/><span/></div><span className="landing-kicker">START WITH TODAY</span><h2>One day at a time.<br/><em>One clearer picture.</em></h2><p>Bring your work together and give your progress the attention it deserves.</p><button className="landing-cta-button" onClick={() => signedIn ? navigate("/dashboard") : openAuth("signup")}>{signedIn ? "Go to your dashboard" : "Get started with TrackFlow"}<ArrowRight size={17}/></button><small>Plan your work. Capture your effort. See it add up.</small></div></section>
+    </main>
 
-            <div className="lp-actions">
-              <button className="button button-primary" onClick={() => openAuth("signup")}>
-                Start tracking for free <ArrowRight size={17} />
-              </button>
-              <a className="button button-light" href="#how-it-works">
-                See how it works
-              </a>
-            </div>
-          </div>
-
-          <WorkFlow ready={ready} />
-        </section>
-
-        <section className="section-wrap lp-features" id="features">
-          <header className="lp-head">
-            <h2>Stop rebuilding your month from memory</h2>
-            <p>Each part of TrackFlow answers a question you will be asked sooner or later.</p>
-          </header>
-
-          <article className="lp-row" data-reveal>
-            <div>
-              <CalendarDays size={24} />
-              <h3>“What did you do last Tuesday?”</h3>
-              <p>Open the date on your calendar and see the events, tasks and projects for that day.</p>
-            </div>
-            <div className="lp-week" aria-hidden="true">
-              {["Mon", "Tue", "Wed", "Thu", "Fri"].map((d, i) => (
-                <div key={d} className={i === 1 ? "is-picked" : ""} style={{ "--n": i }}>
-                  <b>{d}</b><i /><i />
-                </div>
-              ))}
-            </div>
-          </article>
-
-          <article className="lp-row" data-reveal>
-            <div>
-              <FolderKanban size={24} />
-              <h3>“How far along is the project?”</h3>
-              <p>Split work into workspaces, projects and tasks. Move each task from To Do to Completed and analytics updates from your own records.</p>
-            </div>
-            <div className="lp-bars" aria-hidden="true">
-              {[["Website redesign", 0.75], ["Exam preparation", 0.5], ["Portfolio", 0.9]].map(([name, v], i) => (
-                <div key={name} style={{ "--n": i, "--v": v }}>
-                  <span>{name}</span><i />
-                </div>
-              ))}
-            </div>
-          </article>
-
-          <article className="lp-row" data-reveal>
-            <div>
-              <FileText size={24} />
-              <h3>“Can you send me an update?”</h3>
-              <p>Generate a written AI summary, then download your records as a PDF or Excel report.</p>
-            </div>
-            <div className="lp-paper" aria-hidden="true">
-              <b>Monthly report</b>
-              {["Highlights", "Accomplishments", "Next steps"].map((t, i) => (
-                <div key={t} style={{ "--n": i }}>
-                  <span>{t}</span><i /><i />
-                </div>
-              ))}
-            </div>
-          </article>
-        </section>
-
-        <HowItWorks />
-
-        <section className="section-wrap lp-about" id="about">
-          <header className="lp-head">
-            <h2>Good work deserves to be remembered</h2>
-            <p>
-              Daily effort gets lost in scattered notes, chat messages and old
-              spreadsheets. TrackFlow gives it one home. See how it fits you.
-            </p>
-          </header>
-
-          <div className="lp-tabs" role="group" aria-label="Who TrackFlow is for">
-            {AUDIENCES.map((a, i) => (
-              <button type="button" key={a.name} aria-pressed={i === audience}
-                onClick={() => setAudience(i)}>
-                {a.name}
-              </button>
-            ))}
-          </div>
-
-          <div className="lp-who" key={who.name}>
-            <p>{who.line}</p>
-            <div>
-              <b>Your workspaces could be</b>
-              <ul>{who.spaces.map((s) => <li key={s}>{s}</li>)}</ul>
-              <b>A day’s log might say</b>
-              <blockquote>{who.log}</blockquote>
-            </div>
-          </div>
-        </section>
-
-        <section className="section-wrap lp-faq" id="faq">
-          <h2>Questions, answered</h2>
-          <div>
-            {FAQS.map(([q, a]) => (
-              <details key={q}>
-                <summary>{q}</summary>
-                <p>{a}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-
-        <section className="section-wrap lp-cta" id="contact">
-          <h2>What did you work on today?</h2>
-          <p>Create one workspace and add your first entry.</p>
-          <button className="button lp-cta-button" onClick={() => openAuth("signup")}>
-            Get started with TrackFlow <ArrowRight size={17} />
-          </button>
-        </section>
-
-      </main>
-
-      <footer className="site-footer">
-        <div className="section-wrap">
-
-          <div className="footer-main">
-
-            <div className="footer-brand-col">
-              <a className="brand footer-brand" href="#home">
-                <span className="brand-mark">
-                  <Layers3 size={20} />
-                </span>
-                <span>track<span>flow</span></span>
-              </a>
-
-              <p>
-                A little more clarity in every day.<br />
-                A better view of everything you do.
-              </p>
-            </div>
-
-            <div className="footer-col">
-              <b>Explore</b>
-              <a href="#features">Features</a>
-              <a href="#how-it-works">How it works</a>
-              <a href="#about">About us</a>
-              <a href="#faq">Questions</a>
-            </div>
-
-            <div className="footer-col">
-              <b>Workspace</b>
-
-              <button
-                type="button"
-                className="link-button"
-                onClick={() => signedIn ? navigate("/dashboard/calendar") : openAuth("login")}
-              >
-                Calendar
-              </button>
-
-              <button
-                type="button"
-                className="link-button"
-                onClick={() => signedIn ? navigate("/dashboard/projects") : openAuth("login")}
-              >
-                Projects & tasks
-              </button>
-
-              <button
-                type="button"
-                className="link-button"
-                onClick={() => signedIn ? navigate("/dashboard/reports") : openAuth("login")}
-              >
-                Reports
-              </button>
-
-              <button
-                type="button"
-                className="link-button"
-                onClick={() => signedIn ? navigate("/dashboard/analytics") : openAuth("login")}
-              >
-                Analytics
-              </button>
-            </div>
-
-            <div className="footer-col footer-contact">
-              <b>Get in touch</b>
-
-              <a href="mailto:hellotrackflow@gmail.com">
-                hellotrackflow@gmail.com
-              </a>
-
-              <span>
-                Have a question or an idea?<br />
-                We'd love to hear from you.
-              </span>
-
-              <a
-                className="footer-contact-link"
-                href="mailto:hellotrackflow@gmail.com"
-              >
-                Send us a message <ArrowUpRight size={14} />
-              </a>
-            </div>
-
-          </div>
-
-          <div className="footer-bottom">
-
-            <span>© 2026 TrackFlow. All rights reserved.</span>
-
-            <div>
-              <button
-                type="button"
-                className="link-button"
-                onClick={() => navigate("/privacy")}
-              >
-                Privacy
-              </button>
-
-              <button
-                type="button"
-                className="link-button"
-                onClick={() => navigate("/terms")}
-              >
-                Terms
-              </button>
-
-              <a href="#home">Back to top ↑</a>
-            </div>
-
-            <span className="footer-made">
-              Made for everyday progress
-            </span>
-
-          </div>
-
-        </div>
-      </footer>
-
-    </>
-  );
+    <footer className="landing-footer"><div className="footer-main"><div className="footer-brand-block"><a className="landing-brand" href="#home"><span><Layers3 size={20}/></span>track<span>flow</span></a><p>A little more clarity in every day.<br/>A better view of everything you do.</p></div><div className="footer-links"><b>Explore</b><a href="#features">Features</a><a href="#how-it-works">How it works</a><a href="#about">Why TrackFlow</a><a href="#faq">FAQ</a></div><div className="footer-links"><b>Your workspace</b><button onClick={() => go("/dashboard/calendar")}>Calendar</button><button onClick={() => go("/dashboard/projects")}>Projects & tasks</button><button onClick={() => go("/dashboard/daily-logs")}>Daily logs</button><button onClick={() => go("/dashboard/reports")}>Reports</button></div><div className="footer-links footer-contact"><b>Have a question?</b><a href="mailto:hellotrackflow@gmail.com">hellotrackflow@gmail.com</a><span>We'd be glad to hear from you.</span></div></div><div className="footer-bottom"><span>© 2026 TrackFlow. All rights reserved.</span><div><button onClick={() => navigate("/privacy")}>Privacy</button><button onClick={() => navigate("/terms")}>Terms</button><a href="#home">Back to top ↑</a></div><span>Made for everyday progress</span></div></footer>
+  </div>;
 }
-
-export default LandingPage;
