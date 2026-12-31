@@ -1,154 +1,87 @@
-import React from "react";
-import { Link, useNavigate } from "react-router-dom";
+import React, { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import {
-    ArrowLeft,
-    ArrowRight,
-    ShieldCheck,
-    FileText,
-    Lock,
-    Layers3
+    ShieldCheck, Lock, Layers3, Home, Ban, Cookie, Download, Trash2
 } from "lucide-react";
 
 import "./LegalPages.css";
 
 
-function LegalLayout({
-    title,
-    subtitle,
-    icon: Icon,
-    children,
-    currentPage
-}) {
-    const navigate = useNavigate();
+function LegalLayout({ title, subtitle, children, currentPage }) {
+    const bodyRef = useRef(null);
+    const [sections, setSections] = useState([]);
+    const [active, setActive] = useState("");
+
+    // Build the contents list from the document and highlight the section being read.
+    useEffect(() => {
+        window.scrollTo(0, 0);
+        const nodes = [...bodyRef.current.querySelectorAll("section[id]")];
+        setSections(nodes.map((node) => ({
+            id: node.id,
+            label: node.querySelector("h2").textContent.replace(/^\d+\.\s*/, "")
+        })));
+
+        const onScroll = () => {
+            const passed = nodes.filter((node) => node.getBoundingClientRect().top <= 140);
+            setActive((passed.at(-1) || nodes[0])?.id || "");
+        };
+        onScroll();
+        window.addEventListener("scroll", onScroll, { passive: true });
+        return () => window.removeEventListener("scroll", onScroll);
+    }, [currentPage]);
+
+    const tab = (page, label) => (
+        <Link to={`/${page}`} aria-current={currentPage === page ? "page" : undefined}>
+            {label}
+        </Link>
+    );
 
     return (
         <main className="legal-page">
-
-            <header className="site-header">
-
-                <Link to="/" className="brand">
-                    <span className="brand-mark">
-                        <Layers3 size={20} strokeWidth={2.5} />
-                    </span>
-
-                    <span>
-                        track<span>flow</span>
-                    </span>
+            <header className="legal-header">
+                <Link to="/" className="legal-brand">
+                    <span><Layers3 size={20} strokeWidth={2.5} /></span>
+                    <b>track<em>flow</em></b>
                 </Link>
-
-                <button
-                    className="legal-back-button"
-                    onClick={() => navigate(-1)}
-                >
-                    <ArrowLeft size={16} />
-                    Go back
-                </button>
-
+                <nav aria-label="Legal documents">
+                    {tab("terms", "Terms")}
+                    {tab("privacy", "Privacy")}
+                </nav>
+                <Link to="/" className="legal-home">
+                    <Home size={16} />
+                    Return to home
+                </Link>
             </header>
 
-
             <section className="legal-hero">
-
-                <div className="legal-hero-icon">
-                    <Icon size={25} />
+                <div>
+                    <h1>{title}</h1>
+                    <p>{subtitle}</p>
+                    <small>Version 1.1. Last updated December 31, 2026.</small>
                 </div>
-
-                <div className="legal-eyebrow">
-                    TrackFlow legal
-                </div>
-
-                <h1>{title}</h1>
-
-                <p>{subtitle}</p>
-
-                <div className="legal-meta">
-                    <span>Version 1.1</span>
-                    <span className="legal-meta-dot"></span>
-                    <span>Last updated: December 31, 2026</span>
-                </div>
-
             </section>
 
-
-            <div className="legal-content-layout">
-
-                <aside className="legal-sidebar">
-
-                    <div className="legal-sidebar-title">
-                        Legal documents
-                    </div>
-
-                    <Link
-                        to="/terms"
-                        className={
-                            currentPage === "terms"
-                                ? "legal-nav-link active"
-                                : "legal-nav-link"
-                        }
-                    >
-                        <FileText size={17} />
-                        Terms & Conditions
-                    </Link>
-
-                    <Link
-                        to="/privacy"
-                        className={
-                            currentPage === "privacy"
-                                ? "legal-nav-link active"
-                                : "legal-nav-link"
-                        }
-                    >
-                        <ShieldCheck size={17} />
-                        Privacy Policy
-                    </Link>
-
-                    <div className="legal-sidebar-note">
-                        <Lock size={17} />
-
-                        <p>
-                            Your trust matters. We aim to handle your
-                            information responsibly and transparently.
-                        </p>
-                    </div>
-
+            <div className="legal-layout">
+                <aside className="legal-toc">
+                    <b>On this page</b>
+                    <ol>
+                        {sections.map(({ id, label }) => (
+                            <li key={id}>
+                                <a href={`#${id}`} className={active === id ? "active" : undefined}>{label}</a>
+                            </li>
+                        ))}
+                    </ol>
                 </aside>
 
-
-                <article className="legal-document">
-
+                <article className="legal-document" ref={bodyRef}>
                     {children}
-
-                    <div className="legal-document-footer">
-
-                        <Link to="/">
-                            <ArrowLeft size={16} />
-                            Back to TrackFlow
-                        </Link>
-
-                        {currentPage === "terms" ? (
-                            <Link to="/privacy">
-                                Privacy Policy
-                                <ArrowRight size={16} />
-                            </Link>
-                        ) : (
-                            <Link to="/terms">
-                                Terms & Conditions
-                                <ArrowRight size={16} />
-                            </Link>
-                        )}
-
-                    </div>
-
                 </article>
-
             </div>
 
-
             <footer className="legal-footer">
-                <span>© {new Date().getFullYear()} TrackFlow.</span>
-                <span>Make progress visible.</span>
+                <span>© {new Date().getFullYear()} TrackFlow. Make progress visible.</span>
+                <a href="mailto:hellotrackflow@gmail.com">hellotrackflow@gmail.com</a>
             </footer>
-
         </main>
     );
 }
@@ -161,7 +94,6 @@ export function TermsAndConditions() {
         <LegalLayout
             title="Terms & Conditions"
             subtitle="A few important things to understand before using TrackFlow."
-            icon={FileText}
             currentPage="terms"
         >
 
@@ -372,7 +304,6 @@ export function PrivacyPolicy() {
         <LegalLayout
             title="Privacy Policy"
             subtitle="Understand what information TrackFlow handles and how it is used."
-            icon={ShieldCheck}
             currentPage="privacy"
         >
 
@@ -381,15 +312,27 @@ export function PrivacyPolicy() {
                 needed, and how you can download or delete it.
             </div>
 
+            <ul className="legal-glance">
+                <li><Ban size={20} /><b>We don’t sell your data</b><span>Your personal information is not for sale.</span></li>
+                <li><Cookie size={20} /><b>No advertising cookies</b><span>Browser storage runs sign-in and your preferences.</span></li>
+                <li><Download size={20} /><b>Take a copy</b><span>Download your records from Settings.</span></li>
+                <li><Trash2 size={20} /><b>Delete your account</b><span>Remove your account and work from Settings.</span></li>
+            </ul>
+
             <section id="information">
                 <h2>1. Information we collect</h2>
-                <p>We collect what you give us and what is needed to run your account:</p>
-                <ul>
-                    <li>Account details: name, email address and password, plus phone number, job title and organization if you add them.</li>
-                    <li>Your work: workspaces, projects, tasks, daily logs, calendar events and reports.</li>
-                    <li>Messages you send us through the contact form.</li>
-                    <li>Technical data, such as sign-in sessions and IP address, used to run and protect the service.</li>
-                </ul>
+                <p>We collect what you give us and what is needed to run your account.</p>
+                <div className="legal-table">
+                    <table>
+                        <thead><tr><th>Category</th><th>What it includes</th><th>Why we need it</th></tr></thead>
+                        <tbody>
+                        <tr><th scope="row">Account</th><td>Name, email, password, and optionally phone, job title and organization</td><td>To create and secure your account</td></tr>
+                        <tr><th scope="row">Your work</th><td>Workspaces, projects, tasks, daily logs, calendar events and reports</td><td>To save, show and analyse your work</td></tr>
+                        <tr><th scope="row">Messages</th><td>What you send through the contact form</td><td>To answer you</td></tr>
+                        <tr><th scope="row">Technical</th><td>Sign-in sessions and IP address</td><td>To run and protect the service</td></tr>
+                        </tbody>
+                    </table>
+                </div>
             </section>
 
             <section id="usage-information">

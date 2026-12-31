@@ -24,3 +24,14 @@
 @media(max-width:390px){.landing-header-cta{font-size:0}}
 .landing-brand>span:last-child{margin-left:-9px}
 @media(min-width:761px){.hero-content h1{font-size:clamp(52px,5.4vw,74px)}.flow-stage{padding-top:30px;padding-bottom:70px}.float-note{top:2px}.float-report{bottom:4px}.flow-pagination{bottom:30px}}
+/* Phones: the header keeps only the logo and hamburger; account actions live in the menu */
+.landing-menu-actions{display:none}
+@media(max-width:760px){
+.landing-header .landing-header-actions{display:none}
+.landing-header .landing-menu{margin-left:auto}
+.landing-menu-actions{display:grid;gap:10px;margin-top:10px;padding-top:14px;border-top:1px solid var(--lp-line)}
+.landing-menu-actions button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:11px;font-size:16px;font-weight:650}
+.landing-page .menu-login{border:1px solid var(--lp-line);background:#fff;color:var(--lp-ink)}
+.landing-page .menu-start{border:0;background:var(--lp-ink);color:#fff}
+.landing-header nav{max-height:calc(100dvh - 76px);overflow-y:auto}
+}
