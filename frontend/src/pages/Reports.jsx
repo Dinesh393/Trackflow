@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useOutletContext, useSearchParams } from "react-router-dom";
 
@@ -560,21 +559,22 @@ function Reports() {
     // ==========================================
 
     async function exportExcel() {
-        if (!selectedMonth) {
-            showToast("Please select a reporting month.", "error");
+        if (!reportSourceReady) {
+            showToast("Choose the report data first.", "error");
             return;
         }
 
-        if (!monthlyActivities.length) {
-            showToast("No Daily Logs available for this month.", "error");
-            return;
-        }
+        const params = new URLSearchParams({ type: reportType });
+        if (isMonthlyReport || isWorkspaceReport) params.set("month", selectedMonth);
+        if (isWorkspaceReport) params.set("workspaceIds", selectedWorkspaces.join(","));
+        if (reportType === "PROJECT") params.set("projectId", selectedProjectId);
+        if (reportType === "TASK") params.set("taskId", selectedTaskId);
 
         try {
             setExportingExcel(true);
 
             const excelBlob = await apiRequestBlob(
-                `/api/reports/daily-logs/excel?month=${encodeURIComponent(selectedMonth)}`,
+                `/api/reports/excel?${params}`,
                 {
                     method: "GET",
                     headers: {
@@ -591,7 +591,7 @@ function Reports() {
             const link = document.createElement("a");
 
             link.href = url;
-            link.download = `TrackFlow-Daily-Logs-${selectedMonth}.xlsx`;
+            link.download = `TrackFlow-${reportType.toLowerCase().replaceAll("_", "-")}${isMonthlyReport || isWorkspaceReport ? `-${selectedMonth}` : ""}.xlsx`;
 
             document.body.appendChild(link);
             link.click();
@@ -782,7 +782,6 @@ function Reports() {
                     </p>
                 </div>
 
-                {isMonthlyReport && (
                     <div className="reports-header-actions">
                         <button
                             className="reports-excel-button"
@@ -790,7 +789,7 @@ function Reports() {
                             disabled={
                                 loading ||
                                 exportingExcel ||
-                                !monthlyActivities.length
+                                !reportSourceReady
                             }
                             type="button"
                         >
@@ -805,6 +804,7 @@ function Reports() {
                             {exportingExcel ? "Exporting..." : "Export Excel"}
                         </button>
 
+                        {isMonthlyReport && (
                         <button
                             className="reports-export-button"
                             onClick={exportPDF}
@@ -814,8 +814,8 @@ function Reports() {
                             <Download size={16} />
                             Export Overview
                         </button>
+                        )}
                     </div>
-                )}
             </header>
 
             <section className="reports-ai-studio">

@@ -6,6 +6,7 @@ import Sidebar from "./Sidebar";
 import "./DashboardLayout.css";
 import "./polish.css";
 import "./dark.css";
+import "./dashboard-pro.css";
 
 function DashboardLayout({ user, logout }) {
     const [sidebarOpen, setSidebarOpen] = useState(false);
