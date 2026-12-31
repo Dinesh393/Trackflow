@@ -1,13 +1,11 @@
-/* Shared polish for all signed-in pages. Uses theme variables, so dark mode keeps working. */
-html .dashboard-layout .dashboard-content{max-width:1320px;margin-inline:auto}
-html .dashboard-layout :is(.dashboard-header,.workspaces-header,.projects-header,.tasks-header,.daily-logs-header,.calendar-header,.analytics-header,.reports-header,.settings-header){position:relative;overflow:hidden;padding:26px 30px;margin-bottom:24px;border:0;border-radius:18px;background:linear-gradient(120deg,#12372a,#1d5c41);box-shadow:0 14px 34px -22px #0b2a1fb0}
-html .dashboard-layout :is(.dashboard-header,.workspaces-header,.projects-header,.tasks-header,.daily-logs-header,.calendar-header,.analytics-header,.reports-header,.settings-header) :is(h1,h2){color:#fff}
-html .dashboard-layout :is(.dashboard-header,.workspaces-header,.projects-header,.tasks-header,.daily-logs-header,.calendar-header,.analytics-header,.reports-header,.settings-header) :is(p,span:not(button span)){color:#d5e6db}
-html .dashboard-layout :is(.settings-panel,.settings-navigation,.reports-ai-studio,.contact-card,.project-details-card,.workspace-panel){border-radius:16px;box-shadow:0 1px 2px #12372a0a,0 12px 28px -24px #12372a66}
-html .dashboard-layout button{transition:background-color .2s,border-color .2s,box-shadow .2s}
-html .dashboard-layout :is(button,a,input,select,textarea):focus-visible{outline:3px solid #76b99a;outline-offset:2px}
-html .dashboard-layout :is(input,select,textarea){border-radius:10px}
-html .dashboard-layout .reports-header-actions button{min-height:44px;border-radius:10px}
-html .dashboard-layout .reports-header .reports-excel-button{background:#d8f26a;border-color:#d8f26a;color:#12372a}
-html .dashboard-layout .reports-header .reports-excel-button :is(span,svg){color:inherit}
-@media(max-width:600px){html .dashboard-layout :is([class$="-header"]){padding:20px 18px}}
+/* Minimal look for all signed-in pages: flat surfaces, thin borders, quiet headings. */
+html .dashboard-layout,html .dashboard-layout .dashboard-main{background:var(--bg,#f8faf8)}
+html .dashboard-layout .dashboard-content{max-width:1240px;margin-inline:auto}
+html .dashboard-layout :is(.dashboard-header,.workspaces-header,.projects-header,.tasks-header,.daily-logs-header,.calendar-header,.analytics-header,.reports-header,.settings-header,.project-details-heading,.workspace-overview-heading){background:none;border:0;border-bottom:1px solid var(--line,#e3e9e3);border-radius:0;box-shadow:none;padding:4px 0 18px;margin-bottom:22px}
+html .dashboard-layout :is([class$="-eyebrow"]){display:none}
+html .dashboard-layout .dashboard-content h1{font:600 26px/1.25 var(--font-display),Georgia,serif}
+html .dashboard-layout :is(.dashboard-panel,.dashboard-stat,.dashboard-stat-card,.workspace-card,.workspace-panel,.workspace-info-panel,.workspace-stat,.workspace-stat-card,.project-card,.projects-stat,.projects-stat-card,.project-details-card,.project-task-card,.project-task-stat,.tasks-stat,.tasks-stat-card,.tasks-content-card,.daily-log-card,.daily-log-stat,.calendar-main-card,.calendar-summary-card,.calendar-detail-card,.analytics-panel,.analytics-stat,.analytics-stat-card,.analytics-project-card,.analytics-project-panel,.analytics-workspace-panel,.reports-panel,.reports-stat,.reports-stat-card,.reports-ai-studio,.settings-panel,.settings-navigation,.contact-card){background:var(--surface,#fff);background-image:none;border:1px solid var(--line,#e3e9e3);border-radius:12px;box-shadow:none}
+html .dashboard-layout :is([class$="-card"],[class$="-panel"],[class$="-stat"]):hover{transform:none;box-shadow:none}
+html .dashboard-layout :is(input,select,textarea,button){border-radius:8px;box-shadow:none}
+html .dashboard-layout .reports-header-actions button{min-height:42px}
+html .dashboard-layout .dashboard-welcome{background:none;border:0;border-bottom:1px solid var(--line,#e3e9e3);border-radius:0;box-shadow:none;padding:4px 0 18px}

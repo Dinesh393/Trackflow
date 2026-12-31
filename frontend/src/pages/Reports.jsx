@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useOutletContext, useSearchParams } from "react-router-dom";
 
@@ -746,14 +747,6 @@ function Reports() {
         showToast("PDF download started.", "success");
     }
 
-    function exportPDF() {
-        if (!monthlyActivities.length) {
-            showToast("No activities available to export.", "error");
-            return;
-        }
-
-        window.print();
-    }
 
     if (!user?.applicationStartDate) {
         return (
@@ -804,17 +797,6 @@ function Reports() {
                             {exportingExcel ? "Exporting..." : "Export Excel"}
                         </button>
 
-                        {isMonthlyReport && (
-                        <button
-                            className="reports-export-button"
-                            onClick={exportPDF}
-                            disabled={loading || !monthlyActivities.length}
-                            type="button"
-                        >
-                            <Download size={16} />
-                            Export Overview
-                        </button>
-                        )}
                     </div>
             </header>
 
