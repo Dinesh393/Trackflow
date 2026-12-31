@@ -11,24 +11,49 @@ function LegalLayout({ title, subtitle, children, currentPage }) {
     const bodyRef = useRef(null);
     const [sections, setSections] = useState([]);
     const [active, setActive] = useState("");
+    const locked = useRef(false);
 
     // Build the contents list from the document and highlight the section being read.
     useEffect(() => {
-        window.scrollTo(0, 0);
         const nodes = [...bodyRef.current.querySelectorAll("section[id]")];
         setSections(nodes.map((node) => ({
             id: node.id,
             label: node.querySelector("h2").textContent.replace(/^\d+\.\s*/, "")
         })));
 
+        // A link to a section (for example /terms#account) opens on that section.
+        const linked = nodes.find((node) => `#${node.id}` === window.location.hash);
+        locked.current = Boolean(linked);
+        if (linked) {
+            linked.scrollIntoView({ behavior: "auto" });
+            setActive(linked.id);
+        } else {
+            window.scrollTo(0, 0);
+        }
+
         const onScroll = () => {
-            const passed = nodes.filter((node) => node.getBoundingClientRect().top <= 140);
-            setActive((passed.at(-1) || nodes[0])?.id || "");
+            // A clicked entry stays selected until the reader scrolls on their own.
+            if (locked.current) return;
+            const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+            const passed = nodes.filter((node) => node.getBoundingClientRect().top <= window.innerHeight * 0.35);
+            setActive((atBottom ? nodes.at(-1) : passed.at(-1) || nodes[0])?.id || "");
         };
-        onScroll();
+        const unlock = () => { locked.current = false; };
+        const userInput = ["wheel", "touchstart", "keydown", "mousedown"];
+
+        if (!linked) onScroll();
         window.addEventListener("scroll", onScroll, { passive: true });
-        return () => window.removeEventListener("scroll", onScroll);
+        userInput.forEach((type) => window.addEventListener(type, unlock, { passive: true }));
+        return () => {
+            window.removeEventListener("scroll", onScroll);
+            userInput.forEach((type) => window.removeEventListener(type, unlock));
+        };
     }, [currentPage]);
+
+    const choose = (id) => {
+        locked.current = true;
+        setActive(id);
+    };
 
     const tab = (page, label) => (
         <Link to={`/${page}`} aria-current={currentPage === page ? "page" : undefined}>
@@ -67,7 +92,7 @@ function LegalLayout({ title, subtitle, children, currentPage }) {
                     <ol>
                         {sections.map(({ id, label }) => (
                             <li key={id}>
-                                <a href={`#${id}`} className={active === id ? "active" : undefined}>{label}</a>
+                                <a href={`#${id}`} className={active === id ? "active" : undefined} onClick={() => choose(id)}>{label}</a>
                             </li>
                         ))}
                     </ol>

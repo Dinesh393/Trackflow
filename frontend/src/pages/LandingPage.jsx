@@ -1,441 +1,96 @@
-import React, { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import React, { useEffect, useState } from "react";
 import {
-    ShieldCheck, Lock, Layers3, Home, Ban, Cookie, Download, Trash2
+  ArrowRight, ArrowUpRight, BarChart3, CalendarDays, Check,
+  CheckCircle2, ChevronRight, ClipboardList, FileText, FolderKanban,
+  Layers3, Menu, Sparkles, Target, Users, X, Clock3, ListTodo
 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import HowItWorks from "../components/HowItWorks";
+import "./LandingPage.css";
 
-import "./LegalPages.css";
+function FlowPreview() {
+  const [active, setActive] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => setActive((v) => (v + 1) % 3), 2600);
+    return () => window.clearInterval(timer);
+  }, []);
 
+  const steps = [
+    { icon: ClipboardList, title: "Daily work captured", detail: "A clear record of what moved forward today.", tag: "DAILY LOG", color: "mint" },
+    { icon: FolderKanban, title: "Projects stay organised", detail: "Tasks and priorities stay connected to the right work.", tag: "PROJECTS", color: "lime" },
+    { icon: BarChart3, title: "Progress becomes visible", detail: "Turn consistent updates into useful insights.", tag: "INSIGHTS", color: "blue" }
+  ];
+  const current = steps[active];
+  const Icon = current.icon;
 
-function LegalLayout({ title, subtitle, children, currentPage }) {
-    const bodyRef = useRef(null);
-    const [sections, setSections] = useState([]);
-    const [active, setActive] = useState("");
-    const locked = useRef(false);
-
-    // Build the contents list from the document and highlight the section being read.
-    useEffect(() => {
-        const nodes = [...bodyRef.current.querySelectorAll("section[id]")];
-        setSections(nodes.map((node) => ({
-            id: node.id,
-            label: node.querySelector("h2").textContent.replace(/^\d+\.\s*/, "")
-        })));
-
-        // A link to a section (for example /terms#account) opens on that section.
-        const linked = nodes.find((node) => `#${node.id}` === window.location.hash);
-        locked.current = Boolean(linked);
-        if (linked) {
-            linked.scrollIntoView({ behavior: "auto" });
-            setActive(linked.id);
-        } else {
-            window.scrollTo(0, 0);
-        }
-
-        const onScroll = () => {
-            // A clicked entry stays selected until the reader scrolls on their own.
-            if (locked.current) return;
-            const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
-            const passed = nodes.filter((node) => node.getBoundingClientRect().top <= window.innerHeight * 0.35);
-            setActive((atBottom ? nodes.at(-1) : passed.at(-1) || nodes[0])?.id || "");
-        };
-        const unlock = () => { locked.current = false; };
-        const userInput = ["wheel", "touchstart", "keydown", "mousedown"];
-
-        if (!linked) onScroll();
-        window.addEventListener("scroll", onScroll, { passive: true });
-        userInput.forEach((type) => window.addEventListener(type, unlock, { passive: true }));
-        return () => {
-            window.removeEventListener("scroll", onScroll);
-            userInput.forEach((type) => window.removeEventListener(type, unlock));
-        };
-    }, [currentPage]);
-
-    const choose = (id) => {
-        locked.current = true;
-        setActive(id);
-    };
-
-    const tab = (page, label) => (
-        <Link to={`/${page}`} aria-current={currentPage === page ? "page" : undefined}>
-            {label}
-        </Link>
-    );
-
-    return (
-        <main className="legal-page">
-            <header className="legal-header">
-                <Link to="/" className="legal-brand">
-                    <span><Layers3 size={20} strokeWidth={2.5} /></span>
-                    <b>track<em>flow</em></b>
-                </Link>
-                <nav aria-label="Legal documents">
-                    {tab("terms", "Terms")}
-                    {tab("privacy", "Privacy")}
-                </nav>
-                <Link to="/" className="legal-home">
-                    <Home size={16} />
-                    Return to home
-                </Link>
-            </header>
-
-            <section className="legal-hero">
-                <div>
-                    <h1>{title}</h1>
-                    <p>{subtitle}</p>
-                    <small>Version 1.1. Last updated December 31, 2026.</small>
-                </div>
-            </section>
-
-            <div className="legal-layout">
-                <aside className="legal-toc">
-                    <b>On this page</b>
-                    <ol>
-                        {sections.map(({ id, label }) => (
-                            <li key={id}>
-                                <a href={`#${id}`} className={active === id ? "active" : undefined} onClick={() => choose(id)}>{label}</a>
-                            </li>
-                        ))}
-                    </ol>
-                </aside>
-
-                <article className="legal-document" ref={bodyRef}>
-                    {children}
-                </article>
+  return (
+    <div className="flow-stage" aria-label="Animated preview of the TrackFlow workflow">
+      <div className="flow-stage-top"><span className="window-dots"><i/><i/><i/></span><span>YOUR WORK, IN ONE VIEW</span><span className="flow-live"><i/> LIVE PREVIEW</span></div>
+      <div className="flow-board">
+        <div className="flow-sidebar"><div className="flow-mini-brand"><Layers3 size={17}/></div><span className="side-active"><CalendarDays size={16}/></span><span><FolderKanban size={16}/></span><span><ListTodo size={16}/></span><span><BarChart3 size={16}/></span></div>
+        <div className="flow-main">
+          <div className="flow-greeting"><div><small>WEDNESDAY · YOUR WORKSPACE</small><h3>A little progress, every day.</h3></div><span className="flow-avatar">D</span></div>
+          <div className="flow-stats"><div><small>PROJECTS</small><b>04</b><span>Across your workspaces</span></div><div><small>TASKS COMPLETED</small><b>18</b><span className="positive"><Check size={12}/> Moving forward</span></div><div><small>ACTIVITY</small><b>12</b><span>This month</span></div></div>
+          <div className="flow-lower">
+            <div className="flow-timeline"><div className="flow-block-title">Recent activity <span>View all <ChevronRight size={13}/></span></div>
+              {steps.map((step, i) => { const StepIcon = step.icon; return <div className={`flow-item ${active === i ? "is-current" : ""}`} key={step.tag}><span className="flow-item-icon"><StepIcon size={15}/></span><div><b>{step.title}</b><small>{i === 0 ? "Today · Daily log" : i === 1 ? "Website refresh · Project" : "Weekly overview · Analytics"}</small></div><CheckCircle2 size={15} className="flow-done"/></div>; })}
             </div>
-
-            <footer className="legal-footer">
-                <span>© {new Date().getFullYear()} TrackFlow. Make progress visible.</span>
-                <a href="mailto:hellotrackflow@gmail.com">hellotrackflow@gmail.com</a>
-            </footer>
-        </main>
-    );
+            <div className="flow-focus"><span className={`focus-icon ${current.color}`}><Icon size={19}/></span><small>THE TRACKFLOW FLOW</small><b key={current.title} className="focus-title">{current.title}</b><p>{current.detail}</p><div className="focus-progress"><i style={{ width: `${(active + 1) * 33.333}%` }}/></div><div className="focus-foot"><span>{current.tag}</span><span>0{active + 1} / 03</span></div></div>
+          </div>
+        </div>
+      </div>
+      <div className="flow-float float-note"><span><CheckCircle2 size={17}/></span><div><b>Small steps add up.</b><small>Your progress stays in view.</small></div></div>
+      <div className="flow-float float-report"><span><FileText size={17}/></span><div><b>Ready when you are</b><small>Clear reports from your work.</small></div></div>
+      <div className="flow-pagination" aria-label="Preview stage"><span className="flow-pips">{steps.map((s, i) => <button key={s.tag} aria-label={`Show ${s.tag.toLowerCase()} preview`} aria-pressed={active === i} onClick={() => setActive(i)}/>)}</span><span>{current.tag}</span></div>
+    </div>
+  );
 }
 
-
-// TERMS AND CONDITIONS
-export function TermsAndConditions() {
-
-    return (
-        <LegalLayout
-            title="Terms & Conditions"
-            subtitle="A few important things to understand before using TrackFlow."
-            currentPage="terms"
-        >
-
-            <div className="legal-intro">
-                Welcome to TrackFlow. These Terms & Conditions explain
-                the rules and responsibilities that apply when you
-                access or use our platform.
-            </div>
-
-
-            <section id="acceptance">
-                <h2>1. Acceptance of Terms</h2>
-
-                <p>
-                    By creating an account or using TrackFlow, you
-                    acknowledge that you have read and understood these
-                    Terms & Conditions and agree to follow them.
-                </p>
-
-                <p>
-                    If you do not agree with these terms, please do not
-                    create an account or use the platform.
-                </p>
-            </section>
-
-
-            <section id="eligibility">
-                <h2>2. Account Eligibility</h2>
-
-                <p>
-                    You must provide accurate information when creating
-                    your TrackFlow account. You are responsible for
-                    maintaining the accuracy of your account details.
-                </p>
-
-                <p>
-                    You must be legally capable of entering into an
-                    agreement under the laws applicable to you.
-                </p>
-            </section>
-
-
-            <section id="account">
-                <h2>3. Account Security</h2>
-
-                <p>
-                    You are responsible for keeping your login
-                    credentials confidential and for activities
-                    performed through your account.
-                </p>
-
-                <ul>
-                    <li>Use a strong and unique password.</li>
-                    <li>Do not share your account credentials.</li>
-                    <li>Notify us if you suspect unauthorized access.</li>
-                    <li>Log out when using a shared device.</li>
-                </ul>
-            </section>
-
-
-            <section id="usage">
-                <h2>4. Acceptable Use</h2>
-
-                <p>
-                    You agree to use TrackFlow responsibly and only
-                    for lawful purposes.
-                </p>
-
-                <p>You must not:</p>
-
-                <ul>
-                    <li>Attempt to gain unauthorized access to the platform.</li>
-                    <li>Interfere with the platform's operation or security.</li>
-                    <li>Upload malicious code or harmful content.</li>
-                    <li>Use the platform for fraudulent or unlawful activities.</li>
-                    <li>Misuse another person's account or information.</li>
-                </ul>
-            </section>
-
-
-            <section id="data">
-                <h2>5. Your Content and Data</h2>
-
-                <p>
-                    You retain responsibility for the information and
-                    content you add to TrackFlow, including your
-                    projects, tasks, workspaces, and daily logs.
-                </p>
-
-                <p>
-                    You should only upload information that you have
-                    the right to use and share. You are responsible for
-                    maintaining your own backups of important information.
-                </p>
-            </section>
-
-
-            <section id="availability">
-                <h2>6. Platform Availability</h2>
-
-                <p>
-                    We aim to keep TrackFlow available and functioning
-                    properly. However, uninterrupted access cannot be
-                    guaranteed.
-                </p>
-
-                <p>
-                    Maintenance, updates, technical problems, or
-                    circumstances beyond our control may temporarily
-                    affect availability.
-                </p>
-            </section>
-
-
-            <section id="changes">
-                <h2>7. Changes to TrackFlow</h2>
-
-                <p>
-                    Features, functionality, and services may change
-                    over time. We may add, modify, or discontinue
-                    features as the platform develops.
-                </p>
-            </section>
-
-
-            <section id="termination">
-                <h2>8. Account Suspension and Termination</h2>
-
-                <p>
-                    Access to TrackFlow may be restricted or suspended
-                    if an account is used in violation of these terms
-                    or in a way that threatens the security or
-                    operation of the platform.
-                </p>
-
-                <p>
-                    You may stop using TrackFlow at any time. Account
-                    deletion and associated data handling will be
-                    subject to the applicable privacy and data
-                    retention practices.
-                </p>
-            </section>
-
-
-            <section id="liability">
-                <h2>9. Limitation of Liability</h2>
-
-                <p>
-                    To the extent permitted by applicable law,
-                    TrackFlow is provided on an as-available basis.
-                    We do not guarantee that the platform will always
-                    be error-free or uninterrupted.
-                </p>
-
-                <p>
-                    Nothing in these terms excludes liability that
-                    cannot legally be excluded under applicable law.
-                </p>
-            </section>
-
-
-            <section id="changes-terms">
-                <h2>10. Changes to These Terms</h2>
-
-                <p>
-                    These Terms & Conditions may be updated as
-                    TrackFlow evolves. When changes are made, the
-                    updated version and revision date will be
-                    displayed on this page.
-                </p>
-
-                <p>
-                    Where required, we will ask users to review and
-                    accept significant changes before continuing
-                    to use the platform.
-                </p>
-            </section>
-
-
-            <section id="contact">
-                <h2>11. Contact</h2>
-
-                <p>
-                    Questions about these terms: <a href="mailto:hellotrackflow@gmail.com">hellotrackflow@gmail.com</a>.
-                </p>
-            </section>
-
-
-            <div className="legal-callout">
-                <ShieldCheck size={21} />
-
-                <p>
-                    Please also review our{" "}
-                    <Link to="/privacy">Privacy Policy</Link>
-                    {" "}to understand how your information is handled.
-                </p>
-            </div>
-
-        </LegalLayout>
-    );
+function MiniCalendar() {
+  const days = ["M", "T", "W", "T", "F", "S", "S"];
+  const dates = [null, null, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31];
+  return <div className="feature-calendar"><div className="feature-calendar-head"><b>December 2026</b><span>Activity view</span></div><div className="feature-calendar-grid">{days.map((d, i) => <small key={i}>{d}</small>)}{dates.map((d, i) => <span key={i} className={`${d === 30 ? "today" : ""} ${[2, 7, 11, 15, 18, 22, 26, 30].includes(d) ? "has-work" : ""}`}>{d || ""}</span>)}</div><div className="calendar-key"><i/> Days with activity <b>·</b> Select a date to review your work</div></div>;
 }
 
+export default function LandingPage({ openAuth, signedIn, logout, ready }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const navigate = useNavigate();
+  const go = (path) => signedIn ? navigate(path) : openAuth("login");
+  const navItems = [["Features", "#features"], ["How it works", "#how-it-works"], ["Why TrackFlow", "#about"], ["FAQ", "#faq"]];
+  return <div className={`landing-page ${ready ? "landing-ready" : ""}`}>
+    <a className="landing-skip" href="#landing-main">Skip to content</a>
+    <header className="landing-header">
+      <a className="landing-brand" href="#home" aria-label="TrackFlow home"><span><Layers3 size={20}/></span>track<span>flow</span></a>
+      <button className="landing-menu" aria-label="Toggle navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(v => !v)}>{menuOpen ? <X/> : <Menu/>}</button>
+      <nav className={menuOpen ? "is-open" : ""} aria-label="Main navigation">{navItems.map(([label, href]) => <a key={label} href={href} onClick={() => setMenuOpen(false)}>{label}</a>)}<div className="landing-menu-actions"><button className="menu-login" onClick={() => { setMenuOpen(false); signedIn ? logout() : openAuth("login"); }}>{signedIn ? "Log out" : "Log in"}</button><button className="menu-start" onClick={() => { setMenuOpen(false); signedIn ? navigate("/dashboard") : openAuth("signup"); }}>{signedIn ? "Open dashboard" : "Get started"}<ArrowUpRight size={16}/></button></div></nav>
+      <div className="landing-header-actions">{signedIn ? <button className="landing-login" onClick={logout}>Log out</button> : <button className="landing-login" onClick={() => openAuth("login")}>Log in</button>}<button className="landing-header-cta" onClick={() => signedIn ? navigate("/dashboard") : openAuth("signup")}>{signedIn ? "Open dashboard" : "Get started"}<ArrowUpRight size={16}/></button></div>
+    </header>
 
-// PRIVACY POLICY
-export function PrivacyPolicy() {
+    <main id="landing-main">
+      <section className="landing-hero" id="home"><div className="landing-hero-inner">
+        <div className="hero-content"><div className="landing-eyebrow"><i/> A CLEARER WAY TO MOVE FORWARD</div><h1>Make your work<br/> <em>count.</em></h1><p className="landing-lead">Your projects, daily work and progress — brought together in one calm, organised space. Spend less time chasing updates and more time moving things forward.</p><div className="landing-hero-actions"><button className="landing-primary" onClick={() => openAuth("signup")}>Start tracking for free <ArrowRight size={17}/></button><a className="landing-secondary" href="#how-it-works">Explore how it works <span>↘</span></a></div><div className="hero-assurance"><span><CheckCircle2 size={16}/> Keep your work organised</span><span><CheckCircle2 size={16}/> See progress clearly</span></div></div>
+        <FlowPreview/>
+      </div><div className="hero-bottom-line"><span>ONE PLACE FOR THE WORK THAT MATTERS</span><div><span><Users size={16}/> Individuals & teams</span><span><Target size={16}/> Goals & projects</span><span><Clock3 size={16}/> Everyday progress</span></div></div></section>
 
-    return (
-        <LegalLayout
-            title="Privacy Policy"
-            subtitle="Understand what information TrackFlow handles and how it is used."
-            currentPage="privacy"
-        >
+      <section className="landing-features" id="features"><div className="landing-section-heading"><span className="landing-kicker">BUILT AROUND YOUR EVERYDAY WORK</span><h2>From busy days to<br/><em>clear progress.</em></h2><p>TrackFlow gives every part of your work a place — and helps you understand how it all adds up.</p></div>
+        <div className="landing-feature-grid">
+          <article className="landing-feature feature-calendar-card"><span className="landing-feature-icon"><CalendarDays size={21}/></span><span className="feature-number">01 / DAILY LOGS</span><h3>Remember what you did.</h3><p>Capture daily activities by date. Add more than one entry, then return to any day to see the work behind your progress.</p><MiniCalendar/></article>
+          <article className="landing-feature"><span className="landing-feature-icon icon-green"><FolderKanban size={21}/></span><span className="feature-number">02 / WORKSPACES</span><h3>Give every project a home.</h3><p>Separate different areas of work into workspaces. Organise projects, tasks, priorities and status without losing the bigger picture.</p><div className="workspace-stack"><div><span className="workspace-dot dot-one"/> Product development <b>03 projects</b></div><div><span className="workspace-dot dot-two"/> Learning & growth <b>02 projects</b></div><div><span className="workspace-dot dot-three"/> Personal goals <b>04 projects</b></div></div></article>
+          <article className="landing-feature"><span className="landing-feature-icon icon-blue"><BarChart3 size={21}/></span><span className="feature-number">03 / ANALYTICS</span><h3>Make progress visible.</h3><p>See task distribution, project progress, upcoming deadlines and activity trends in one useful overview.</p><div className="mini-bars"><div><span>Mon</span><i style={{height:"36%"}}/></div><div><span>Tue</span><i style={{height:"58%"}}/></div><div><span>Wed</span><i style={{height:"78%"}}/></div><div><span>Thu</span><i style={{height:"48%"}}/></div><div><span>Fri</span><i style={{height:"92%"}}/></div><div><span>Sat</span><i style={{height:"65%"}}/></div><div><span>Sun</span><i style={{height:"32%"}}/></div></div><small className="chart-caption">A simple view of your activity over time</small></article>
+          <article className="landing-feature report-feature"><span className="landing-feature-icon icon-lime"><FileText size={21}/></span><span className="feature-number">04 / REPORTS</span><h3>Turn updates into a story.</h3><p>Create focused reports from your daily logs, workflow, projects or tasks. Keep the important details ready to review and share.</p><div className="report-sheet"><div className="report-sheet-mark"><FileText size={18}/></div><div><b>Progress summary</b><small>Your selected work, clearly presented</small></div><span>PDF</span></div></article>
+        </div>
+      </section>
 
-            <div className="legal-intro">
-                This policy explains what TrackFlow collects, why it is
-                needed, and how you can download or delete it.
-            </div>
+      <HowItWorks/>
 
-            <ul className="legal-glance">
-                <li><Ban size={20} /><b>We don’t sell your data</b><span>Your personal information is not for sale.</span></li>
-                <li><Cookie size={20} /><b>No advertising cookies</b><span>Browser storage runs sign-in and your preferences.</span></li>
-                <li><Download size={20} /><b>Take a copy</b><span>Download your records from Settings.</span></li>
-                <li><Trash2 size={20} /><b>Delete your account</b><span>Remove your account and work from Settings.</span></li>
-            </ul>
+      <section className="landing-about" id="about"><div className="about-inner"><div className="about-visual"><div className="about-ring ring-a"/><div className="about-ring ring-b"/><div className="about-logo"><Layers3 size={31}/><b>trackflow</b><small>Make every day count.</small></div><span className="about-chip chip-top"><Check size={14}/> Work captured</span><span className="about-chip chip-bottom"><BarChart3 size={15}/> Progress in view</span></div><div className="about-copy"><span className="landing-kicker">WHY TRACKFLOW</span><h2>Good work deserves<br/><em>to be remembered.</em></h2><p>Progress is often made in small pieces: a task completed, a problem solved, a new skill practised, a project moved forward.</p><p>TrackFlow brings those pieces together. It helps you keep a record of your effort, stay on top of what matters and look back at how far you have come.</p><button className="landing-text-link" onClick={() => openAuth("signup")}>Build your progress trail <ArrowRight size={16}/></button></div></div></section>
 
-            <section id="information">
-                <h2>1. Information we collect</h2>
-                <p>We collect what you give us and what is needed to run your account.</p>
-                <div className="legal-table">
-                    <table>
-                        <thead><tr><th>Category</th><th>What it includes</th><th>Why we need it</th></tr></thead>
-                        <tbody>
-                        <tr><th scope="row">Account</th><td>Name, email, password, and optionally phone, job title and organization</td><td>To create and secure your account</td></tr>
-                        <tr><th scope="row">Your work</th><td>Workspaces, projects, tasks, daily logs, calendar events and reports</td><td>To save, show and analyse your work</td></tr>
-                        <tr><th scope="row">Messages</th><td>What you send through the contact form</td><td>To answer you</td></tr>
-                        <tr><th scope="row">Technical</th><td>Sign-in sessions and IP address</td><td>To run and protect the service</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </section>
+      <section className="landing-faq" id="faq"><div className="landing-section-heading"><span className="landing-kicker">GOOD TO KNOW</span><h2>A few things you<br/><em>might be wondering.</em></h2></div><div className="landing-faq-list"><details><summary>What can I manage with TrackFlow?<span>+</span></summary><p>You can organise workspaces, projects and tasks, record daily activities, use a calendar, review analytics and generate reports.</p></details><details><summary>Can I keep different areas of work separate?<span>+</span></summary><p>Yes. Create separate workspaces for different teams, roles, personal goals or learning, then organise each one with its own projects.</p></details><details><summary>Can I record more than one activity in a day?<span>+</span></summary><p>Yes. Daily logs are date-based, and you can add multiple entries for the same day.</p></details><details><summary>What can I include in a report?<span>+</span></summary><p>TrackFlow supports Daily Logs, Workflow, Project and Task reports, so you can focus on the source of information you want to review.</p></details><details><summary>How do I get started?<span>+</span></summary><p>Create an account, set up a workspace and add your first project or daily activity. You can build from there at your own pace.</p></details></div></section>
 
-            <section id="usage-information">
-                <h2>2. How we use it</h2>
-                <ul>
-                    <li>To create your account, verify your email and reset your password.</li>
-                    <li>To save and show your work, and to build analytics and reports.</li>
-                    <li>To answer your messages.</li>
-                    <li>To keep the service secure and fix problems.</li>
-                </ul>
-            </section>
+      <section className="landing-cta"><div className="landing-cta-inner"><div className="cta-decoration"><span/><span/><span/></div><span className="landing-kicker">START WITH TODAY</span><h2>One day at a time.<br/><em>One clearer picture.</em></h2><p>Bring your work together and give your progress the attention it deserves.</p><button className="landing-cta-button" onClick={() => signedIn ? navigate("/dashboard") : openAuth("signup")}>{signedIn ? "Go to your dashboard" : "Get started with TrackFlow"}<ArrowRight size={17}/></button><small>Plan your work. Capture your effort. See it add up.</small></div></section>
+    </main>
 
-            <section id="ai-reports">
-                <h2>3. AI reports</h2>
-                <p>When you ask for an AI report, the records you selected for it are processed to write the summary, and may be sent to an AI service provider for that purpose. Do not include passwords or other secrets in your entries. Check a generated report before you share it.</p>
-            </section>
-
-            <section id="storage">
-                <h2>4. Cookies and browser storage</h2>
-                <ul>
-                    <li>A secure, HttpOnly cookie keeps you signed in.</li>
-                    <li>Session storage holds a short-lived access token and your basic account details until the tab is closed or you log out.</li>
-                    <li>Local storage remembers your theme, text size and that this browser has signed in.</li>
-                </ul>
-                <p>We do not use advertising cookies.</p>
-            </section>
-
-            <section id="sharing">
-                <h2>5. Who we share it with</h2>
-                <p>We do not sell your personal information. It is handled by providers that help run TrackFlow (hosting, database, email and AI processing), and may be disclosed where the law requires it. Our pages load fonts from Google Fonts, so Google receives your IP address when they load.</p>
-            </section>
-
-            <section id="security">
-                <h2>6. Security</h2>
-                <p>We use reasonable safeguards to protect your information, but no online service can promise complete security. Use a strong password and log out on shared devices.</p>
-            </section>
-
-            <section id="retention">
-                <h2>7. Keeping and deleting data</h2>
-                <p>We keep your information while your account is open. You can delete your account in Settings, which removes your profile, workspaces, projects, tasks, daily logs and calendar events. Some records may be kept where the law or platform security requires it.</p>
-            </section>
-
-            <section id="rights">
-                <h2>8. Your choices</h2>
-                <ul>
-                    <li>Edit your details under Settings, then Profile.</li>
-                    <li>Download your records under Settings, then Your data.</li>
-                    <li>Delete your account under Settings, then Delete account.</li>
-                    <li>Sign out of all devices if you think someone else has access.</li>
-                </ul>
-                <p>For anything else about your data, email <a href="mailto:hellotrackflow@gmail.com">hellotrackflow@gmail.com</a>.</p>
-            </section>
-
-            <section id="children">
-                <h2>9. Children</h2>
-                <p>TrackFlow is not intended for anyone who is not allowed to use it under the law that applies to them.</p>
-            </section>
-
-            <section id="policy-changes">
-                <h2>10. Changes to this policy</h2>
-                <p>We may update this policy as TrackFlow changes. The latest version and date are shown at the top of this page.</p>
-            </section>
-
-            <section id="privacy-contact">
-                <h2>11. Contact us</h2>
-                <p>Questions about privacy: <a href="mailto:hellotrackflow@gmail.com">hellotrackflow@gmail.com</a>.</p>
-            </section>
-
-            <div className="legal-callout">
-                <Lock size={21} />
-
-                <p>
-                    For information about your responsibilities
-                    when using TrackFlow, read our{" "}
-                    <Link to="/terms">Terms & Conditions</Link>.
-                </p>
-            </div>
-
-        </LegalLayout>
-    );
+    <footer className="landing-footer"><div className="footer-main"><div className="footer-brand-block"><a className="landing-brand" href="#home"><span><Layers3 size={20}/></span>track<span>flow</span></a><p>A little more clarity in every day.<br/>A better view of everything you do.</p></div><div className="footer-links"><b>Explore</b><a href="#features">Features</a><a href="#how-it-works">How it works</a><a href="#about">Why TrackFlow</a><a href="#faq">FAQ</a></div><div className="footer-links"><b>Your workspace</b><button onClick={() => go("/dashboard/calendar")}>Calendar</button><button onClick={() => go("/dashboard/projects")}>Projects & tasks</button><button onClick={() => go("/dashboard/daily-logs")}>Daily logs</button><button onClick={() => go("/dashboard/reports")}>Reports</button></div><div className="footer-links footer-contact"><b>Have a question?</b><a href="mailto:hellotrackflow@gmail.com">hellotrackflow@gmail.com</a><span>We'd be glad to hear from you.</span></div></div><div className="footer-bottom"><span>© 2026 TrackFlow. All rights reserved.</span><div><button onClick={() => navigate("/privacy")}>Privacy</button><button onClick={() => navigate("/terms")}>Terms</button><a href="#home">Back to top ↑</a></div><span>Made for everyday progress</span></div></footer>
+  </div>;
 }

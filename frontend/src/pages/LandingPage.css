@@ -35,3 +35,8 @@
 .landing-page .menu-start{border:0;background:var(--lp-ink);color:#fff}
 .landing-header nav{max-height:calc(100dvh - 76px);overflow-y:auto}
 }
+/* Keep the header fixed while scrolling: the app shell's overflow:hidden stops sticky from working */
+.app-shell:has(.landing-page){padding-top:0;overflow:visible}
+.app-shell .landing-page{margin-top:0;overflow:visible;overflow-x:clip}
+.landing-page section[id]{scroll-margin-top:76px}
+html:has(.landing-page){scroll-behavior:smooth}
