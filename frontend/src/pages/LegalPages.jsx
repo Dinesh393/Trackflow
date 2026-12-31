@@ -54,7 +54,7 @@ function LegalLayout({
                 </div>
 
                 <div className="legal-eyebrow">
-                    TRACKFLOW · LEGAL
+                    TrackFlow legal
                 </div>
 
                 <h1>{title}</h1>
@@ -62,9 +62,9 @@ function LegalLayout({
                 <p>{subtitle}</p>
 
                 <div className="legal-meta">
-                    <span>Version 1.0</span>
+                    <span>Version 1.1</span>
                     <span className="legal-meta-dot"></span>
-                    <span>Last updated: December 21, 2026</span>
+                    <span>Last updated: December 31, 2026</span>
                 </div>
 
             </section>
@@ -75,7 +75,7 @@ function LegalLayout({
                 <aside className="legal-sidebar">
 
                     <div className="legal-sidebar-title">
-                        LEGAL DOCUMENTS
+                        Legal documents
                     </div>
 
                     <Link
@@ -345,10 +345,7 @@ export function TermsAndConditions() {
                 <h2>11. Contact</h2>
 
                 <p>
-                    If you have questions about these Terms &
-                    Conditions, please contact the TrackFlow team
-                    through the official support channel once
-                    published.
+                    Questions about these terms: <a href="mailto:hellotrackflow@gmail.com">hellotrackflow@gmail.com</a>.
                 </p>
             </section>
 
@@ -380,240 +377,86 @@ export function PrivacyPolicy() {
         >
 
             <div className="legal-intro">
-                Your privacy matters to us. This Privacy Policy
-                describes the categories of information TrackFlow
-                may collect, how that information is used, and the
-                choices available to you.
+                This policy explains what TrackFlow collects, why it is
+                needed, and how you can download or delete it.
             </div>
 
-
             <section id="information">
-                <h2>1. Information We Collect</h2>
-
-                <p>
-                    When you use TrackFlow, we may collect the
-                    following categories of information:
-                </p>
-
-                <h3>Account information</h3>
-
+                <h2>1. Information we collect</h2>
+                <p>We collect what you give us and what is needed to run your account:</p>
                 <ul>
-                    <li>First and last name.</li>
-                    <li>Email address.</li>
-                    <li>Phone number, if provided.</li>
-                    <li>Job title and organization, if provided.</li>
-                    <li>Account credentials and account status.</li>
+                    <li>Account details: name, email address and password, plus phone number, job title and organization if you add them.</li>
+                    <li>Your work: workspaces, projects, tasks, daily logs, calendar events and reports.</li>
+                    <li>Messages you send us through the contact form.</li>
+                    <li>Technical data, such as sign-in sessions and IP address, used to run and protect the service.</li>
                 </ul>
-
-                <h3>Information you create</h3>
-
-                <ul>
-                    <li>Workspace and project information.</li>
-                    <li>Tasks and task details.</li>
-                    <li>Daily work logs and descriptions.</li>
-                    <li>Calendar entries and activity information.</li>
-                    <li>Reports and other information you enter.</li>
-                </ul>
-
-                <h3>Technical information</h3>
-
-                <p>
-                    We may process technical information needed to
-                    operate, maintain, and secure the platform,
-                    such as authentication information and
-                    application activity.
-                </p>
             </section>
-
 
             <section id="usage-information">
-                <h2>2. How We Use Your Information</h2>
-
-                <p>Your information may be used to:</p>
-
+                <h2>2. How we use it</h2>
                 <ul>
-                    <li>Create and manage your account.</li>
-                    <li>Authenticate your identity.</li>
-                    <li>Provide TrackFlow features and functionality.</li>
-                    <li>Save and display your projects, tasks, and logs.</li>
-                    <li>Generate analytics and reports.</li>
-                    <li>Maintain platform security and reliability.</li>
-                    <li>Respond to support requests.</li>
-                    <li>Improve the platform and fix technical issues.</li>
+                    <li>To create your account, verify your email and reset your password.</li>
+                    <li>To save and show your work, and to build analytics and reports.</li>
+                    <li>To answer your messages.</li>
+                    <li>To keep the service secure and fix problems.</li>
                 </ul>
             </section>
 
+            <section id="ai-reports">
+                <h2>3. AI reports</h2>
+                <p>When you ask for an AI report, the records you selected for it are processed to write the summary, and may be sent to an AI service provider for that purpose. Do not include passwords or other secrets in your entries. Check a generated report before you share it.</p>
+            </section>
 
             <section id="storage">
-                <h2>3. Data Storage and Security</h2>
-
-                <p>
-                    TrackFlow uses application infrastructure and
-                    database services to store and process information.
-                    Authentication information is used to help protect
-                    access to your account.
-                </p>
-
-                <p>
-                    We aim to use reasonable technical and
-                    organizational safeguards to protect information
-                    against unauthorized access, alteration,
-                    disclosure, or destruction.
-                </p>
-
-                <p>
-                    However, no internet-based service or storage
-                    system can be guaranteed to be completely secure.
-                </p>
+                <h2>4. Cookies and browser storage</h2>
+                <ul>
+                    <li>A secure, HttpOnly cookie keeps you signed in.</li>
+                    <li>Session storage holds a short-lived access token and your basic account details until the tab is closed or you log out.</li>
+                    <li>Local storage remembers your theme, text size and that this browser has signed in.</li>
+                </ul>
+                <p>We do not use advertising cookies.</p>
             </section>
-
 
             <section id="sharing">
-                <h2>4. Information Sharing</h2>
-
-                <p>
-                    We do not intend to sell your personal information.
-                    Information may be shared when reasonably necessary
-                    to operate TrackFlow, including:
-                </p>
-
-                <ul>
-                    <li>
-                        Infrastructure and database providers that
-                        support the platform.
-                    </li>
-
-                    <li>
-                        Service providers used for authentication,
-                        communication, or application operations.
-                    </li>
-
-                    <li>
-                        Authorities or other parties where disclosure
-                        is required by applicable law.
-                    </li>
-                </ul>
-
-                <p>
-                    We aim to limit information shared with service
-                    providers to what is necessary for their role.
-                </p>
+                <h2>5. Who we share it with</h2>
+                <p>We do not sell your personal information. It is handled by providers that help run TrackFlow (hosting, database, email and AI processing), and may be disclosed where the law requires it. Our pages load fonts from Google Fonts, so Google receives your IP address when they load.</p>
             </section>
 
+            <section id="security">
+                <h2>6. Security</h2>
+                <p>We use reasonable safeguards to protect your information, but no online service can promise complete security. Use a strong password and log out on shared devices.</p>
+            </section>
 
             <section id="retention">
-                <h2>5. Data Retention</h2>
-
-                <p>
-                    We retain information for as long as reasonably
-                    necessary to provide the service, maintain
-                    accounts, meet legal obligations, resolve
-                    disputes, and protect the platform.
-                </p>
-
-                <p>
-                    Retention periods may vary depending on the type
-                    of information and applicable requirements.
-                </p>
+                <h2>7. Keeping and deleting data</h2>
+                <p>We keep your information while your account is open. You can delete your account in Settings, which removes your profile, workspaces, projects, tasks, daily logs and calendar events. Some records may be kept where the law or platform security requires it.</p>
             </section>
-
-
-            <section id="cookies">
-                <h2>6. Cookies and Session Information</h2>
-
-                <p>
-                    TrackFlow currently uses browser session storage
-                    to maintain authentication information and
-                    user session details.
-                </p>
-
-                <p>
-                    Session storage is held in your browser and is
-                    cleared when the browser session is ended or
-                    the stored information is removed.
-                </p>
-
-                <p>
-                    Browser settings and extensions may affect how
-                    locally stored information is handled.
-                </p>
-            </section>
-
 
             <section id="rights">
-                <h2>7. Your Privacy Choices</h2>
-
-                <p>
-                    Depending on applicable law, you may have rights
-                    relating to your personal information, including:
-                </p>
-
+                <h2>8. Your choices</h2>
                 <ul>
-                    <li>Requesting access to your personal information.</li>
-                    <li>Requesting correction of inaccurate information.</li>
-                    <li>Requesting deletion where legally applicable.</li>
-                    <li>Raising concerns about how information is handled.</li>
+                    <li>Edit your details under Settings, then Profile.</li>
+                    <li>Download your records under Settings, then Your data.</li>
+                    <li>Delete your account under Settings, then Delete account.</li>
+                    <li>Sign out of all devices if you think someone else has access.</li>
                 </ul>
-
-                <p>
-                    Requests may be subject to identity verification
-                    and applicable legal requirements.
-                </p>
+                <p>For anything else about your data, email <a href="mailto:hellotrackflow@gmail.com">hellotrackflow@gmail.com</a>.</p>
             </section>
-
 
             <section id="children">
-                <h2>8. Children's Privacy</h2>
-
-                <p>
-                    TrackFlow is not intended for children who are
-                    prohibited from using the service under applicable
-                    law. We do not knowingly collect personal
-                    information in violation of applicable age
-                    requirements.
-                </p>
+                <h2>9. Children</h2>
+                <p>TrackFlow is not intended for anyone who is not allowed to use it under the law that applies to them.</p>
             </section>
-
-
-            <section id="third-party">
-                <h2>9. Third-Party Services</h2>
-
-                <p>
-                    TrackFlow may rely on third-party infrastructure
-                    or services to operate. Those providers may have
-                    their own privacy policies and practices.
-                </p>
-
-                <p>
-                    We encourage users to review the applicable
-                    privacy information of third-party services
-                    where relevant.
-                </p>
-            </section>
-
 
             <section id="policy-changes">
-                <h2>10. Changes to This Policy</h2>
-
-                <p>
-                    This Privacy Policy may be updated as TrackFlow
-                    develops or as legal requirements change.
-                    The latest version and revision date will be
-                    displayed on this page.
-                </p>
+                <h2>10. Changes to this policy</h2>
+                <p>We may update this policy as TrackFlow changes. The latest version and date are shown at the top of this page.</p>
             </section>
-
 
             <section id="privacy-contact">
-                <h2>11. Contact Us</h2>
-
-                <p>
-                    For privacy-related questions or requests,
-                    please contact the TrackFlow team through
-                    the official support channel once published.
-                </p>
+                <h2>11. Contact us</h2>
+                <p>Questions about privacy: <a href="mailto:hellotrackflow@gmail.com">hellotrackflow@gmail.com</a>.</p>
             </section>
-
 
             <div className="legal-callout">
                 <Lock size={21} />

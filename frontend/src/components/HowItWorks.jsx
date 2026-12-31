@@ -91,7 +91,7 @@ function HowItWorks() {
 
         {/* The key restarts the animations for each section */}
         <div className="hiw-stage" key={current.name}>
-          <div>
+          <div className="hiw-copy">
             <h3>{current.name}</h3>
             <p>{current.intro}</p>
             <ol>
