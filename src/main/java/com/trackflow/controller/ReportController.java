@@ -1,6 +1,6 @@
-
 package com.trackflow.controller;
 
+import com.trackflow.service.ReportExcelService;
 import com.trackflow.service.MonthlyWorkspaceReportService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
@@ -34,12 +34,16 @@ public class ReportController {
 
     private final MonthlyWorkspaceReportService monthlyReportService;
 
+    private final ReportExcelService reportExcelService;
+
     public ReportController(
             ReportDataService reportDataService,
             ReportAIService reportAIService,
             ReportPDFService reportPDFService,
             DailyLogExcelService dailyLogExcelService,
-            MonthlyWorkspaceReportService monthlyReportService) {
+            MonthlyWorkspaceReportService monthlyReportService,
+            ReportExcelService reportExcelService) {
+        this.reportExcelService = reportExcelService;
         this.monthlyReportService = monthlyReportService;
 
         this.reportDataService = reportDataService;
@@ -133,6 +137,45 @@ public class ReportController {
                         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                 ))
                 .contentLength(excel.length)
+                .header(HttpHeaders.CACHE_CONTROL, "no-store")
+                .body(excel);
+    }
+
+    // ==========================================
+    // EXCEL EXPORT FOR EVERY REPORT TYPE
+    // ==========================================
+
+    @GetMapping("/excel")
+    public ResponseEntity<byte[]> exportExcel(
+            @RequestParam ReportType type,
+            @RequestParam(required = false) String month,
+            @RequestParam(required = false) Integer projectId,
+            @RequestParam(required = false) Integer taskId,
+            @RequestParam(required = false) java.util.List<Integer> workspaceIds) throws IOException {
+
+        // The data service returns only the signed-in user's records.
+        byte[] excel = switch (type) {
+            case MONTHLY_WORKSPACE_REPORT -> reportExcelService.generateMonthly(
+                    reportDataService.getMonthlyWorkspaceData(parseMonth(month), workspaceIds));
+            case DAILY_LOG -> dailyLogExcelService.generateExcel(
+                    reportDataService.getDailyLogData(parseMonth(month)));
+            case WORKFLOW -> reportExcelService.generate(
+                    reportDataService.getWorkflowData(parseMonth(month)));
+            case PROJECT -> {
+                if (projectId == null) throw new IllegalArgumentException("Project ID is required.");
+                yield reportExcelService.generate(reportDataService.getProjectData(projectId));
+            }
+            case TASK -> {
+                if (taskId == null) throw new IllegalArgumentException("Task ID is required.");
+                yield reportExcelService.generate(reportDataService.getTaskData(taskId));
+            }
+        };
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=\"TrackFlow-" + type + ".xlsx\"")
+                .contentType(MediaType.parseMediaType(
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
                 .header(HttpHeaders.CACHE_CONTROL, "no-store")
                 .body(excel);
     }
